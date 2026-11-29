@@ -21,6 +21,7 @@ dependencies:
     path: ../protocol
   security:
     path: ../security
+  sqlite3_flutter_libs: ^0.5.42
   yaml: ^3.1.4
 dev_dependencies:
   flutter_test:
