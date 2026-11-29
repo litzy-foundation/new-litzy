@@ -24,9 +24,13 @@ classes, const constructors and immutable values. Order a file by cohesion,
 keep one concept per file and avoid dumping grounds.
 
 One source file defines one public class with one reason to change. Code refers
-to keys rather than literal values. Declarative values live in YAML, all SQL
-lives in standalone `.sql` resources loaded by key, and user-visible text lives
-in Fluent resources.
+to keys rather than literal values. R72 requires every behavioural value to be
+declarative: it lives in versioned YAML under `data/` and is parsed through a
+typed loader, as recorded in ADR-0038. All SQL lives in standalone `.sql`
+resources loaded by key, and user-visible text lives in Fluent resources. A new
+tool must not introduce Dart constants for option names, paths, limits or
+prefixes; language-level constants such as zero, one, `null` and booleans are
+outside this rule, as Q15 closes.
 Newline, tab, carriage return, null and similar control characters are never
 written as raw escapes. Use `TextTokens` from `packages/core` for named
 characters and named protocol line endings, and its validation function when
