@@ -68,6 +68,27 @@ void main() {
     expect(result.stdout, isNot(contains('Preview release.')));
   });
 
+  test('the news extractor accepts the tag form with a leading v', () async {
+    final directory = Directory.systemTemp.createTempSync('litzy-news-tag');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final changelog = File(
+      '${directory.path}${Platform.pathSeparator}CHANGELOG.md',
+    );
+    changelog.writeAsStringSync(
+      '# Changelog\n\n## Version 1.0.0 — 2026-12-01\n\nFirst release.\n',
+    );
+    final result = await Process.run(Platform.resolvedExecutable, <String>[
+      'tool/version_news.dart',
+      '--version',
+      'v1.0.0',
+      '--changelog',
+      changelog.path,
+    ], workingDirectory: root.path);
+
+    expect(result.exitCode, 0, reason: result.stderr as String);
+    expect(result.stdout, contains('## Version 1.0.0 — 2026-12-01'));
+  });
+
   test('the news extractor rejects an unknown version', () async {
     final result = await Process.run(Platform.resolvedExecutable, <String>[
       'tool/version_news.dart',
