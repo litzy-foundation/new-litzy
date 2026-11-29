@@ -41,8 +41,8 @@ operating system keychain and never by either store.
 Mode C reads public lists directly through NNTP or public-inbox without an
 email account and is the first path used for daily reading, as decided in
 ADR-0018. Under R60 the shipped catalogue is empty: the user adds each source
-in the app, and `git@vger.kernel.org` remains a fixture and an optional source
-the user can add. Mode B vacuums the user's own mailbox but never deletes by
+in the app, and a concrete public list remains either a test fixture or an
+optional source the user chooses to add. Mode B vacuums the user's own mailbox but never deletes by
 default: it moves ingested messages to an archive folder or marks them as
 seen. Real `EXPUNGE` is a per-list opt-in behind a two-phase commit and a
 SHA-256 check. Local Maildir and mbox import follow the same trust chain.

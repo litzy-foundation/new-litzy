@@ -170,26 +170,6 @@ versioned file or a `.env` file.
     chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
     still requires exactly one Conventional Commit, the matching head name and
     no agent co-author.
-57. Declarative values (R72): every value that steers behaviour lives in
-    versioned YAML under `data/` and is parsed through a typed loader; no value
-    is hardcoded in Dart source, tests, fixtures or workflows.
-57. Version closeout (R69): compact the documentation before every version so
-    new work has room, write all changes of that version to `CHANGELOG.md` with
-    the template in `docs/changelog-template.md`, and publish the tagged entry
-    as GitHub news instead of generated commit notes.
-58. Named markers only (R70): no asterisk is a wildcard, catch-all or
-    substitution marker in Dart source or versioned data; every marker is a
-    named, typed definition, as a guard verifies.
-59. Rules in skills (R71): apply every stated rule and record it in the
-    requirements and the relevant skills, never only in a conversation.
-57. Copyright (R66): Dart source files start with the copyright notice as a
-    `///` doc comment; the verbatim text and library doc comment remain.
-58. Strict end-to-end jobs (R67): a dedicated CLI binary job blocks the pull
-    request, and GUI cases unavailable in CI are run on the workstation with
-    recorded evidence.
-59. Granular CI (R68): at least thirty separate jobs cover formatting,
-    analysis, tests, guards, CLI end-to-end cases, five targets and release
-    readiness.
 57. Transfer formats and folder triggers (R64): import reads mbox or Maildir,
     export writes mbox or patch, and declarative rules react to a watched local
     folder or a completed sync without bypassing the verification gate.
@@ -197,7 +177,30 @@ versioned file or a `.env` file.
     real-app baseline are closed with green five-target CI. OAuth-only
     providers remain a known limitation, and the old repository is deleted
     only after that release.
-60. Root-cause CI and agent merge (R74): every failing hosted job is fixed in
+59. Copyright (R66): Dart source files start with the copyright notice as a
+    `///` doc comment; the verbatim text and library doc comment remain.
+60. Strict end-to-end jobs (R67): a dedicated CLI binary job blocks the pull
+    request, and GUI cases unavailable in CI are run on the workstation with
+    recorded evidence.
+61. Granular CI (R68): at least thirty separate jobs cover formatting,
+    analysis, tests, guards, CLI end-to-end cases, five targets and release
+    readiness.
+62. Version closeout (R69): compact the documentation before every version so
+    new work has room, write all changes of that version to `CHANGELOG.md` with
+    the template in `docs/changelog-template.md`, and publish the tagged entry
+    as GitHub news instead of generated commit notes.
+63. Named markers only (R70): no asterisk is a wildcard, catch-all or
+    substitution marker in Dart source or versioned data; every marker is a
+    named, typed definition, as a guard verifies.
+64. Rules in skills (R71): apply every stated rule and record it in the
+    requirements and the relevant skills, never only in a conversation.
+65. Declarative values (R72): every value that steers behaviour lives in
+    versioned YAML under `data/` and is parsed through a typed loader; no value
+    is hardcoded in Dart source, tests, fixtures or workflows.
+66. Generic list data (R73): a concrete mailing list belongs in user data, a
+    test fixture or a historical quote, never in an SQL statement or a live
+    architectural description.
+67. Root-cause CI and agent merge (R74): every failing hosted job is fixed in
     the slice that introduced the defect, and after an explicit maintainer
     instruction the agent merges the green stack bottom-up with two-parent
     commits while keeping every pull request rule in force.

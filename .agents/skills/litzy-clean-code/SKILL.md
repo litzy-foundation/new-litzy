@@ -30,7 +30,9 @@ typed loader, as recorded in ADR-0038. All SQL lives in standalone `.sql`
 resources loaded by key, and user-visible text lives in Fluent resources. A new
 tool must not introduce Dart constants for option names, paths, limits or
 prefixes; language-level constants such as zero, one, `null` and booleans are
-outside this rule, as Q15 closes.
+outside this rule, as Q15 closes. R73 adds that SQL takes named values for a
+channel identifier and other list-dependent data, never a concrete list, as
+recorded in ADR-0039.
 Newline, tab, carriage return, null and similar control characters are never
 written as raw escapes. Use `TextTokens` from `packages/core` for named
 characters and named protocol line endings, and its validation function when

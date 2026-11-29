@@ -192,6 +192,8 @@ purge:
   digest_record_separator: '|'
 
 sql:
+  channel_id_marker: '{{channel_id}}'
+  cursor_value_marker: '{{cursor_value}}'
   directory_name: 'sql'
   extension: '.sql'
   package_location_template: 'packages/engine/{directory}'

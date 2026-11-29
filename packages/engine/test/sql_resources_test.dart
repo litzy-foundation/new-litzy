@@ -9,6 +9,8 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import 'fixture_paths.dart';
+
 /// Finds the Litzy root from the current test working directory.
 Directory _litzyRoot() {
   var directory = Directory.current;
@@ -64,6 +66,33 @@ void main() {
     for (final name in names) {
       expect(SqlResources.statement(name), isNotEmpty, reason: name);
     }
+  });
+
+  test('no SQL resource names a concrete mailing list', () {
+    final catalogue =
+        loadYaml(File(fixtureCataloguePath()).readAsStringSync()) as YamlMap;
+    final identifiers = <String>[];
+    for (final source in catalogue['sources']! as YamlList) {
+      final entry = source as YamlMap;
+      identifiers.add(entry['id']! as String);
+      identifiers.add(entry['list_id']! as String);
+    }
+    final directory = Directory(
+      '${root.path}${Platform.pathSeparator}packages${Platform.pathSeparator}'
+      'engine${Platform.pathSeparator}sql',
+    );
+    final violations = <String>[];
+    for (final file in directory.listSync().whereType<File>()) {
+      if (!file.path.endsWith('.sql')) continue;
+      final text = file.readAsStringSync();
+      for (final identifier in identifiers) {
+        if (text.contains(identifier)) {
+          violations.add('${file.path}: $identifier');
+        }
+      }
+    }
+
+    expect(violations, isEmpty, reason: violations.join(', '));
   });
 
   test('the vacuum statement escapes quotes in the destination path', () {

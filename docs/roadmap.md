@@ -268,6 +268,16 @@ names, paths and markers from `data/format/separators.yaml`, a guard rejects a
 new hardcoded value in that tool, and the directive is summarized in AGENTS.md
 and the data and clean-code skills.
 
+## S27 — Generic list data in statements and documentation
+
+Decision from the maintainer: "git.db andrebbe generalizzato", scoped as "nella
+docs e nel file .sql (git.sql)". R73 keeps concrete lists in user data, fixtures
+and historical quotes; ADR-0039 sets the rule for SQL resources and live
+documentation. Status: implemented for the engine statement and the live
+architecture text; the guard tracks regressions. Evidence: the invalid-cursor
+statement takes named values from versioned data, its test reads a generic
+fixture, and a guard rejects a fixture list identifier inside any SQL resource.
+
 ## S28 — Root-cause hosted fixes and release merge
 
 The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: the GUI acceptance race is removed at its source in the rebuilt baseline slice; P40 records the closure evidence. R74 records the directive.
