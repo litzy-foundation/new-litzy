@@ -330,6 +330,16 @@ records the boundary, the release tool reads its values from
 Q15 closes the boundary at language-level constants; the audit follows the
 1.0.0 tag.
 
+## P39 — List-specific values in SQL and live documentation
+
+The maintainer stated: "git.db andrebbe generalizzato" and scoped the issue as
+"nella docs e nel file .sql (git.sql)". One statement named a concrete channel
+from the Git fixture and a live architecture paragraph described that list.
+Status: addressed in S27. Evidence: R73 and ADR-0039 record the rule, the
+invalid-cursor statement takes named values filled by `SqlResources`, the
+consuming test reads a generic fixture, and a guard rejects a fixture list
+identifier in any SQL resource.
+
 ## P40 — GUI acceptance completed before the report was finished
 
 Hosted Windows acceptance failed because the settings test completed on the

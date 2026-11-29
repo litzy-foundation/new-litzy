@@ -836,6 +836,18 @@ final class SeparatorKeys {
     'digest_record_separator',
   ];
 
+  /// Marker replaced by a channel identifier in a statement.
+  static const List<String> sqlChannelIdMarker = <String>[
+    'sql',
+    'channel_id_marker',
+  ];
+
+  /// Marker replaced by a stored cursor value in a statement.
+  static const List<String> sqlCursorValueMarker = <String>[
+    'sql',
+    'cursor_value_marker',
+  ];
+
   /// Folder holding standalone SQL statement resources.
   static const List<String> sqlDirectoryName = <String>[
     'sql',

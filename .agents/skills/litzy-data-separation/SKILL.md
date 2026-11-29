@@ -32,4 +32,6 @@ versioned YAML and parse it through a typed loader, as recorded in ADR-0038.
 A tool outside the app uses the same resource and locates the workspace root in
 the same way. Source expresses logic and keys; data expresses values. Q15 closes
 the boundary at language-level constants, and P38 tracks the audit of source
-files already written after the 1.0.0 tag.
+files already written after the 1.0.0 tag. R73 keeps a concrete mailing list
+out of SQL statements and live documentation: it belongs in user data, a test
+fixture or a historical quote, as recorded in ADR-0039 and tracked in P39.
