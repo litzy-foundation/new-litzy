@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Reports a Fluent resource line that cannot be parsed.
 final class FluentParseException implements Exception {
   /// Creates an exception for the offending [line] with a readable [message].

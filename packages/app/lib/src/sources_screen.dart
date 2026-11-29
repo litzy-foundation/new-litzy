@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// List management surface of the Flutter client.
 ///
 /// The user adds every mailing list here, as required by R60. All visible

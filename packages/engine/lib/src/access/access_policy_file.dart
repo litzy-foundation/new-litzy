@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Locates the declarative access policy beside the engine package.
 ///
 /// The search covers source runs, package tests and compiled clients launched

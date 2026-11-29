@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Request identifiers and error codes used by the Flutter client.
 final class AppRequestKeys {
   const AppRequestKeys._();

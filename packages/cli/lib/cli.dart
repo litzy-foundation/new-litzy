@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// The terminal front-end for Litzy.
 ///
 /// R13 requires the CLI to be a thin client over the engine. This package

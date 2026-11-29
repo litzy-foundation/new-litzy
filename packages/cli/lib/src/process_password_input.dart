@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Process standard input behind the secure entry port.
 ///
 /// Reading the echo mode of a pipe is not meaningful, so callers consult

@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Reports a message placeholder that has no supplied value.
 final class MissingPlaceholderException implements Exception {
   /// Creates an exception for [name] in the message [key].

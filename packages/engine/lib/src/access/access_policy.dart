@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Declarative limits for provider-agnostic mail discovery.
 ///
 /// ADR-0025 puts timeouts, byte limits and allowed ports in versioned data so

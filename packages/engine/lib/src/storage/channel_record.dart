@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// The local row for a public list selected as a channel.
 ///
 /// A channel is runtime state derived from the declarative catalogue, so it

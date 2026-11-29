@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Shared interpretation of RFC 5322 headers for ingested messages.
 ///
 /// Keeping these rules in one place lets Mode C and local import build the

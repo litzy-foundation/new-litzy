@@ -170,6 +170,14 @@ versioned file or a `.env` file.
     chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
     still requires exactly one Conventional Commit, the matching head name and
     no agent co-author.
+57. Copyright (R66): Dart source files start with the copyright notice as a
+    `///` doc comment; the verbatim text and library doc comment remain.
+58. Strict end-to-end jobs (R67): a dedicated CLI binary job blocks the pull
+    request, and GUI cases unavailable in CI are run on the workstation with
+    recorded evidence.
+59. Granular CI (R68): at least thirty separate jobs cover formatting,
+    analysis, tests, guards, CLI end-to-end cases, five targets and release
+    readiness.
 57. Transfer formats and folder triggers (R64): import reads mbox or Maildir,
     export writes mbox or patch, and declarative rules react to a watched local
     folder or a completed sync without bypassing the verification gate.

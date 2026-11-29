@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Immutable view of the account setup flow shown by the GUI.
 ///
 /// The state deliberately contains no credential material. A password lives

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// DNS service record resolver over UDP.
 ///
 /// The resolver reads the system nameserver where that is available. It is a

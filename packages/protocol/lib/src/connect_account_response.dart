@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 part of 'message.dart';
 
 /// Confirms that a login was verified and the settings were stored.

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 part of 'command_line.dart';
 
 /// Verifies a login and stores the non-secret account settings.

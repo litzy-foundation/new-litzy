@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Reports a rejected OAuth exchange.
 final class OAuthException implements Exception {
   /// Creates an exception with a readable [message].

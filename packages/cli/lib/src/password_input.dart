@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port exposing only the input modes needed to read a secret safely.
 ///
 /// The port lets a test replace a terminal with a fake while the production

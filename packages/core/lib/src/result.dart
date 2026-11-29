@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// A deterministic outcome that either carries a value or a typed failure.
 sealed class Result<T> {
   /// Creates a result.

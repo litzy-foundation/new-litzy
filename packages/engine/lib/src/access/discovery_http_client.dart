@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port for reading autoconfiguration documents over HTTPS.
 ///
 /// The port keeps hostile redirect, size and timeout policy outside the

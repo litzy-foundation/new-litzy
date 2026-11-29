@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Deterministic failure returned by a reading source.
 final class ReadingFailure implements Exception {
   /// Creates a failure with the stable [code] reported by the engine.

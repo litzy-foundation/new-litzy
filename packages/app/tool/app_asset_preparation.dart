@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Prepares the generated SQL assets of the Flutter client.
 ///
 /// A Flutter asset key that contains a parent path escapes the asset bundle,

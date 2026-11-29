@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Engine-backed implementation of the GUI account port.
 ///
 /// Every operation is one typed request over the in-process bus. The adapter

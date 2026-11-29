@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+name: Litzy toolchain
+description: Installs the pinned toolchain and optional Linux acceptance dependencies.
+
+inputs:
+  linux-dependencies:
+    description: Install the native libraries needed to build and launch binaries on Linux.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v2
+
+    - name: Install Linux acceptance dependencies
+      if: inputs.linux-dependencies == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          clang \
+          cmake \
+          dbus-x11 \
+          gnome-keyring \
+          libgtk-3-dev \
+          libsecret-1-dev \
+          ninja-build \
+          xvfb

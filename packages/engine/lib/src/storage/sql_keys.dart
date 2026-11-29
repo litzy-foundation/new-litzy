@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Names of the standalone SQL resources used by the local database.
 ///
 /// R51 requires SQL to live in `.sql` files, so the Dart layer refers only to

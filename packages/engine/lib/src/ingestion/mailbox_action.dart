@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// The action applied to ingested mail for one list.
 ///
 /// Moving to a dedicated folder is the safe default required by R15. Real

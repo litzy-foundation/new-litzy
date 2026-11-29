@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Typed messages and the in-process transport shared by every Litzy front-end.
 ///
 /// The protocol is the only dependency a GUI or a CLI has on the engine, as

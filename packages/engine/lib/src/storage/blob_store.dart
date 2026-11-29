@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Storage port for raw message content.
 ///
 /// ADR-0006 requires the folder and SQLite backends to be equivalent. The

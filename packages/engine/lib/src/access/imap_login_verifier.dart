@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// IMAP implementation of the account login verifier.
 ///
 /// ADR-0015 owns the transport itself. This adapter only connects, authenticates

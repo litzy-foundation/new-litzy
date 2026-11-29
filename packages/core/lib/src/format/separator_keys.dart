@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Named keys of the declarative separator and marker resource.
 ///
 /// Each key is a path of YAML sections and leaves. Source code passes a key to

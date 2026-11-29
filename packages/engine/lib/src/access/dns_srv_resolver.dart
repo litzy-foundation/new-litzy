@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port for DNS service records used by mail autodiscovery.
 ///
 /// DNS is an untrusted hint in ADR-0025: a record can point to any host, so the

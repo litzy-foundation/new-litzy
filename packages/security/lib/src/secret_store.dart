@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Reports a failure of the operating system keychain.
 final class SecretStoreException implements Exception {
   /// Creates an exception with a readable [message].
