@@ -309,12 +309,12 @@ The existing `pr-guard` workflow checked pull request flow rules only, and the
 binary acceptance scripts ran on the maintainer's machine. The maintainer
 asked to "aggiungi i ci e i test e2e in ci" and then specified "per tutte le
 piattaforme", so a green local Linux run was no longer enough evidence.
-Status: tracked in S17. Evidence: R56 records the directive, ADR-0027 records
+Status: closed by S17. Evidence: R56 records the directive, ADR-0027 records
 the workflow shape, and the `ci` workflow adds a verification job plus Linux,
 macOS, Windows, Android and iOS jobs. The jobs build and launch real binaries
 and keep credentials out of arguments, environment values, versioned files,
-fixtures and logs. This entry stays open until a pull request shows the checks
-green; a target that a runner cannot exercise is recorded as unverified.
+fixtures and logs. Pull request #36 shows every check green, including real
+binary acceptance on all five targets, so no target remains unverified.
 
 ## P26 — Packaged mobile clients had no SQL resources
 
@@ -322,15 +322,15 @@ The iOS acceptance job failed before opening a profile with `Bad state: the SQL
 resource set_journal_mode.sql is missing`. The filesystem loader searched paths
 valid in a developer checkout, but a simulator bundle has no `packages/engine`
 directory and Android assets cannot be read with `dart:io` files. Status:
-tracked in S17. Evidence: ADR-0024 records that a packaged client injects the
+closed by S17. Evidence: ADR-0024 records that a packaged client injects the
 same SQL texts as an immutable resource set, and the front-end loads the
 resources as assets before opening the database in either isolate. The rebuilt
 Linux GUI confirmed a second form of the same gap: an asset key containing a
 parent path was copied outside `flutter_assets`, so the compiled client could
 not load `set_journal_mode.sql`. The preparation step now copies the engine
 files into an ignored client asset directory before every build and acceptance
-run. This entry stays open until the Android and iOS jobs run green and drive
-the real client against a seeded profile.
+run. The hosted Android and iOS jobs pass and drive the real client against a
+seeded profile.
 
 ## P27 — Separators and markers were literals in source
 
@@ -338,10 +338,10 @@ The maintainer stated: "tutti i separatori e marcatori devono essere chiavi, non
 valori , devono finire in yml o similari, non nel codice". The repository used
 structural literals for statement separators, path prefixes, substitution
 markers and quote wrappers, so a format change required a Dart edit. Status:
-tracked in S18. Evidence: R57 records the directive and ADR-0028 records the
-data boundary. This entry stays open until the repository audit is complete,
-the token resource is bundled on every target and a guard test rejects a new
-structural literal in Dart source.
+closed by S18. Evidence: R57 records the directive and ADR-0028 records the
+data boundary. The bundled token resource is loaded on every target, and the
+hosted verification job runs the guard test over the repository without a
+violation.
 
 ## P28 — No release artifacts for supported targets
 
@@ -368,27 +368,27 @@ entry unless the maintainer names them.
 The first hosted acceptance run failed on macOS, Android and iOS with `Bad
 state: the separator resource is missing from the workspace`. Asset keys are
 derived from the separator resource, but startup derived them before installing
-the resource read from the bundle. Status: tracked in S17 and S18. Evidence:
+the resource read from the bundle. Status: closed by S17 and S18. Evidence:
 `AppStartupResources.load` now installs the parsed resource before deriving any
-key, and a test loads startup from a working directory with no workspace. This
-entry stays open until hosted acceptance is green for all five targets.
+key, and a test loads startup from a working directory with no workspace.
+Hosted acceptance is green for all five targets on pull request #36.
 
 ## P31 — Clean checkout analysis lacked generated asset directories
 
 The verification job failed with two `asset_directory_does_not_exist` warnings
 because the generated directories under `packages/app/assets` are ignored and
-do not exist in a fresh checkout. Status: tracked in S17. Evidence: the
+do not exist in a fresh checkout. Status: closed by S17. Evidence: the
 `analyze` Melos script now runs `prepare:app_assets` before `flutter analyze`.
-This entry stays open until a clean hosted verification job is green.
+The clean hosted verification job is green on pull request #36.
 
 ## P32 — Windows acceptance removed a profile directory too early
 
 The Windows GUI job passed the profile test but failed teardown with
 `PathAccessException`, because the test deleted its temporary directory before
-the launched process released the database file. Status: tracked in S17.
+the launched process released the database file. Status: closed by S17.
 Evidence: the acceptance test now waits for the process to exit and retries
-directory deletion. This entry stays open until the hosted Windows job is
-green.
+directory deletion. The hosted Windows job is green on pull request #35 and
+again on pull request #36.
 
 ## P33 — The shipped profile still names default mailing lists
 
@@ -402,3 +402,15 @@ first run and explicit-source sync through the real engine, the compiled CLI
 acceptance manages an empty profile through `add-source`, `sources` and
 `remove-source`, and `sources_screen_test.dart` proves the GUI adds and removes
 a list through the typed port.
+
+## P34 — Hosted acceptance could not open a profile on macOS and Android
+
+The second hosted run failed in two different ways. The macOS GUI job reported
+`ReadingFailure: profile_open_failed` because the debug application was
+sandboxed and could not read the harness-owned profile path outside its
+container. The Android integration job reported a missing `libsqlite3.so`
+because the APK did not bundle a native SQLite library. Status: closed by S22.
+Evidence: the debug entitlement disables the sandbox while the release
+entitlement keeps it, the client declares `sqlite3_flutter_libs` and the
+generated registrants include the plugin. Pull requests #35 and #36 both pass
+real binary acceptance on macOS and Android.
