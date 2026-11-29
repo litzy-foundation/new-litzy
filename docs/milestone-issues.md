@@ -238,22 +238,28 @@ valori , devono finire in yml o similari, non nel codice". Status: closed by
 S18. Evidence: R57 and ADR-0028 record the data boundary; the bundled token
 resource is installed on every target and the hosted guard finds no violation.
 
-## P28 — No release artifacts for supported targets
+## P28 — Release artifacts were missing for supported targets
 
 The maintainer stated: "inoltre dobbiamo fornire release.yml per tutte le
-versioni possibili" and chose all five targets. Status: tracked in S19.
-Evidence: R58 and ADR-0029 record the release shape. This entry stays open
-until a tagged run produces artifacts for Linux, macOS, Windows, Android and
-iOS. Pull request #47 fixes the news extractor for the tagged version form.
+versioni possibili" and chose all five targets. Status: closed by S19 and S23.
+Evidence: R58 and ADR-0029 record the release shape. Release run 46312427286
+completed with conclusion `success` on tag commit
+`697fcfc45027bbe2d6340111a44661dfcd0101ad` and published six assets:
+`v1.0.0-linux-x64.tar.gz`, `v1.0.0-macos.app.zip`, `v1.0.0-windows-x64.zip`,
+`app-release.apk`, `app-release.aab` and `v1.0.0-ios-unsigned.app.zip`. The
+release body begins `## Version 1.0.0 — 2026-11-29`. Pull request #47 fixed the
+news extractor for the tagged version form and pull request #78 fixed the Windows
+PowerShell step at its source.
 
-## P29 — The former repository is still published
+## P29 — The former repository was still published
 
 The rebuilt project lives in `litzy-foundation/new-litzy` while
-`litzy-foundation/litzy` remains public. The maintainer asked to remove the old
-repository and chose deletion at release. Status: tracked in S20. Evidence:
-R59 and ADR-0030 record the closeout gate. This entry stays open until
-acceptance is green, artifacts exist and the old repository has been deleted.
-Local checkouts and bare mirrors are outside this entry unless named.
+`litzy-foundation/litzy` was still public at the release gate. The maintainer
+asked to remove the old repository and chose deletion at release. Status: closed
+by S20 and S23. Evidence: R59, R75 and ADR-0030 record the closeout gate, and
+`gh api repos/litzy-foundation/litzy` now returns HTTP 404 with `Not Found` after
+the authorised deletion. Local checkouts and bare mirrors are outside this
+entry unless named.
 
 ## P30 — Packaged clients read separators before installing them
 
@@ -296,22 +302,24 @@ requests #35 and #36 pass real acceptance on both targets. One first-run iOS
 hang and one legacy blob test failure were transient runner issues fixed by
 rerunning the workflow without a code change.
 
-## P35 — Version 1.0.0 is not ready yet
+## P35 — Version 1.0.0 was not ready yet
 
 The maintainer chose "Solo quando baseline e import/export sono chiusi" as the
 release gate. Explicit and automatic transfer are addressed in P16, and the
 settings, account setup and sync-status baseline in P22. The OAuth-only gap in
-P24 is a known limitation outside the release. Status: tracked in S12 and S23,
-pending a tagged run with artifacts for all five targets. Evidence: R65 and
-ADR-0034 record the gate. The documentation compaction and first changelog
-entry now land in pull requests #48 and #47, so R69 is satisfied before the
-tag.
+P24 is a known limitation outside the release. Status: closed by S23.
+Evidence: R65 and ADR-0034 record the gate; P16 and P22 record transfer and
+baseline closure; the compacted documentation and first changelog entry landed
+in pull requests #48 and #47, satisfying R69 before the tag. Tag `v1.0.0`
+points to commit `697fcfc45027bbe2d6340111a44661dfcd0101ad`, release run
+46312427286 is green with six artifacts recorded in P28, and P29 records the
+retirement of the former repository.
 
-## P37 — Missing version closeout and wildcard marker guard
+## P37 — Version closeout and wildcard marker guard were missing
 
 The maintainer required a compacted documentation pass before every version, a
 changelog that doubles as GitHub news and no asterisk as a wildcard or
-substitution marker. Status: addressed in S25. Evidence: R69, R70, R71,
+substitution marker. Status: closed by S25. Evidence: R69, R70, R71,
 ADR-0036 and ADR-0037 record the conventions; the closeout document, template
 and changelog are versioned, `release.yml` uses the extracted entry, and core
 guard tests reject an unknown version or a wildcard marker. The extractor accepts
@@ -335,7 +343,7 @@ Q15 closes the boundary at language-level constants; the audit follows the
 The maintainer stated: "git.db andrebbe generalizzato" and scoped the issue as
 "nella docs e nel file .sql (git.sql)". One statement named a concrete channel
 from the Git fixture and a live architecture paragraph described that list.
-Status: addressed in S27. Evidence: R73 and ADR-0039 record the rule, the
+Status: closed by S27. Evidence: R73 and ADR-0039 record the rule, the
 invalid-cursor statement takes named values filled by `SqlResources`, the
 consuming test reads a generic fixture, and a guard rejects a fixture list
 identifier in any SQL resource.
@@ -346,7 +354,7 @@ Hosted Windows acceptance failed because the settings test completed on the
 channel-count marker while the acceptance reporter writes the sync-stage marker
 last. The assertion could therefore run before the final line arrived. R74
 requires such a defect to be fixed where it was introduced rather than hidden
-by a rerun. Status: addressed in S28. Evidence: the rebuilt baseline slice waits
+by a rerun. Status: closed by S28. Evidence: the rebuilt baseline slice waits
 for the final settings marker, and the compiled GUI binary passes all four
 binary acceptance cases locally on every run.
 
