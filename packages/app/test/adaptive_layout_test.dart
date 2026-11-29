@@ -32,7 +32,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: testTheme(),
-        home: ReadingShell(controller: controller, bundle: bundle),
+        home: ReadingShell(
+          controller: controller,
+          bundle: bundle,
+          onManageSettings: (_) {},
+        ),
       ),
     );
   }

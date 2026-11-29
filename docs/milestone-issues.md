@@ -292,9 +292,12 @@ and the baseline of a real application. `data/ui/theme.yaml` now holds the
 style roles as keys, `ThemeConfig` parses them and `LitzyApp` takes its surface,
 reading and outline colours from that bundle. The account setup screen now
 takes an address and a password, shows the derived endpoints and can be skipped
-for public reading. Settings, sync status and a full onboarding sequence are
-still planned, so this entry stays open until the baseline is implemented and
-verified.
+for public reading. The settings surface publishes non-secret account, list and
+channel counts, shows the declarative style tokens and names empty states. Its
+sync card publishes the last local sync result and retries through the typed
+transfer port. Status: addressed in S16; P35 stays open until hosted evidence
+from all five targets closes the release gate. A longer onboarding sequence
+beyond account setup and public-reading skip is not part of version 1.0.0.
 
 ## P23 — Raw control-character escapes in source
 
@@ -440,10 +443,11 @@ was needed for those two transient runner failures.
 ## P35 — Version 1.0.0 is not ready yet
 
 The maintainer chose "Solo quando baseline e import/export sono chiusi" as the
-release gate. Explicit and automatic transfer are addressed in P16, but the
-settings, onboarding and sync-status baseline is still open in P22. The
+release gate. Explicit and automatic transfer are addressed in P16, and the
+settings, account setup and sync-status baseline is addressed in P22. The
 OAuth-only provider gap in P24 is a known limitation outside the release.
-Status: tracked in S12, S16 and S23. Evidence: R65 and ADR-0034 record the
+Status: tracked in S12 and S23, pending hosted five-target evidence for the
+baseline in S16. Evidence: R65 and ADR-0034 record the
 gate. This entry stays open until a version tag has published artifacts for
 all five targets. The documentation compaction of R69 is still pending before
 that tag, and the first changelog entry has not been written because no version
@@ -460,3 +464,13 @@ conventions now live in requirements, ADR-0036 and ADR-0037, the skills and
 guards. Status: addressed in S25. Evidence: `CHANGELOG.md`, the template and
 closeout document are versioned, `release.yml` uses the extracted entry, and
 the core guard tests reject an unknown version or a wildcard marker.
+
+## P40 — GUI acceptance completed before the report was finished
+
+Hosted Windows acceptance failed because the settings test completed on the
+channel-count marker while the acceptance reporter writes the sync-stage marker
+last. The assertion could therefore run before the final line arrived. R74
+requires such a defect to be fixed where it was introduced rather than hidden
+by a rerun. Status: addressed in S26. Evidence: the rebuilt baseline slice waits
+for the final settings marker, and the compiled GUI binary passes all four
+binary acceptance cases locally on every run.

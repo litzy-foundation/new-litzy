@@ -194,6 +194,10 @@ versioned file or a `.env` file.
     real-app baseline are closed with green five-target CI. OAuth-only
     providers remain a known limitation, and the old repository is deleted
     only after that release.
+60. Root-cause CI and agent merge (R74): every failing hosted job is fixed in
+    the slice that introduced the defect, and after an explicit maintainer
+    instruction the agent merges the green stack bottom-up with two-parent
+    commits while keeping every pull request rule in force.
 
 ## Fixed operational rules
 

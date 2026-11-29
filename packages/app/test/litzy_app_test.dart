@@ -69,6 +69,35 @@ void main() {
     expect(engine.closeCount, 1);
   });
 
+  testWidgets('the root app opens the settings baseline', (tester) async {
+    final bundle = testBundle();
+    final engine = InertEngine();
+    final source = FakeReadingSource(
+      channelViews: [defaultGitChannel()],
+      threadSummaries: fixtureSummaries(),
+    );
+
+    await tester.pumpWidget(
+      LitzyApp(
+        engine: engine,
+        source: source,
+        sourceSource: FakeSourceSource(),
+        transferSource: FakeTransferSource(),
+        bundle: bundle,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open.settings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byKey(const Key('settings.sync-retry')), findsOneWidget);
+
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+
+    expect(engine.closeCount, 1);
+  });
+
   testWidgets('the root app opens the local transfer surface', (tester) async {
     final bundle = testBundle();
     final engine = InertEngine();

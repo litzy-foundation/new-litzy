@@ -397,10 +397,14 @@ The baseline items are tracked separately: account setup in S15, composer and
 sending in S8, import and export in S12. This slice does not claim those
 slices as complete. A target is called covered only after the agent has
 launched its binary, and targets unavailable on this host stay unverified.
-The Quiet Workshop token file and the Flutter theme wiring are in place, but
-onboarding, settings, sync status and account setup screens are still planned.
+The Quiet Workshop token file and the Flutter theme wiring are in place. The
+account setup gate offers an obscured password and a public-reading skip, and
+the settings surface now shows non-secret counts, declarative style tokens and
+empty states. Its sync card retries sync-triggered rules through the same typed
+port used by the transfer surface, and the channel pane names its empty state.
 Version 1.0.0 waits for this slice and for S12 to close, as required by R65.
-Status: partially implemented, tracked as P22 and P35.
+Status: implemented in the client, tracked as P22 and P35 pending hosted
+five-target evidence.
 
 ## S17 — Continuous integration on every target
 
@@ -533,6 +537,10 @@ add guards for both conventions. The procedure lives in the
 changelog entry remain open until a version is tagged, as recorded in P35.
 Status: procedure implemented in this slice, tracked as P37. R69, R70, R71,
 ADR-0036 and ADR-0037 record the decisions.
+
+## S26 — Root-cause hosted fixes and release merge
+
+The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: the GUI acceptance race is removed at its source in the rebuilt baseline slice; P40 records the closure evidence. R74 records the directive.
 
 ## Later work
 
