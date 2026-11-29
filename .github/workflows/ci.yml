@@ -372,7 +372,7 @@ jobs:
   ios-e2e:
     name: iOS application acceptance
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/litzy-setup
@@ -391,7 +391,7 @@ jobs:
       - name: Drive the compiled iOS application
         id: acceptance
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 15
         working-directory: packages/app
         run: |
           mise exec -- dart run tool/prepare_assets.dart
@@ -406,7 +406,7 @@ jobs:
           sleep 30
       - name: Repeat acceptance on the restarted simulator
         if: steps.acceptance.outcome == 'failure'
-        timeout-minutes: 8
+        timeout-minutes: 15
         working-directory: packages/app
         run: |
           mise exec -- dart run tool/prepare_assets.dart

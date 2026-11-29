@@ -349,3 +349,14 @@ requires such a defect to be fixed where it was introduced rather than hidden
 by a rerun. Status: addressed in S28. Evidence: the rebuilt baseline slice waits
 for the final settings marker, and the compiled GUI binary passes all four
 binary acceptance cases locally on every run.
+
+## P41 — iOS acceptance timed out during the hosted rebuild
+
+The iOS application acceptance job spent more than eight minutes in the Flutter
+integration-test step because the simulator rebuilt the app with Xcode before
+running the test. Both the first attempt and the retry were cancelled by the
+step timeout, so the check never reached its own assertion. R74 requires the
+defect to be fixed at its source rather than hidden by a rerun. Status:
+addressed in S31. Evidence: the acceptance step budget is fifteen minutes and
+the job budget is forty-five minutes, which covers the observed rebuild, and the
+hosted check on this pull request records the result.
