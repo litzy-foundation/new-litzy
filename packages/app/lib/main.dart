@@ -49,6 +49,23 @@ Future<void> main() async {
     if (acceptanceTrigger != null) {
       reporter.reportTransfer(await transfer.run(acceptanceTrigger));
     }
+    if (environment[AppEnvironmentKeys.settings] ==
+        AppEnvironmentKeys.enabled) {
+      final settings = SettingsController(
+        accounts: EngineAccountSource(started),
+        sources: EngineSourceSource(started),
+        messages: bundle.messages,
+      );
+      await settings.refresh(
+        channelCount: (await EngineReadingSource(started).channels()).length,
+      );
+      reporter.reportSettings(
+        settings.state.value,
+        bundle.theme.styleName,
+        SyncStage.idle,
+      );
+      settings.dispose();
+    }
     const vault = CredentialVault(
       store: FlutterSecureStorageStore(),
       providers: [],

@@ -9,6 +9,8 @@ import 'package:protocol/protocol.dart';
 
 import 'app_request_keys.dart';
 import 'reading_state.dart';
+import 'settings_state.dart';
+import 'sync_status_state.dart';
 
 String _keyValue(String key, Object value) {
   final separator = SeparatorResources.current.text(
@@ -44,6 +46,21 @@ final class AcceptanceReporter {
     if (!enabled) return;
     stdout.writeln(_keyValue(AppRequestKeys.transferImported, result.imported));
     stdout.writeln(_keyValue(AppRequestKeys.transferExported, result.exported));
+  }
+
+  /// Reports the non-secret baseline shown by the compiled settings surface.
+  void reportSettings(SettingsState state, String style, SyncStage stage) {
+    if (!enabled) return;
+    stdout.writeln(AppRequestKeys.settings);
+    stdout.writeln(_keyValue(AppRequestKeys.settingsStyle, style));
+    stdout.writeln(
+      _keyValue(AppRequestKeys.settingsAccounts, state.accountCount),
+    );
+    stdout.writeln(_keyValue(AppRequestKeys.settingsLists, state.listCount));
+    stdout.writeln(
+      _keyValue(AppRequestKeys.settingsChannels, state.channelCount),
+    );
+    stdout.writeln(_keyValue(AppRequestKeys.settingsSync, stage.name));
   }
 
   /// Reports that the client opened account setup instead of the reader.

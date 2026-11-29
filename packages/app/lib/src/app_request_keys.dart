@@ -42,6 +42,24 @@ final class AppRequestKeys {
   /// Key of the exported count after an acceptance transfer.
   static const String transferExported = 'app.transfer-exported';
 
+  /// Marker written when the compiled client opened its settings baseline.
+  static const String settings = 'app.settings';
+
+  /// Key of the declarative style name in settings acceptance output.
+  static const String settingsStyle = 'app.settings-style';
+
+  /// Key of the non-secret account count in settings acceptance output.
+  static const String settingsAccounts = 'app.settings-accounts';
+
+  /// Key of the user-owned list count in settings acceptance output.
+  static const String settingsLists = 'app.settings-lists';
+
+  /// Key of the local channel count in settings acceptance output.
+  static const String settingsChannels = 'app.settings-channels';
+
+  /// Key of the sync stage in settings acceptance output.
+  static const String settingsSync = 'app.settings-sync';
+
   /// Prefix of channel list requests.
   static const String listChannels = 'app.list-channels';
 

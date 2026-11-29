@@ -42,6 +42,12 @@ final class ChannelPane extends StatelessWidget {
                   selected: state.view == view,
                   onTap: () => controller.selectView(view),
                 ),
+              if (state.channels.isEmpty)
+                ListTile(
+                  key: const Key('channels.empty'),
+                  title: Text(bundle.messages.noChannels),
+                  enabled: false,
+                ),
               for (final channel in state.channels)
                 ListTile(
                   title: Text(channel.label),

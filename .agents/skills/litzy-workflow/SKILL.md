@@ -12,9 +12,11 @@ analyze` and `dart run melos run test` before touching a package.
 
 Use mise for toolchains and invoke melos through `dart run`. Work on a topic
 branch and reach `main` only through a pull request, as required by R31.
-Push the branch as `pr/<number>-<slug>` and let the maintainer merge with a
-merge commit. Never commit on `main`, never force push and never add an
-agent co-author trailer, as required by R30.
+Push the branch as `pr/<number>-<slug>`. The maintainer normally merges with a
+merge commit; when the maintainer explicitly asks the agent to merge, the agent
+merges the green stack bottom-up with two-parent commits named after the pull
+requests, as recorded in R74. Never commit directly on `main`, never force push
+and never add an agent co-author trailer, as required by R30.
 
 Algorithm, ingestion and purge work follows red, green, refactor. Run the
 targeted test command while iterating and the full suite before the pull
@@ -36,7 +38,10 @@ public repository is deleted only at release after all five targets are green
 and artifacts exist, as required by R59 and ADR-0030. Under R65 and ADR-0034,
 version 1.0.0 is tagged only after import, export and automatic transfer and
 the real-app baseline have closure evidence; OAuth-only providers remain a
-known limitation outside that release.
+known limitation outside that release. Under R74 a failing hosted job is fixed
+in the slice that introduced the defect; when a later fix would leave an earlier
+stacked check red, the affected pull requests are rebuilt on the corrected base
+instead of relying on a rerun.
 
 A new profile starts with zero mailing lists. Acceptance seeds a list through
 the engine verb before syncing, and concrete lists stay in test fixtures, as

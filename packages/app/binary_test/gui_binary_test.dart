@@ -287,4 +287,53 @@ void main() {
       await _stopProcess(process);
     }
   });
+
+  test('the compiled GUI binary reports the empty settings baseline', () async {
+    final root = _litzyRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-gui-settings');
+    addTearDown(() => _deleteDirectory(directory));
+    _createEmptyProfile(directory);
+    final process = await _launchBinary(root, directory, <String, String>{
+      AppEnvironmentKeys.settings: AppEnvironmentKeys.enabled,
+    });
+    final lines = <String>[];
+    final reported = Completer<void>();
+    final stderr = StringBuffer();
+    process.stderr.transform(utf8.decoder).listen(stderr.write);
+    final subscription = process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          lines.add(line);
+          if (!reported.isCompleted &&
+              line.startsWith(_keyValue(AppRequestKeys.settingsSync, ''))) {
+            reported.complete();
+          }
+        });
+    try {
+      await reported.future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () =>
+            fail('the GUI binary did not report settings: $stderr'),
+      );
+      expect(lines, contains(AppRequestKeys.settings));
+      expect(
+        lines.any(
+          (line) =>
+              line.startsWith(_keyValue(AppRequestKeys.settingsStyle, '')),
+        ),
+        isTrue,
+      );
+      expect(lines, contains(_keyValue(AppRequestKeys.settingsAccounts, 0)));
+      expect(lines, contains(_keyValue(AppRequestKeys.settingsLists, 0)));
+      expect(lines, contains(_keyValue(AppRequestKeys.settingsChannels, 0)));
+      expect(
+        lines,
+        contains(_keyValue(AppRequestKeys.settingsSync, SyncStage.idle.name)),
+      );
+    } finally {
+      await subscription.cancel();
+      await _stopProcess(process);
+    }
+  });
 }

@@ -27,4 +27,7 @@ final class AppEnvironmentKeys {
 
   /// Value that selects sync-triggered rules during acceptance.
   static const String transferSync = 'sync';
+
+  /// Reports the settings baseline from the compiled client.
+  static const String settings = 'LITZY_ACCEPTANCE_SETTINGS';
 }
