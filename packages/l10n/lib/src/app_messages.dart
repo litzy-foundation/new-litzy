@@ -72,6 +72,13 @@ final class AppMessages {
   static const String _sourcesOpenAction = 'sources-open-action';
   static const String _sourcesSaved = 'sources-saved';
   static const String _sourcesError = 'sources-error';
+  static const String _transferTitle = 'transfer-title';
+  static const String _transferDescription = 'transfer-description';
+  static const String _transferFolderAction = 'transfer-folder-action';
+  static const String _transferSyncAction = 'transfer-sync-action';
+  static const String _transferOpenAction = 'transfer-open-action';
+  static const String _transferResult = 'transfer-result';
+  static const String _transferError = 'transfer-error';
 
   final FluentCatalog _catalog;
 
@@ -264,4 +271,28 @@ final class AppMessages {
 
   /// Message shown when a list definition cannot be saved.
   String get sourcesError => _catalog.message(_sourcesError);
+
+  /// Title of the local transfer surface.
+  String get transferTitle => _catalog.message(_transferTitle);
+
+  /// Explanation of watched-folder transfer.
+  String get transferDescription => _catalog.message(_transferDescription);
+
+  /// Label of the action that runs folder-triggered rules.
+  String get transferFolderAction => _catalog.message(_transferFolderAction);
+
+  /// Label of the action that runs sync-triggered rules.
+  String get transferSyncAction => _catalog.message(_transferSyncAction);
+
+  /// Tooltip that opens the local transfer surface.
+  String get transferOpenAction => _catalog.message(_transferOpenAction);
+
+  /// Result of one successful transfer pass.
+  String transferResult(int imported, int exported) => _catalog.message(
+    _transferResult,
+    {'imported': imported, 'exported': exported},
+  );
+
+  /// Failure shown when a transfer pass cannot complete.
+  String get transferError => _catalog.message(_transferError);
 }

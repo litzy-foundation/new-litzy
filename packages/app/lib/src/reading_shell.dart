@@ -20,6 +20,7 @@ final class ReadingShell extends StatelessWidget {
     required this.controller,
     required this.bundle,
     this.onManageSources,
+    this.onManageTransfers,
   });
 
   /// Controller that publishes reading state and handles navigation.
@@ -31,18 +32,34 @@ final class ReadingShell extends StatelessWidget {
   /// Called with the shell context when the user opens list management.
   final void Function(BuildContext context)? onManageSources;
 
+  /// Called with the shell context when the user opens local transfer.
+  final void Function(BuildContext context)? onManageTransfers;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: onManageSources == null
+      floatingActionButton: onManageSources == null && onManageTransfers == null
           ? null
-          : FloatingActionButton(
-              key: const Key('open.sources'),
-              onPressed: onManageSources == null
-                  ? null
-                  : () => onManageSources!(context),
-              tooltip: bundle.messages.sourcesOpenAction,
-              child: const Icon(Icons.list_alt),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onManageTransfers != null)
+                  FloatingActionButton(
+                    key: const Key('open.transfers'),
+                    heroTag: 'transfers',
+                    onPressed: () => onManageTransfers!(context),
+                    tooltip: bundle.messages.transferOpenAction,
+                    child: const Icon(Icons.swap_horiz),
+                  ),
+                if (onManageSources != null)
+                  FloatingActionButton(
+                    key: const Key('open.sources'),
+                    heroTag: 'sources',
+                    onPressed: () => onManageSources!(context),
+                    tooltip: bundle.messages.sourcesOpenAction,
+                    child: const Icon(Icons.list_alt),
+                  ),
+              ],
             ),
       body: ListenableBuilder(
         listenable: controller,

@@ -19,6 +19,9 @@ import 'setup_screen.dart';
 import 'source_list_controller.dart';
 import 'source_source.dart';
 import 'sources_screen.dart';
+import 'transfer_controller.dart';
+import 'transfer_source.dart';
+import 'transfer_screen.dart';
 
 /// Root widget of the read-only Litzy client.
 final class LitzyApp extends StatefulWidget {
@@ -31,6 +34,7 @@ final class LitzyApp extends StatefulWidget {
     this.accountSource,
     this.vault,
     this.sourceSource,
+    this.transferSource,
     this.onLoaded,
     this.onSetupRequired,
   });
@@ -52,6 +56,9 @@ final class LitzyApp extends StatefulWidget {
 
   /// Typed list port used to add and remove user-owned mailing lists.
   final SourceSource? sourceSource;
+
+  /// Typed port used to start declarative local transfer passes.
+  final TransferSource? transferSource;
 
   /// Optional observer called with the state after the first load.
   final void Function(ReadingState state)? onLoaded;
@@ -132,6 +139,9 @@ final class _LitzyAppState extends State<LitzyApp> {
               onManageSources: widget.sourceSource == null
                   ? null
                   : _openSources,
+              onManageTransfers: widget.transferSource == null
+                  ? null
+                  : _openTransfers,
             ),
     );
   }
@@ -145,6 +155,24 @@ final class _LitzyAppState extends State<LitzyApp> {
           .push<void>(
             MaterialPageRoute<void>(
               builder: (_) => SourcesScreen(
+                controller: controller,
+                theme: widget.bundle.theme,
+              ),
+            ),
+          )
+          .whenComplete(controller.dispose),
+    );
+  }
+
+  void _openTransfers(BuildContext context) {
+    final source = widget.transferSource;
+    if (source == null) return;
+    final controller = TransferController(source, widget.bundle.messages);
+    unawaited(
+      Navigator.of(context)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => TransferScreen(
                 controller: controller,
                 theme: widget.bundle.theme,
               ),

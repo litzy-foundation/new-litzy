@@ -178,11 +178,14 @@ asked for them. Explicit export now exists: a typed engine verb writes verified
 mbox or patch output, the CLI exposes it, and the compiled CLI acceptance
 exports a real thread. Declarative rules now run from versioned YAML through
 typed engine verbs and a compiled CLI command, with tests for round trip,
-malformed input, a missing destination and a forbidden destructive action.
-Status: partially addressed in S12 and tracked in P35; the GUI transfer surface
-stays open. Evidence: R48 records the requirement, Q10 records the format and
-trigger decision, R64 refines it with folder-triggered rules and patch export,
-and ADR-0033 records the transfer design.
+malformed input, a missing destination and a forbidden destructive action. The
+GUI exposes folder and sync rules through a typed port with Fluent text, and the
+compiled GUI binary runs a real transfer into a SQLite profile and a verified
+mbox export. Status: addressed in S12; P35 remains open until the baseline and
+release gates close. Evidence: R48 records the requirement, Q10 records the
+format and trigger decision, R64 refines it with folder-triggered rules and
+patch export, ADR-0033 records the transfer design, and controller, widget,
+engine and compiled binary tests cover both front-ends.
 
 ## P17 — Missing presentation algorithms and packages
 
@@ -437,7 +440,7 @@ was needed for those two transient runner failures.
 ## P35 — Version 1.0.0 is not ready yet
 
 The maintainer chose "Solo quando baseline e import/export sono chiusi" as the
-release gate. Explicit and automatic transfer are still open in P16, and the
+release gate. Explicit and automatic transfer are addressed in P16, but the
 settings, onboarding and sync-status baseline is still open in P22. The
 OAuth-only provider gap in P24 is a known limitation outside the release.
 Status: tracked in S12, S16 and S23. Evidence: R65 and ADR-0034 record the

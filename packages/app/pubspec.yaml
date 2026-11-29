@@ -41,5 +41,6 @@ flutter:
     - data/fixtures/git_public_inbox_thread.mbox
     - data/fixtures/catalog.yaml
     - data/format/separators.yaml
+    - data/rulesets/transfer.yaml
     - assets/engine/
     - assets/engine/sql/

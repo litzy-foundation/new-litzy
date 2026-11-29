@@ -26,6 +26,9 @@ final class AppAssetKeys {
   /// Structural separators and markers under `data/format`.
   static const String separators = 'data/format/separators.yaml';
 
+  /// Declarative transfer rules under `data/rulesets`.
+  static const String transferRules = 'data/rulesets/transfer.yaml';
+
   /// Generated copy of the engine schema inside the client asset bundle.
   static String get sqlSchema {
     final separators = SeparatorResources.current;
