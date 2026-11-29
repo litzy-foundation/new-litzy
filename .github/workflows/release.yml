@@ -79,7 +79,8 @@ jobs:
         run: Compress-Archive -Path packages/app/build/windows/x64/runner/Release/* -DestinationPath "${env:GITHUB_REF_NAME}-windows-x64.zip"
 
       - name: Prepare the release news
-        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+        shell: pwsh
+        run: dart run tool/version_news.dart --version "${env:GITHUB_REF_NAME}" > release-news.md
 
       - name: Publish the Windows artifact
         uses: softprops/action-gh-release@v2
