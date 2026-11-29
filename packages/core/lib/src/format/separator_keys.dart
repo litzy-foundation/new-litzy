@@ -190,6 +190,26 @@ final class SeparatorKeys {
     'export_command',
   ];
 
+  /// Name of the command that runs declarative transfer rules.
+  static const List<String> cliTransferCommand = <String>[
+    'cli',
+    'transfer_command',
+  ];
+
+  /// Profile root option of a transfer command.
+  static const List<String> cliTransferOptionRoot = <String>[
+    'cli',
+    'transfer_options',
+    'root',
+  ];
+
+  /// Trigger option of a transfer command.
+  static const List<String> cliTransferOptionTrigger = <String>[
+    'cli',
+    'transfer_options',
+    'trigger',
+  ];
+
   /// Root option of an export command.
   static const List<String> cliExportOptionRoot = <String>[
     'cli',
@@ -216,6 +236,84 @@ final class SeparatorKeys {
     'cli',
     'mail_formats',
     'patch',
+  ];
+
+  /// Value of a folder-triggered transfer rule.
+  static const List<String> transferTriggerFolder = <String>[
+    'transfer',
+    'trigger_folder',
+  ];
+
+  /// Value of a sync-triggered transfer rule.
+  static const List<String> transferTriggerSync = <String>[
+    'transfer',
+    'trigger_sync',
+  ];
+
+  /// Value of an mbox transfer format.
+  static const List<String> transferImportMbox = <String>[
+    'transfer',
+    'import_mbox',
+  ];
+
+  /// Value of a Maildir transfer format.
+  static const List<String> transferImportMaildir = <String>[
+    'transfer',
+    'import_maildir',
+  ];
+
+  /// Value of an mbox export format.
+  static const List<String> transferExportMbox = <String>[
+    'transfer',
+    'export_mbox',
+  ];
+
+  /// Value of a patch export format.
+  static const List<String> transferExportPatch = <String>[
+    'transfer',
+    'export_patch',
+  ];
+
+  /// Only action a declarative transfer rule may request.
+  static const List<String> transferActionImport = <String>[
+    'transfer',
+    'action_import',
+  ];
+
+  /// Actions that a declarative transfer rule must never request.
+  static const List<String> transferForbiddenActions = <String>[
+    'transfer',
+    'forbidden_actions',
+  ];
+
+  /// File extension of an exported mbox archive.
+  static const List<String> transferExportExtensionMbox = <String>[
+    'transfer',
+    'export_extension_mbox',
+  ];
+
+  /// File extension of an exported patch.
+  static const List<String> transferExportExtensionPatch = <String>[
+    'transfer',
+    'export_extension_patch',
+  ];
+
+  /// Template that names one exported file.
+  static const List<String> transferExportFileNameTemplate = <String>[
+    'transfer',
+    'export_file_name_template',
+  ];
+
+  /// File name of the declarative transfer rule catalogue.
+  static const List<String> transferResourceFileName = <String>[
+    'transfer',
+    'resource_file_name',
+  ];
+
+  /// Separator inside one transfer state key.
+  static const List<String> transferStateKeySeparator = <String>[
+    'transfer',
+    'state_key_separator',
   ];
 
   /// Identifier option of an added list definition.

@@ -70,6 +70,60 @@ void main() {
     expect(written, contains('Message-ID: <m2@example.invalid>'));
   });
 
+  test('the compiled CLI binary runs declarative transfer rules', () async {
+    final root = CliBinarySupport.findRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-cli-transfer');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final executable = await CliBinarySupport.compile(root, directory);
+    CliBinarySupport.seedProfile(directory, root);
+    final database = '${directory.path}${Platform.pathSeparator}litzy.db';
+    final incoming = Directory(
+      '${directory.path}${Platform.pathSeparator}incoming',
+    )..createSync();
+    Directory('${directory.path}${Platform.pathSeparator}exported')
+        .createSync();
+    File('${incoming.path}${Platform.pathSeparator}watched.mbox')
+        .writeAsStringSync(
+          'From author@example.invalid Mon Nov 28 00:00:00 2026 +0000\n'
+          'Message-ID: <watch1@example.invalid>\n'
+          'List-Id: <git@vger.kernel.org>\n'
+          'Subject: watched thread\n'
+          'From: Author <author@example.invalid>\n'
+          '\n'
+          'first watched body\n'
+          '\n'
+          'From author@example.invalid Mon Nov 28 00:01:00 2026 +0000\n'
+          'Message-ID: <watch2@example.invalid>\n'
+          'List-Id: <git@vger.kernel.org>\n'
+          'In-Reply-To: <watch1@example.invalid>\n'
+          'Subject: Re: watched thread\n'
+          'From: Author <author@example.invalid>\n'
+          '\n'
+          'second watched body\n',
+        );
+
+    final result = await CliBinarySupport.run(executable, root, [
+      '--database',
+      database,
+      'transfer',
+      '--root',
+      directory.path,
+      '--trigger',
+      'folder',
+    ]);
+
+    expect(result.exitCode, 0, reason: result.stderr as String);
+    expect(CliBinarySupport.jsonObject(result.stdout), {
+      'imported': 2,
+      'exported': 2,
+    });
+    final exported = File(
+      '${directory.path}${Platform.pathSeparator}exported'
+      '${Platform.pathSeparator}local-mbox-1.mbox',
+    ).readAsStringSync();
+    expect(exported, contains('Message-ID: <watch1@example.invalid>'));
+  });
+
   test(
     'the compiled CLI binary manages user-owned lists on an empty profile',
     () async {

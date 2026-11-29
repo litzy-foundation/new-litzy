@@ -175,6 +175,12 @@ final class SqlKeys {
   /// Removes one user-added list definition.
   static const String deleteUserSource = 'delete_user_source.sql';
 
+  /// Records that one transfer source was already processed.
+  static const String markTransferProcessed = 'mark_transfer_processed.sql';
+
+  /// Reads whether one transfer source was already processed.
+  static const String selectTransferProcessed = 'select_transfer_processed.sql';
+
   /// Every declared key in loading order.
   static const List<String> values = <String>[
     setJournalMode,
@@ -232,5 +238,7 @@ final class SqlKeys {
     selectUserSource,
     selectUserSources,
     deleteUserSource,
+    markTransferProcessed,
+    selectTransferProcessed,
   ];
 }

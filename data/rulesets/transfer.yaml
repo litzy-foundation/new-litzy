@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Declarative transfer rules for watched local folders. Implements R48 and R64.
+
+version: 1
+
+rules:
+  - id: local-mbox
+    trigger: folder
+    import_format: mbox
+    export_format: mbox
+    watched: incoming
+    destination: exported
+  - id: sync-maildir
+    trigger: sync
+    import_format: maildir
+    export_format: patch
+    watched: incoming-maildir
+    destination: patched
