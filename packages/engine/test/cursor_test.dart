@@ -8,9 +8,12 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 import 'package:engine/engine.dart';
 import 'package:protocol/protocol.dart';
+
+import 'fixture_paths.dart';
 
 final class _Article {
   const _Article(this.number, this.id, this.listId, this.body);
@@ -299,17 +302,20 @@ void main() {
       if (file.existsSync()) file.deleteSync();
       file.parent.deleteSync();
     });
+    final fixture = loadYaml(fixtureText('cursor_corruption.yaml')) as YamlMap;
+    final channelId = fixture['channel_id']! as String;
+    final cursorValue = fixture['cursor_value']! as String;
     final database = LocalDatabase.open(path);
-    database.setCursor('git', const SyncCursor(articleNumber: 1));
+    database.setCursor(channelId, const SyncCursor(articleNumber: 1));
     database.close();
 
     final raw = sqlite3.open(path);
-    raw.execute(SqlResources.statement(SqlKeys.writeInvalidCursor));
+    raw.execute(SqlResources.writeInvalidCursor(channelId, cursorValue));
     raw.dispose();
     final reopened = LocalDatabase.open(path);
     addTearDown(reopened.close);
 
-    expect(() => reopened.cursorOf('git'), throwsA(isA<CursorException>()));
+    expect(() => reopened.cursorOf(channelId), throwsA(isA<CursorException>()));
   });
 
   test('a rejected batch does not advance the cursor', () async {

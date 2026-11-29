@@ -54,6 +54,14 @@ final class SqlResources {
   static String get escapedQuote =>
       SeparatorResources.current.text(SeparatorKeys.sqlEscapedQuote);
 
+  /// Marker replaced by a channel identifier in a statement.
+  static String get channelIdMarker =>
+      SeparatorResources.current.text(SeparatorKeys.sqlChannelIdMarker);
+
+  /// Marker replaced by a stored cursor value in a statement.
+  static String get cursorValueMarker =>
+      SeparatorResources.current.text(SeparatorKeys.sqlCursorValueMarker);
+
   /// Returns the trimmed statement stored under [key].
   static String statement(String key) {
     SqlResourceSet.validateKey(key);
@@ -63,10 +71,21 @@ final class SqlResources {
   }
 
   /// Returns the vacuum statement with [destination] safely quoted.
-  static String vacuumInto(String destination) {
-    final escaped = destination.replaceAll(quote, escapedQuote);
-    return statement(SqlKeys.vacuumInto).replaceAll(destinationMarker, escaped);
-  }
+  static String vacuumInto(String destination) =>
+      _withValue(SqlKeys.vacuumInto, destinationMarker, destination);
+
+  /// Returns the invalid-cursor statement for one named channel and value.
+  static String writeInvalidCursor(String channelId, String cursorValue) =>
+      _withValue(
+        SqlKeys.writeInvalidCursor,
+        cursorValueMarker,
+        cursorValue,
+      ).replaceAll(channelIdMarker, _escape(channelId));
+
+  static String _withValue(String key, String marker, String value) =>
+      statement(key).replaceAll(marker, _escape(value));
+
+  static String _escape(String value) => value.replaceAll(quote, escapedQuote);
 
   static File _locate(String key) {
     final separator = SeparatorResources.current.text(
