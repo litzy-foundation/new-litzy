@@ -173,10 +173,13 @@ user-visible text and SQL.
 
 ## P16 — Missing import, export and automatic transfer
 
-There is no export command and no automatic import or export rule, although
-the maintainer asked for both. Status: tracked in S12 and P35. Evidence: R48
-records the requirement, Q10 records the format and trigger decision, and R64
-refines it with folder-triggered rules and patch export.
+Automatic import or export rules are still absent, although the maintainer
+asked for them. Explicit export now exists: a typed engine verb writes verified
+mbox or patch output, the CLI exposes it, and the compiled CLI acceptance
+exports a real thread. Status: partially addressed in S12 and tracked in P35.
+Evidence: R48 records the requirement, Q10 records the format and trigger
+decision, R64 refines it with folder-triggered rules and patch export, and the
+engine and CLI export tests cover the explicit path.
 
 ## P17 — Missing presentation algorithms and packages
 

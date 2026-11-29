@@ -50,6 +50,13 @@ cli:
   messages_path_template: '{parent}data/l10n/en.ftl'
   add_source_command: 'add-source'
   remove_source_command: 'remove-source'
+  export_command: 'export'
+  export_options:
+    root: 'root'
+    output: 'output'
+  mail_formats:
+    mbox: 'mbox'
+    patch: 'patch'
   source_options:
     id: 'id'
     label: 'label'

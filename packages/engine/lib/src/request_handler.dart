@@ -18,6 +18,8 @@ import 'access/setup_exception.dart';
 import 'access/udp_dns_srv_resolver.dart';
 import 'ingestion/audit_service.dart';
 import 'ingestion/draft_service.dart';
+import 'ingestion/export_exception.dart';
+import 'ingestion/export_service.dart';
 import 'ingestion/local_import_service.dart';
 import 'ingestion/local_mail_parser.dart';
 import 'ingestion/mode_b_sync_service.dart';
@@ -95,6 +97,8 @@ final class EngineRequestHandler {
         return _createDraft(request);
       case ImportRequest():
         return _import(request);
+      case ExportRequest():
+        return _export(request);
       case SetTriageRequest():
         return _setTriage(request);
       case GetTriageRequest():
@@ -500,6 +504,27 @@ final class EngineRequestHandler {
         request.id,
         'import_failed',
         'the local mail could not be imported',
+      );
+    }
+  }
+
+  LmlpResponse _export(ExportRequest request) {
+    final database = _database;
+    final blobs = _blobs;
+    if (database == null || blobs == null) return _notOpen(request.id);
+    try {
+      final count = ExportService(
+        database: database,
+        blobs: blobs,
+      ).export(request.rootId, request.format, request.path);
+      return ExportResponse(request.id, count);
+    } on ExportException catch (error) {
+      return ErrorResponse(request.id, error.code, error.message);
+    } catch (_) {
+      return ErrorResponse(
+        request.id,
+        'export_failed',
+        'the local mail could not be exported',
       );
     }
   }

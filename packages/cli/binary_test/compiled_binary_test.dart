@@ -39,6 +39,34 @@ void main() {
     expect(messages, hasLength(2));
   });
 
+  test('the compiled CLI binary exports a verified thread', () async {
+    final root = CliBinarySupport.findRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-cli-export');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final executable = await CliBinarySupport.compile(root, directory);
+    CliBinarySupport.seedProfile(directory, root);
+    final database = '${directory.path}${Platform.pathSeparator}litzy.db';
+    final output = '${directory.path}${Platform.pathSeparator}thread.mbox';
+
+    final result = await CliBinarySupport.run(executable, root, [
+      '--database',
+      database,
+      'export',
+      '--root',
+      'm1@example.invalid',
+      '--format',
+      'mbox',
+      '--output',
+      output,
+    ]);
+
+    expect(result.exitCode, 0, reason: result.stderr as String);
+    expect(CliBinarySupport.jsonObject(result.stdout), {'count': 2});
+    final written = File(output).readAsStringSync();
+    expect(written, contains('Message-ID: <m1@example.invalid>'));
+    expect(written, contains('Message-ID: <m2@example.invalid>'));
+  });
+
   test(
     'the compiled CLI binary manages user-owned lists on an empty profile',
     () async {
