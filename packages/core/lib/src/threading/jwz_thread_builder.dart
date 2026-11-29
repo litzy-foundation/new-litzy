@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// JWZ message threading rebuilt from the preserved local implementation.
 ///
 /// The algorithm reconstructs conversation trees from message identifiers and

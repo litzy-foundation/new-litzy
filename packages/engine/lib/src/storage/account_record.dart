@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Non-secret settings of one connected mail account.
 ///
 /// A record never holds a credential: secrets stay in the operating system

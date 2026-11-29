@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Pane shown by the mobile navigation stack.
 enum ReadingStage {
   /// Channel and cross-channel selection.

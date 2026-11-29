@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 part of 'message.dart';
 
 /// Returns the non-secret account settings persisted in the open profile.

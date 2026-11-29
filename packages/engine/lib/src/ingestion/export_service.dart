@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Writes verified local messages to an explicit mbox or patch file.
 ///
 /// R48 and R64 require an explicit transfer path that leaves the mailbox

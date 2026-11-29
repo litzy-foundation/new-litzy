@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Loads SQL statements from standalone resources beside the engine package.
 ///
 /// Code selects a statement only by a key from `SqlKeys`, as required by R51.

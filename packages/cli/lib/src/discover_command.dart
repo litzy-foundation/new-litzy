@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 part of 'command_line.dart';
 
 /// Derives mail endpoints from an email address without asking for a secret.

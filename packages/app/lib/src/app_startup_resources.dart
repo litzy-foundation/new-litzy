@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Declarative resources installed before the client opens a profile.
 ///
 /// A packaged client has no developer workspace, so it reads the separator

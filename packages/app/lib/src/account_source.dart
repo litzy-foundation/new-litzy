@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port through which the GUI asks the engine to set up mail accounts.
 ///
 /// Keeping this boundary typed means the widget layer never builds a request

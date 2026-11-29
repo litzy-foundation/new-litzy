@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Linux keychain adapter backed by libsecret.
 ///
 /// R35 requires secrets to live in the operating system keychain and R37

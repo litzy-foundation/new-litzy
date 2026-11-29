@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port that verifies an IMAP login without changing a mailbox.
 ///
 /// The verifier is injected so tests never contact a real provider and so the

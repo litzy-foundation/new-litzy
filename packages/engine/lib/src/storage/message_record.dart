@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// The immutable row stored for one ingested message.
 ///
 /// The checksum gates every destructive decision, as required by R15 and

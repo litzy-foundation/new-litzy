@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 part of 'message.dart';
 
 /// Requests one reconstructed thread for display by a front-end.

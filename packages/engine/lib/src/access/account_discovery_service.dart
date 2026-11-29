@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Provider-agnostic derivation of mail endpoints from an email address.
 ///
 /// ADR-0025 fixes the order of trust and treats every remote document as

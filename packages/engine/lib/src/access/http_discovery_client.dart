@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// HTTPS implementation of the autoconfiguration document port.
 ///
 /// Every redirect is checked before it is followed and the body is bounded

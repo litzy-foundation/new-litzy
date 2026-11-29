@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Locates and splits the versioned SQLite schema file.
 ///
 /// Keeping the schema outside Dart satisfies R47. The loader checks the

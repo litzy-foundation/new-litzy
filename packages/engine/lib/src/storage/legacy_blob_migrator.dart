@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Moves raw messages from the retired SQLite blob table to the blob folder.
 ///
 /// A row is removed only after decompression, size and SHA-256 all agree with

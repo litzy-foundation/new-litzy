@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Typed failure raised when a requested local export cannot be produced.
 ///
 /// R48 requires an explicit transfer path that never bypasses content

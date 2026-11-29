@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Fluent message resources and typed keys shared by Litzy front-ends.
 ///
 /// The Fluent file under `data/l10n` is the source of truth. Dart code names

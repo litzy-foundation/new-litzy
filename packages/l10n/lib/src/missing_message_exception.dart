@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Reports a request for a message key that is absent from the resource.
 final class MissingMessageException implements Exception {
   /// Creates an exception for the absent [key].

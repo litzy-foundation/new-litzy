@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Sealed body blocks produced by plain-text message analysis.
 ///
 /// The subtypes live in separate files as parts of this library so the
