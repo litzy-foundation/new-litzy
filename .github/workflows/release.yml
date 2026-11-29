@@ -1,0 +1,131 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux release artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake libgtk-3-dev libsecret-1-dev ninja-build
+
+      - name: Build the Linux release binary
+        run: mise exec -- flutter pub run melos run build:gui-linux:release
+
+      - name: Archive the Linux release binary
+        run: tar -czf "${GITHUB_REF_NAME}-linux-x64.tar.gz" -C packages/app/build/linux/x64/release bundle
+
+      - name: Publish the Linux artifact
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}-linux-x64.tar.gz
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  macos:
+    name: macOS release artifact
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the macOS release binary
+        run: mise exec -- flutter pub run melos run build:gui-macos:release
+
+      - name: Archive the macOS release binary
+        run: ditto -c -k --keepParent packages/app/build/macos/Build/Products/Release/app.app "${GITHUB_REF_NAME}-macos.app.zip"
+
+      - name: Publish the macOS artifact
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}-macos.app.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  windows:
+    name: Windows release artifact
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the Windows release binary
+        run: mise exec -- flutter pub run melos run build:gui-windows:release
+
+      - name: Archive the Windows release binary
+        shell: pwsh
+        run: Compress-Archive -Path packages/app/build/windows/x64/runner/Release/* -DestinationPath "${env:GITHUB_REF_NAME}-windows-x64.zip"
+
+      - name: Publish the Windows artifact
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}-windows-x64.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  android:
+    name: Android release artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build
+
+      - name: Build the Android release package
+        run: |
+          mise exec -- flutter pub run melos run build:apk:release
+          mise exec -- flutter pub run melos run build:appbundle:release
+
+      - name: Publish the Android artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            packages/app/build/app/outputs/flutter-apk/app-release.apk
+            packages/app/build/app/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  ios:
+    name: iOS release artifact
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the unsigned iOS release application
+        run: mise exec -- flutter pub run melos run build:ios:release
+
+      - name: Archive the iOS release application
+        run: |
+          app_path=$(find packages/app/build/ios/iphoneos -maxdepth 2 -type d -name '*.app' | head -n 1)
+          test -n "$app_path"
+          ditto -c -k --keepParent "$app_path" "${GITHUB_REF_NAME}-ios-unsigned.app.zip"
+
+      - name: Publish the iOS artifact
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}-ios-unsigned.app.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
