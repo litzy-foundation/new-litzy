@@ -694,6 +694,28 @@ protection keeps requiring the `pr-guard` check and does not need another
 change because the check name is unchanged. ADR-0032 records the decision, S22
 tracks the split, and R31 and R38 remain in force for every other rule.
 
+## R64 — Folder-triggered transfer with mbox and Maildir
+
+When Q10 was presented again, the maintainer chose "mbox + Maildir, trigger su
+cartella". Explicit import reads mbox files or Maildir folders, and explicit
+export writes mbox or patch output. Declarative automatic rules live under
+`data/rulesets` and react when a watched local folder changes as well as when
+a sync completes. A rule writes only to a declared local directory and never
+performs a destructive mailbox action without the verification gate of R15.
+This refines R48 and supersedes its sync-only trigger while keeping the
+format baseline of that requirement. ADR-0033 records the design and S12
+tracks the implementation.
+
+## R65 — Release gate for version 1.0.0
+
+The maintainer chose "Solo quando baseline e import/export sono chiusi" as the
+scope of version 1.0.0. A version tag and published artifacts for all five
+targets happen only after P16 and P22 have closure evidence in the problem
+register and the five-target continuous-integration workflow is green. The
+OAuth-only provider gap in P24 stays outside 1.0.0 as a known limitation and
+does not block the tag. The former repository is deleted only after that
+release, under R59. ADR-0034 records the gate and S23 tracks the closeout.
+
 ## Open questions
 
 | # | Question | Status |
@@ -707,7 +729,7 @@ tracks the split, and R31 and R38 remain in force for every other rule.
 | Q7 | Should cloud archiving ever be enabled, and who would operate it? | Parked by R20 |
 | Q8 | Which literals must be moved out of source besides user-visible text, especially protocol delimiters and control characters? | Closed by R52 and broadened by R57: named representations replace raw control escapes, and declarative keys replace separators and markers, with P23 and P27 tracking the migrations |
 | Q9 | Should the Flutter GUI package be created now, or should the first credential-free slice prove the CLI against real Git list data? | Closed by the maintainer's explicit request for both: CLI first in S10, GUI next in S11, as recorded in R45 |
-| Q10 | Which formats and triggers do import, export, autoimport and autoexport use in the first slice? | Closed by R48: mbox and Maildir import, mbox export, YAML rules triggered after sync |
+| Q10 | Which formats and triggers do import, export, autoimport and autoexport use in the first slice? | Closed by R48 for the formats and refined by R64: mbox and Maildir import, mbox or patch export, and YAML rules triggered by a watched folder as well as by a completed sync |
 | Q11 | Where are the public description and discoverability tags published? | Closed by R49: versioned YAML, README and GitHub repository metadata in S13 |
 | Q12 | Is WAL with a five second busy timeout enough, or is a shared write lock needed from the first two-front-end test? | Closed by S9: two real processes write to one profile with WAL and a five second busy timeout, so no shared lock is added |
 | Q13 | Should the thread builder and quote or diff analyzer be restored from the preserved backup or reimplemented against the current engine contract? | Closed: restore and adapt the preserved algorithms in S11, because their tests cover hostile reference chains and real patch bodies |
@@ -716,6 +738,7 @@ tracks the split, and R31 and R38 remain in force for every other rule.
 Decisions recorded in this cycle close the questions about front-end order,
 transfer formats, publication place, algorithm provenance, SQLite contention
 and control-character literals. R57 broadens the literal convention to all
-separators and markers, and P23 and P27 track the remaining migrations. R59
-closes the future of the old repository and keeps its deletion tied to a
-successful release.
+separators and markers, and P23 and P27 track the remaining migrations. R64
+adds folder observation to the transfer triggers chosen in R48. R59 closes
+the future of the old repository, and R65 keeps both the release and the
+deletion tied to a successful and complete application.

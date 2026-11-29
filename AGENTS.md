@@ -170,6 +170,13 @@ versioned file or a `.env` file.
     chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
     still requires exactly one Conventional Commit, the matching head name and
     no agent co-author.
+57. Transfer formats and folder triggers (R64): import reads mbox or Maildir,
+    export writes mbox or patch, and declarative rules react to a watched local
+    folder or a completed sync without bypassing the verification gate.
+58. Version 1.0.0 gate (R65): tag and publish only after import/export and the
+    real-app baseline are closed with green five-target CI. OAuth-only
+    providers remain a known limitation, and the old repository is deleted
+    only after that release.
 
 ## Fixed operational rules
 
