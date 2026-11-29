@@ -51,6 +51,10 @@ cli:
   add_source_command: 'add-source'
   remove_source_command: 'remove-source'
   export_command: 'export'
+  transfer_command: 'transfer'
+  transfer_options:
+    root: 'root'
+    trigger: 'trigger'
   export_options:
     root: 'root'
     output: 'output'
@@ -65,6 +69,21 @@ cli:
     nntp_port: 'nntp-port'
     newsgroup: 'newsgroup'
     inbox_url: 'inbox-url'
+
+transfer:
+  trigger_folder: 'folder'
+  trigger_sync: 'sync'
+  import_mbox: 'mbox'
+  import_maildir: 'maildir'
+  export_mbox: 'mbox'
+  export_patch: 'patch'
+  action_import: 'import'
+  forbidden_actions: ['delete', 'expunge', 'move', 'purge']
+  export_extension_mbox: '.mbox'
+  export_extension_patch: '.patch'
+  export_file_name_template: '{rule}-{index}{extension}'
+  resource_file_name: 'transfer.yaml'
+  state_key_separator: '|'
 
 profile:
   default_blobs_folder: 'blobs'

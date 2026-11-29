@@ -15,6 +15,7 @@ part 'list_command.dart';
 part 'list_sources_command.dart';
 part 'remove_source_command.dart';
 part 'show_command.dart';
+part 'transfer_command.dart';
 
 /// Reports command-line input that cannot be mapped to a typed request.
 final class CliUsageException implements Exception {
@@ -148,6 +149,17 @@ const Set<String> _valueOptions = {
   'snapshot',
 };
 
+TransferTrigger _transferTrigger(String? value) {
+  final resources = SeparatorResources.current;
+  if (value == resources.text(SeparatorKeys.transferTriggerFolder)) {
+    return TransferTrigger.folder;
+  }
+  if (value == resources.text(SeparatorKeys.transferTriggerSync)) {
+    return TransferTrigger.sync;
+  }
+  throw CliUsageException('unknown transfer trigger $value');
+}
+
 MailExportFormat _mailExportFormat(String? value) {
   final resources = SeparatorResources.current;
   if (value == resources.text(SeparatorKeys.cliMailFormatMbox)) {
@@ -187,6 +199,12 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
   final exportOptionOutput = resources.text(
     SeparatorKeys.cliExportOptionOutput,
   );
+  final transferOptionRoot = resources.text(
+    SeparatorKeys.cliTransferOptionRoot,
+  );
+  final transferOptionTrigger = resources.text(
+    SeparatorKeys.cliTransferOptionTrigger,
+  );
   final valueOptions = <String>{
     ..._valueOptions,
     sourceOptionId,
@@ -198,6 +216,8 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     sourceOptionInboxUrl,
     exportOptionRoot,
     exportOptionOutput,
+    transferOptionRoot,
+    transferOptionTrigger,
   };
   final options = <String, String>{};
   final flags = <String>{};
@@ -244,6 +264,30 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     SeparatorKeys.cliRemoveSourceCommand,
   );
   final exportCommand = resources.text(SeparatorKeys.cliExportCommand);
+  final transferCommand = resources.text(SeparatorKeys.cliTransferCommand);
+
+  if (name == transferCommand) {
+    if (argument != null) {
+      throw const CliUsageException('transfer takes no argument');
+    }
+    final root = options[transferOptionRoot];
+    final trigger = options[transferOptionTrigger];
+    if (root == null || root.isEmpty) {
+      throw CliUsageException(
+        'transfer needs $optionPrefix$transferOptionRoot',
+      );
+    }
+    if (trigger == null || trigger.isEmpty) {
+      throw CliUsageException(
+        'transfer needs $optionPrefix$transferOptionTrigger',
+      );
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: TransferCommand(root, _transferTrigger(trigger)),
+    );
+  }
 
   if (name == exportCommand) {
     if (argument != null) {

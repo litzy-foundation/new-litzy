@@ -32,6 +32,10 @@ import 'storage/legacy_blob_migrator.dart';
 import 'storage/local_blob_store.dart';
 import 'storage/local_database.dart';
 import 'storage/message_record.dart';
+import 'transfer/transfer_catalogue.dart';
+import 'transfer/transfer_exception.dart';
+import 'transfer/transfer_rule_exception.dart';
+import 'transfer/transfer_service.dart';
 
 /// Executes typed LMLP requests against the local profile.
 ///
@@ -102,6 +106,8 @@ final class EngineRequestHandler {
         return _import(request);
       case ExportRequest():
         return _export(request);
+      case RunTransferRulesRequest():
+        return _transfer(request);
       case SetTriageRequest():
         return _setTriage(request);
       case GetTriageRequest():
@@ -528,6 +534,35 @@ final class EngineRequestHandler {
         request.id,
         'export_failed',
         'the local mail could not be exported',
+      );
+    }
+  }
+
+  LmlpResponse _transfer(RunTransferRulesRequest request) {
+    final database = _database;
+    final blobs = _blobs;
+    if (database == null || blobs == null) return _notOpen(request.id);
+    try {
+      final result = TransferService(
+        database: database,
+        blobs: blobs,
+        rules: TransferCatalogue.load(),
+        rootPath: request.rootPath,
+      ).run(request.trigger);
+      return TransferRulesResponse(
+        request.id,
+        result.imported,
+        result.exported,
+      );
+    } on TransferException catch (error) {
+      return ErrorResponse(request.id, error.code, error.message);
+    } on TransferRuleException catch (error) {
+      return ErrorResponse(request.id, error.code, error.message);
+    } catch (_) {
+      return ErrorResponse(
+        request.id,
+        'transfer_failed',
+        'the declarative transfer could not run',
       );
     }
   }

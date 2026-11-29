@@ -384,6 +384,37 @@ void main() {
     );
   });
 
+  test('transfer names a profile root and a trigger', () {
+    final parsed = parseCommandLine([
+      '--database',
+      'p.db',
+      'transfer',
+      '--root',
+      'profiles/git',
+      '--trigger',
+      'folder',
+    ]);
+
+    final command = parsed.command as TransferCommand;
+    expect(command.rootPath, 'profiles/git');
+    expect(command.trigger, TransferTrigger.folder);
+  });
+
+  test('transfer rejects an unknown trigger', () {
+    expect(
+      () => parseCommandLine([
+        '--database',
+        'p.db',
+        'transfer',
+        '--root',
+        'profiles/git',
+        '--trigger',
+        'delete',
+      ]),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
   test('an unknown command is rejected', () {
     expect(
       () => parseCommandLine(['--database', 'p.db', 'delete-everything']),

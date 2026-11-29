@@ -202,6 +202,9 @@ Future<List<LmlpRequest>> _requestsOf(ParsedCliCommand parsed) async {
     ExportCommand(:final rootId, :final format, :final path) => [
       ExportRequest(id, rootId, format, path),
     ],
+    TransferCommand(:final rootPath, :final trigger) => [
+      RunTransferRulesRequest(id, rootPath, trigger),
+    ],
     TriageCommand(:final messageId, :final read, :final starred) => [
       if (read != null) SetTriageRequest(id, messageId, TriageState.read, read),
       if (starred != null)
@@ -319,6 +322,10 @@ CliResult _format(LmlpResponse response) => switch (response) {
   ExportResponse(:final count) => CliResult(
     exitCode: 0,
     output: jsonEncode({'count': count}),
+  ),
+  TransferRulesResponse(:final imported, :final exported) => CliResult(
+    exitCode: 0,
+    output: jsonEncode({'imported': imported, 'exported': exported}),
   ),
   TriageResponse(:final messageId, :final read, :final starred) => CliResult(
     exitCode: 0,

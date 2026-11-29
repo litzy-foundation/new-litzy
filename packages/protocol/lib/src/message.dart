@@ -24,11 +24,14 @@ part 'list_sources_request.dart';
 part 'list_threads_request.dart';
 part 'mail_export_format.dart';
 part 'remove_source_request.dart';
+part 'run_transfer_rules_request.dart';
 part 'show_thread_request.dart';
 part 'source_definition.dart';
 part 'source_list_response.dart';
 part 'thread_list_response.dart';
 part 'thread_summary.dart';
+part 'transfer_rules_response.dart';
+part 'transfer_trigger.dart';
 
 /// A value that may cross the in-process boundary between UI and engine.
 sealed class LmlpMessage {
