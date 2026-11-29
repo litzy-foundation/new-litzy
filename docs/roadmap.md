@@ -409,8 +409,9 @@ check unchanged. The Melos test scripts run one test isolate at a time because
 sibling isolates share an extracted native asset folder. The Android job enables
 KVM before starting its emulator. Packaged clients inject SQL texts loaded from
 assets, because a mobile bundle has no developer checkout to search. Status:
-tracked as P25, P26, P30, P31 and P32 until the workflow runs green on a pull
-request. ADR-0027 records the decision and R56 records the directive.
+implemented and closed by pull request #36, which shows every hosted check green.
+P25, P26, P30, P31 and P32 record the evidence. ADR-0027 records the decision
+and R56 records the directive.
 
 ## S18 — Declarative separators and markers
 
@@ -421,8 +422,8 @@ under `data/`, expose them through a typed loader and call them by key from the
 code. Keep user-visible punctuation in Fluent resources and keep named API
 values such as `Platform.pathSeparator` and `TextTokens`. Add a guard test that
 rejects a new structural literal and bundle the token resource with the app.
-Status: tracked as P27 and P30. R57 records the directive and ADR-0028 records
-the decision.
+Status: implemented and closed by pull request #34; P27 and P30 record the
+hosted evidence. R57 records the directive and ADR-0028 records the decision.
 
 ## S19 — Release workflow for all targets
 
@@ -468,6 +469,10 @@ the remaining work into stacked slices merged from the bottom upward. Keep the
 slice that owns the continuous-integration workflow green on all five hosted
 targets. Small metadata and documentation slices are separated where they do
 not depend on the code, and every slice keeps exactly one Conventional Commit.
+The work is split into pull requests #34, #35 and #36, and pull request #33 was
+closed as superseded. Pull request #36 shows every hosted check green. The two
+failures found in the first hosted run are recorded in P34 and fixed in the
+slice that owns the workflow.
 
 ## S21 — User-managed lists with an empty first run
 
@@ -476,8 +481,8 @@ resolution so a new profile starts with zero mailing lists. Add typed engine
 verbs that let the CLI and the GUI add, list and remove user-owned sources, and
 persist those definitions locally outside versioned data. Keep concrete lists
 only in test fixtures and require every sync to name its source. R60 records the
-directive, ADR-0031 records the decision and P33 stays open until both
-front-ends demonstrate an empty first run and a user-added list.
+directive, ADR-0031 records the decision and P33 records the closed evidence
+from both front-ends.
 
 ## Later work
 
