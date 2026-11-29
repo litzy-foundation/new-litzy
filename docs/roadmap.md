@@ -282,6 +282,10 @@ fixture, and a guard rejects a fixture list identifier inside any SQL resource.
 
 The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: the GUI acceptance race is removed at its source in the rebuilt baseline slice; P40 records the closure evidence. R74 records the directive.
 
+## S29 — Agent-assisted release closeout
+
+The maintainer stated: "e procedi tu con tutto". After the merge stack is green, the agent creates and pushes the 1.0.0 tag, verifies that the release workflow publishes artifacts for Linux, macOS, Windows, Android and iOS, deletes the former repository under R59, and records the closure evidence. Status: authorised for execution after the green stack; R75 records the directive and S23 tracks the release gate.
+
 ## Later work
 
 Maildir and mbox import, full-text search polish, remaining platform packages

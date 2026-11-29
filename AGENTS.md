@@ -204,6 +204,10 @@ versioned file or a `.env` file.
     the slice that introduced the defect, and after an explicit maintainer
     instruction the agent merges the green stack bottom-up with two-parent
     commits while keeping every pull request rule in force.
+68. Agent release closeout (R75): after the green merge stack the maintainer
+    authorised the agent to push the version tag, verify five-target artifacts,
+    delete the former repository and record the evidence; the pull request
+    rule, single commit and no agent co-author still apply.
 
 ## Fixed operational rules
 
