@@ -79,6 +79,20 @@ final class AppMessages {
   static const String _transferOpenAction = 'transfer-open-action';
   static const String _transferResult = 'transfer-result';
   static const String _transferError = 'transfer-error';
+  static const String _settingsTitle = 'settings-title';
+  static const String _settingsDescription = 'settings-description';
+  static const String _settingsOpenAction = 'settings-open-action';
+  static const String _settingsAccountsCount = 'settings-accounts-count';
+  static const String _settingsListsCount = 'settings-lists-count';
+  static const String _settingsChannelsCount = 'settings-channels-count';
+  static const String _settingsTokens = 'settings-tokens';
+  static const String _settingsError = 'settings-error';
+  static const String _syncStatusTitle = 'sync-status-title';
+  static const String _syncIdle = 'sync-idle';
+  static const String _syncRunning = 'sync-running';
+  static const String _syncSucceeded = 'sync-succeeded';
+  static const String _syncFailed = 'sync-failed';
+  static const String _syncRetryAction = 'sync-retry-action';
 
   final FluentCatalog _catalog;
 
@@ -295,4 +309,62 @@ final class AppMessages {
 
   /// Failure shown when a transfer pass cannot complete.
   String get transferError => _catalog.message(_transferError);
+
+  /// Heading of the application settings surface.
+  String get settingsTitle => _catalog.message(_settingsTitle);
+
+  /// Explanation of the local settings surface.
+  String get settingsDescription => _catalog.message(_settingsDescription);
+
+  /// Tooltip that opens the settings surface.
+  String get settingsOpenAction => _catalog.message(_settingsOpenAction);
+
+  /// Non-secret count of stored accounts.
+  String settingsAccountsCount(int count) =>
+      _catalog.message(_settingsAccountsCount, {'count': count});
+
+  /// Non-secret count of user-owned mailing lists.
+  String settingsListsCount(int count) =>
+      _catalog.message(_settingsListsCount, {'count': count});
+
+  /// Non-secret count of local channels.
+  String settingsChannelsCount(int count) =>
+      _catalog.message(_settingsChannelsCount, {'count': count});
+
+  /// Declarative style tokens shown in settings.
+  String settingsTokens({
+    required String style,
+    required String spacing,
+    required String radius,
+    required String scale,
+  }) => _catalog.message(_settingsTokens, {
+    'style': style,
+    'spacing': spacing,
+    'radius': radius,
+    'scale': scale,
+  });
+
+  /// Diagnostic shown when a settings port cannot be read.
+  String get settingsError => _catalog.message(_settingsError);
+
+  /// Heading of the sync status card.
+  String get syncStatusTitle => _catalog.message(_syncStatusTitle);
+
+  /// Status shown before the first sync.
+  String get syncIdle => _catalog.message(_syncIdle);
+
+  /// Status shown while sync rules run.
+  String get syncRunning => _catalog.message(_syncRunning);
+
+  /// Result of a successful sync pass.
+  String syncSucceeded(int imported, int exported) => _catalog.message(
+    _syncSucceeded,
+    {'imported': imported, 'exported': exported},
+  );
+
+  /// Result of a failed sync pass.
+  String get syncFailed => _catalog.message(_syncFailed);
+
+  /// Label of the action that repeats the last sync.
+  String get syncRetryAction => _catalog.message(_syncRetryAction);
 }

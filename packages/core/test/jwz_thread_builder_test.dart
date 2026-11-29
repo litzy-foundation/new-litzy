@@ -57,7 +57,7 @@ void main() {
       SeparatorKeys.testThreadDummyPrefix,
     );
     expect(forest(roots), [
-      '${dummyPrefix}<missing-root@x>',
+      '$dummyPrefix<missing-root@x>',
       '  <c1@x>',
       '  <c2@x>',
     ]);

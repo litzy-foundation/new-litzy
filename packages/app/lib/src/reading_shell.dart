@@ -21,6 +21,7 @@ final class ReadingShell extends StatelessWidget {
     required this.bundle,
     this.onManageSources,
     this.onManageTransfers,
+    required this.onManageSettings,
   });
 
   /// Controller that publishes reading state and handles navigation.
@@ -35,32 +36,40 @@ final class ReadingShell extends StatelessWidget {
   /// Called with the shell context when the user opens local transfer.
   final void Function(BuildContext context)? onManageTransfers;
 
+  /// Called with the shell context when the user opens settings.
+  final void Function(BuildContext context) onManageSettings;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: onManageSources == null && onManageTransfers == null
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (onManageTransfers != null)
-                  FloatingActionButton(
-                    key: const Key('open.transfers'),
-                    heroTag: 'transfers',
-                    onPressed: () => onManageTransfers!(context),
-                    tooltip: bundle.messages.transferOpenAction,
-                    child: const Icon(Icons.swap_horiz),
-                  ),
-                if (onManageSources != null)
-                  FloatingActionButton(
-                    key: const Key('open.sources'),
-                    heroTag: 'sources',
-                    onPressed: () => onManageSources!(context),
-                    tooltip: bundle.messages.sourcesOpenAction,
-                    child: const Icon(Icons.list_alt),
-                  ),
-              ],
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (onManageTransfers != null)
+            FloatingActionButton(
+              key: const Key('open.transfers'),
+              heroTag: 'transfers',
+              onPressed: () => onManageTransfers!(context),
+              tooltip: bundle.messages.transferOpenAction,
+              child: const Icon(Icons.swap_horiz),
             ),
+          if (onManageSources != null)
+            FloatingActionButton(
+              key: const Key('open.sources'),
+              heroTag: 'sources',
+              onPressed: () => onManageSources!(context),
+              tooltip: bundle.messages.sourcesOpenAction,
+              child: const Icon(Icons.list_alt),
+            ),
+          FloatingActionButton(
+            key: const Key('open.settings'),
+            heroTag: 'settings',
+            onPressed: () => onManageSettings(context),
+            tooltip: bundle.messages.settingsOpenAction,
+            child: const Icon(Icons.settings),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {

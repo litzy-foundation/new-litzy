@@ -759,6 +759,12 @@ The maintainer stated: "no \* nel codice ho detto, usa le definizioni fatte" and
 
 The maintainer stated: "usa tutte le regole che ti ho detto, documenta tutte le regole in skills o documentazione varia". Every directive, preference and correction is applied to the work and recorded in `docs/requirements.md`, summarized in `AGENTS.md`, and reflected in the relevant skill under `.agents/skills` when it changes how work is done. A rule that exists only in a conversation is not in force.
 
+## R74 — Root-cause job fixes and agent-assisted merge
+
+The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". Every failing hosted job is corrected in the slice that introduced the defect. When a later fix cannot make an earlier stacked pull request green, the affected stack is rebuilt on the corrected base so each pull request carries its own root-cause fix rather than relying on a lucky rerun. Once every pull request is green, the agent performs the bottom-up merge through the GitHub CLI with two-parent merge commits whose subjects name the pull requests, because the maintainer explicitly authorised that action in this session.
+
+This supersedes only the operative step in R31 and R38 that reserved the merge action to the maintainer. The pull-request-only rule, the single commit per branch, the `pr/<number>-<slug>` head name, the required `pr-guard` check and the ban on agent co-authors remain unchanged. The merge commit is attributed to the maintainer account used by the agent, never to an agent, model, harness or tool.
+
 ## Open questions
 
 | # | Question | Status |

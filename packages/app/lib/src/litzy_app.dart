@@ -14,11 +14,14 @@ import 'reading_controller.dart';
 import 'reading_source.dart';
 import 'reading_shell.dart';
 import 'reading_state.dart';
+import 'settings_controller.dart';
+import 'settings_screen.dart';
 import 'setup_controller.dart';
 import 'setup_screen.dart';
 import 'source_list_controller.dart';
 import 'source_source.dart';
 import 'sources_screen.dart';
+import 'sync_status_controller.dart';
 import 'transfer_controller.dart';
 import 'transfer_source.dart';
 import 'transfer_screen.dart';
@@ -114,18 +117,28 @@ final class _LitzyAppState extends State<LitzyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = widget.bundle.theme;
     return MaterialApp(
       title: widget.bundle.messages.appTitle,
       theme: ThemeData(
         useMaterial3: true,
         splashFactory: NoSplash.splashFactory,
-        colorScheme:
-            ColorScheme.fromSeed(seedColor: widget.bundle.theme.accentColor)
-                .copyWith(
-                  surface: widget.bundle.theme.surfaceColor,
-                  onSurface: widget.bundle.theme.textColor,
-                  outline: widget.bundle.theme.borderColor,
-                ),
+        colorScheme: ColorScheme.fromSeed(seedColor: theme.accentColor)
+            .copyWith(
+              surface: theme.surfaceColor,
+              onSurface: theme.textColor,
+              outline: theme.borderColor,
+            ),
+        cardTheme: CardThemeData(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(theme.cardRadius),
+          ),
+        ),
+      ),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(theme.bodyTextScale)),
+        child: child ?? const SizedBox.shrink(),
       ),
       home: _showSetup && _setup != null
           ? SetupScreen(
@@ -142,6 +155,7 @@ final class _LitzyAppState extends State<LitzyApp> {
               onManageTransfers: widget.transferSource == null
                   ? null
                   : _openTransfers,
+              onManageSettings: _openSettings,
             ),
     );
   }
@@ -179,6 +193,37 @@ final class _LitzyAppState extends State<LitzyApp> {
             ),
           )
           .whenComplete(controller.dispose),
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    final settings = SettingsController(
+      accounts: widget.accountSource,
+      sources: widget.sourceSource,
+      messages: widget.bundle.messages,
+    );
+    final transfer = widget.transferSource;
+    final sync = transfer == null
+        ? null
+        : SyncStatusController(transfer, widget.bundle.messages);
+    unawaited(
+      settings
+          .refresh(channelCount: _controller.state.channels.length)
+          .then(
+            (_) => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => SettingsScreen(
+                  controller: settings,
+                  theme: widget.bundle.theme,
+                  sync: sync,
+                ),
+              ),
+            ),
+          )
+          .whenComplete(() {
+            settings.dispose();
+            sync?.dispose();
+          }),
     );
   }
 }
