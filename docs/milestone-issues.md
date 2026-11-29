@@ -317,12 +317,25 @@ and changelog are versioned, `release.yml` uses the extracted entry, and core
 guard tests reject an unknown version or a wildcard marker. The extractor accepts
 the tagged version form through the replacement release closeout slice.
 
+## P38 — Hardcoded values outside the named literal rules
+
+The maintainer stated: "i valori vanno sempre in file yml fuori dal codice,
+tutto parsato, nessun valore deve essere hardcodato". R47, R51, R52 and R57
+covered user-visible text, SQL, control characters and separators, but a new
+tool could still declare option names, paths and prefixes as Dart constants.
+Status: the rule is recorded in R72 and applied to the release news tool;
+tracked in S26 until the remaining source files are audited. Evidence: ADR-0038
+records the boundary, the release tool reads its values from
+`data/format/separators.yaml`, and a guard rejects a hardcoded constant there.
+Q15 closes the boundary at language-level constants; the audit follows the
+1.0.0 tag.
+
 ## P40 — GUI acceptance completed before the report was finished
 
 Hosted Windows acceptance failed because the settings test completed on the
 channel-count marker while the acceptance reporter writes the sync-stage marker
 last. The assertion could therefore run before the final line arrived. R74
 requires such a defect to be fixed where it was introduced rather than hidden
-by a rerun. Status: addressed in S26. Evidence: the rebuilt baseline slice waits
+by a rerun. Status: addressed in S28. Evidence: the rebuilt baseline slice waits
 for the final settings marker, and the compiled GUI binary passes all four
 binary acceptance cases locally on every run.
