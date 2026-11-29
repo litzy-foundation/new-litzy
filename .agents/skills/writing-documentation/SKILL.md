@@ -24,3 +24,11 @@ rather than duplicate it, because a duplicated fact will rot.
 Before committing documentation, check that there is no emoji, that every
 heading is followed by prose, that statuses are spelled out and that quoted
 directives are preserved verbatim in the requirements record.
+
+At version time, compact the documentation before the tag so completed slices
+and closed problems become brief history and new work stays findable. Write
+each released version into `CHANGELOG.md` with the structure in
+`docs/changelog-template.md`, then use that entry as the GitHub release news.
+Follow `docs/version-closeout.md` and R69. Never put an asterisk into
+documentation as a wildcard marker; name the marker through the definitions in
+`data/format` as required by R70.

@@ -34,7 +34,11 @@ untrusted text must be checked. A guard rejects a raw escape that returns.
 Structural separators and markers for joining, splitting, formatting, delimiting
 or substituting values also live in YAML under `data/`, as required by R57 and
 ADR-0028. Code uses a named key and a typed loader, never a bare delimiter
-literal. A guard rejects a new structural literal in Dart source.
+literal. A guard rejects a new structural literal in Dart source. R70 and
+ADR-0037 forbid an asterisk as a wildcard, catch-all or substitution marker in
+Dart source. Every marker, including a test fixture prefix, comes from a named
+key in versioned data. Arithmetic multiplication and a quantifier inside a
+regular expression stored in YAML are not markers.
 A valid focused patch is accepted on its merits without ceremony beyond the
 permanent pull request rules.
 

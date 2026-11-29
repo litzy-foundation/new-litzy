@@ -11,9 +11,13 @@ ThreadableInput message(
   String? subject,
 }) => ThreadableInput(id, references, subject: subject);
 
-String indent(ThreadNode node) =>
-    TextTokens.space * (2 * node.depth) +
-    (node.isDummy ? '*${node.messageId}' : node.messageId);
+String indent(ThreadNode node) {
+  final dummyPrefix = SeparatorResources.current.text(
+    SeparatorKeys.testThreadDummyPrefix,
+  );
+  return TextTokens.space * (2 * node.depth) +
+      (node.isDummy ? '$dummyPrefix${node.messageId}' : node.messageId);
+}
 
 List<String> forest(List<ThreadNode> roots) => [
   for (final root in roots)
@@ -49,7 +53,14 @@ void main() {
       message('<c1@x>', ['<missing-root@x>']),
       message('<c2@x>', ['<missing-root@x>']),
     ]);
-    expect(forest(roots), ['*<missing-root@x>', '  <c1@x>', '  <c2@x>']);
+    final dummyPrefix = SeparatorResources.current.text(
+      SeparatorKeys.testThreadDummyPrefix,
+    );
+    expect(forest(roots), [
+      '${dummyPrefix}<missing-root@x>',
+      '  <c1@x>',
+      '  <c2@x>',
+    ]);
   });
 
   test('a dummy parent with one child is promoted', () {

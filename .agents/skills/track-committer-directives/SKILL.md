@@ -29,4 +29,6 @@ keep it there until it has closure evidence.
 
 At the end of a session in which the maintainer spoke, verify that every
 directive is somewhere in the permanent record. Nothing may live only in a
-conversation.
+conversation. R71 adds that a rule which changes how work is done is also
+written into the relevant skill under `.agents/skills`, not just into the
+requirements and the summary.

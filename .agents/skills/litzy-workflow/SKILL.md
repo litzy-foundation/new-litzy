@@ -49,4 +49,7 @@ accepts that base while still requiring one Conventional Commit, the matching
 head name and no agent co-author. Merge a stack from the bottom upward. Put
 every hosted-check fix in the slice that owns the workflow, and correct or
 supersede a pull request with failing jobs before presenting further work as
-complete.
+complete. Before a version tag, follow the closeout in
+`docs/version-closeout.md`: compact the documentation, move the changes of the
+version into `CHANGELOG.md` with `docs/changelog-template.md`, and publish the
+extracted entry as GitHub news, as required by R69 and ADR-0036.
