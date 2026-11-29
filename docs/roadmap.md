@@ -302,6 +302,31 @@ slice. Evidence: the acceptance step budget is fifteen minutes, the job budget
 is forty-five minutes, P41 records the failure and closure evidence, and R74
 records the root-cause rule.
 
+## S32 — Web target remains out of scope
+
+Q1 asked whether the Flutter GUI should also target the web. The scope in R1
+already names Linux, macOS, Windows, Android and iOS and excludes the web.
+Status: decided in this slice. Evidence: R77 records the decision, Q1 is closed
+in `docs/requirements.md`, and no web code, CI job or release artifact is added.
+A later target needs a new maintainer decision that supersedes R77.
+
+## S33 — Offline client-side rulesets
+
+Q3 asked whether client-side rulesets are available offline. Litzy already
+keeps declarative data in versioned YAML under `data/` and forbids a
+project-operated service under R23. Status: decided in this slice. Evidence:
+R78 and ADR-0040 record that bundled rulesets are evaluated locally, Q3 is
+closed in `docs/requirements.md`, and a ruleset update requires a release or an
+explicit verified local import.
+
+## S34 — Mozilla Public License 2.0 project license
+
+Q4 asked which SPDX license applies to the contributors named in the copyright
+notice. Status: decided in this slice. Evidence: R79 records Mozilla Public
+License 2.0, the canonical text is in `LICENSE`, `README.md` links to it, and
+Q4 is closed in `docs/requirements.md`. The source-file copyright notice remains
+verbatim.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in
