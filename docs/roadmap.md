@@ -192,16 +192,18 @@ and P30. Evidence: R57, ADR-0028.
 
 Decision: `release.yml` builds and uploads artifacts for Linux, macOS, Windows,
 Android and iOS from a version tag, with no credential in arguments,
-environment, files or logs and with `pr-guard` unchanged. Status: implemented;
-tracked as P28 until a tagged run publishes artifacts. Pull request #47 fixes
-the news extractor for the tagged version form. Evidence: R58, ADR-0029.
+environment, files or logs and with `pr-guard` unchanged. Status: closed in
+version 1.0.0; P28 records the green tagged run and six artifacts. Pull request
+#47 fixed the news extractor for the tagged version form and pull request #78
+fixed the Windows PowerShell step at its source. Evidence: R58, ADR-0029.
 
 ## S20 — Retire the former repository
 
 Decision: after green five-target acceptance and published artifacts, delete
 `litzy-foundation/litzy` as a deliberate release closeout and leave local
-checkouts and bare mirrors untouched unless named. Status: tracked as P29.
-Evidence: R59, ADR-0030.
+checkouts and bare mirrors untouched unless named. Status: closed; P29 records
+the HTTP 404 returned by the GitHub API after the authorised deletion. Evidence:
+R59, R75, ADR-0030.
 
 ## S6 — Flutter GUI
 
@@ -237,8 +239,9 @@ with evidence in P33. See R60 and ADR-0031.
 
 Decision: tag 1.0.0 only after S12 and S16 have closure evidence and five-target
 CI is green, publish artifacts, verify each one, and only then retire the
-former repository. Status: open, tracked as P29 and P35. Evidence: R65,
-ADR-0034.
+former repository. Status: closed; P35 records the green gate, P28 records the
+six verified artifacts and P29 records the retirement of the former repository.
+Evidence: R65, R75, ADR-0034.
 
 ## S24 — Granular verification jobs and copyright convention
 
@@ -273,14 +276,14 @@ and the data and clean-code skills.
 Decision from the maintainer: "git.db andrebbe generalizzato", scoped as "nella
 docs e nel file .sql (git.sql)". R73 keeps concrete lists in user data, fixtures
 and historical quotes; ADR-0039 sets the rule for SQL resources and live
-documentation. Status: implemented for the engine statement and the live
-architecture text; the guard tracks regressions. Evidence: the invalid-cursor
+documentation. Status: closed; P39 records the engine statement, the live
+architecture text and the regression guard. Evidence: the invalid-cursor
 statement takes named values from versioned data, its test reads a generic
 fixture, and a guard rejects a fixture list identifier inside any SQL resource.
 
 ## S28 — Root-cause hosted fixes and release merge
 
-The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: the GUI acceptance race is removed at its source in the rebuilt baseline slice; P40 records the closure evidence. R74 records the directive.
+The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: closed; the GUI acceptance race was removed at its source in the rebuilt baseline slice and P40 records the closure evidence. R74 records the directive.
 
 ## S29 — Agent-assisted release closeout
 
