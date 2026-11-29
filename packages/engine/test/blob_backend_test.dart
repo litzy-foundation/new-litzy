@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
+import 'package:zstd_dart/zstd_dart.dart';
 
 import 'package:engine/engine.dart';
 
@@ -190,16 +191,27 @@ void main() {
     final store = harness.store;
     final rows = reopened.legacyBlobs();
     expect(rows, hasLength(1), reason: 'the legacy row was not persisted');
+    final row = rows.single;
+    final diagnostic = StringBuffer(
+      'codec=${row.codec}, size=${row.size}, '
+      'stored=${store.get(row.digest)?.length}, '
+      'legacy=${reopened.hasLegacyBlobs()}, payload=${row.payload.length}',
+    );
+    try {
+      final decoded = ZstdCodec.decompress(
+        row.payload,
+        maxOutputBytes: row.size,
+      );
+      diagnostic.write(
+        ', decoded=${decoded.length}, '
+        'checksumMatches=${checksumOfBytes(decoded) == row.digest}',
+      );
+    } on Object catch (error) {
+      diagnostic.write(', decompressError=$error');
+    }
     final migrated = LegacyBlobMigrator(reopened, store).migrate();
 
-    expect(
-      migrated,
-      1,
-      reason:
-          'codec=${rows.single.codec}, size=${rows.single.size}, '
-          'stored=${store.get(rows.single.digest)?.length}, '
-          'legacy=${reopened.hasLegacyBlobs()}',
-    );
+    expect(migrated, 1, reason: diagnostic.toString());
     expect(
       store.get(fixture['digest'] as String),
       utf8.encode('legacy message body' * 12),

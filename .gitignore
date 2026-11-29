@@ -1,5 +1,6 @@
 .dart_tool/
 build/
+packages/app/assets/engine/
 .packages
 .pub-cache/
 *.log
