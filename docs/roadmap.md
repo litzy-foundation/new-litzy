@@ -278,8 +278,11 @@ exports a real Git thread through that binary. Declarative rules now load from
 verified mbox or patch files, reject destructive actions and record each source
 so a repeated pass writes no duplicate. The CLI exposes `transfer --root
 --trigger`, with typed engine verbs and compiled binary acceptance. The GUI
-transfer surface remains open. Status: partially implemented, tracked as P16.
-R64 and ADR-0033 record the format and trigger decision.
+opens a local transfer surface through a typed engine port and Fluent text, and
+the compiled GUI binary runs folder rules against a real SQLite profile and
+writes a verified mbox export. Status: implemented in all three surfaces;
+tracked as P16 pending hosted five-target evidence. R64 and ADR-0033 record
+the format and trigger decision.
 
 ## S13 — Discoverability metadata
 

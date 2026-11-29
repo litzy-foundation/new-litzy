@@ -77,7 +77,11 @@ void _createEmptyProfile(Directory directory) {
   database.close();
 }
 
-Future<Process> _launchBinary(Directory root, Directory directory) async {
+Future<Process> _launchBinary(
+  Directory root,
+  Directory directory, [
+  Map<String, String> extraEnvironment = const <String, String>{},
+]) async {
   final injected = Platform.environment[BinaryTestEnvironment.guiBinaryPath];
   final binary = injected == null
       ? File(
@@ -94,6 +98,7 @@ Future<Process> _launchBinary(Directory root, Directory directory) async {
   environment[AppEnvironmentKeys.profilePath] =
       '${directory.path}${Platform.pathSeparator}litzy.db';
   environment[AppEnvironmentKeys.acceptance] = AppEnvironmentKeys.enabled;
+  environment.addAll(extraEnvironment);
   return Process.start(
     binary.path,
     const <String>[],
@@ -213,4 +218,73 @@ void main() {
       }
     },
   );
+
+  test('the compiled GUI binary runs declarative transfer rules', () async {
+    final root = _litzyRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-gui-transfer');
+    addTearDown(() => _deleteDirectory(directory));
+    _createEmptyProfile(directory);
+    final incoming = Directory(
+      '${directory.path}${Platform.pathSeparator}incoming',
+    )..createSync();
+    Directory('${directory.path}${Platform.pathSeparator}exported')
+        .createSync();
+    File('${incoming.path}${Platform.pathSeparator}watched.mbox')
+        .writeAsStringSync(
+          'From author@example.invalid Mon Nov 28 00:00:00 2026 +0000\n'
+          'Message-ID: <watch1@example.invalid>\n'
+          'List-Id: <git@vger.kernel.org>\n'
+          'Subject: watched thread\n'
+          'From: Author <author@example.invalid>\n'
+          '\n'
+          'first watched body\n'
+          '\n'
+          'From author@example.invalid Mon Nov 28 00:01:00 2026 +0000\n'
+          'Message-ID: <watch2@example.invalid>\n'
+          'List-Id: <git@vger.kernel.org>\n'
+          'In-Reply-To: <watch1@example.invalid>\n'
+          'Subject: Re: watched thread\n'
+          'From: Author <author@example.invalid>\n'
+          '\n'
+          'second watched body\n',
+        );
+
+    final process = await _launchBinary(root, directory, <String, String>{
+      AppEnvironmentKeys.transferTrigger: AppEnvironmentKeys.transferFolder,
+    });
+    final lines = <String>[];
+    final reported = Completer<void>();
+    final stderr = StringBuffer();
+    process.stderr.transform(utf8.decoder).listen(stderr.write);
+    final subscription = process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          lines.add(line);
+          if (!reported.isCompleted &&
+              line.startsWith(_keyValue(AppRequestKeys.transferExported, ''))) {
+            reported.complete();
+          }
+        });
+    try {
+      await reported.future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () => fail('the GUI binary did not run a transfer: $stderr'),
+      );
+      expect(lines, contains(_keyValue(AppRequestKeys.transferImported, 2)));
+      expect(lines, contains(_keyValue(AppRequestKeys.transferExported, 2)));
+      final exported = File(
+        '${directory.path}${Platform.pathSeparator}exported'
+        '${Platform.pathSeparator}local-mbox-1.mbox',
+      );
+      expect(exported.existsSync(), isTrue);
+      expect(
+        exported.readAsStringSync(),
+        contains('Message-ID: <watch1@example.invalid>'),
+      );
+    } finally {
+      await subscription.cancel();
+      await _stopProcess(process);
+    }
+  });
 }

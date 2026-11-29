@@ -5,6 +5,7 @@ library;
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:protocol/protocol.dart';
 
 import 'app_request_keys.dart';
 import 'reading_state.dart';
@@ -36,6 +37,13 @@ final class AcceptanceReporter {
       stdout.writeln(_keyValue(AppRequestKeys.channel, channel.id));
     }
     stdout.writeln(_keyValue(AppRequestKeys.topics, state.threads.length));
+  }
+
+  /// Reports the counts of one acceptance transfer through the real engine.
+  void reportTransfer(TransferRulesResponse result) {
+    if (!enabled) return;
+    stdout.writeln(_keyValue(AppRequestKeys.transferImported, result.imported));
+    stdout.writeln(_keyValue(AppRequestKeys.transferExported, result.exported));
   }
 
   /// Reports that the client opened account setup instead of the reader.

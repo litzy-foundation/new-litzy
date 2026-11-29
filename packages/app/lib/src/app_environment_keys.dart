@@ -18,4 +18,13 @@ final class AppEnvironmentKeys {
 
   /// Value that enables acceptance output.
   static const String enabled = '1';
+
+  /// Runs one declarative transfer trigger during acceptance startup.
+  static const String transferTrigger = 'LITZY_ACCEPTANCE_TRANSFER_TRIGGER';
+
+  /// Value that selects folder-triggered rules during acceptance.
+  static const String transferFolder = 'folder';
+
+  /// Value that selects sync-triggered rules during acceptance.
+  static const String transferSync = 'sync';
 }

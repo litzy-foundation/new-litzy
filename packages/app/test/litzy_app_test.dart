@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'app_test_helpers.dart';
 import 'fake_reading_source.dart';
 import 'fake_source_source.dart';
+import 'fake_transfer_source.dart';
 import 'inert_engine.dart';
 
 void main() {
@@ -62,6 +63,34 @@ void main() {
 
     expect(find.byType(SourcesScreen), findsOneWidget);
     expect(find.text(bundle.messages.sourcesTitle), findsOneWidget);
+
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+
+    expect(engine.closeCount, 1);
+  });
+
+  testWidgets('the root app opens the local transfer surface', (tester) async {
+    final bundle = testBundle();
+    final engine = InertEngine();
+    final source = FakeReadingSource(
+      channelViews: [defaultGitChannel()],
+      threadSummaries: fixtureSummaries(),
+    );
+
+    await tester.pumpWidget(
+      LitzyApp(
+        engine: engine,
+        source: source,
+        transferSource: FakeTransferSource(),
+        bundle: bundle,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open.transfers')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransferScreen), findsOneWidget);
+    expect(find.text(bundle.messages.transferTitle), findsOneWidget);
 
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
 

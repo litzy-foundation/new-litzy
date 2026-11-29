@@ -2,9 +2,10 @@
 /// Declarative resources installed before the client opens a profile.
 ///
 /// A packaged client has no developer workspace, so it reads the separator
-/// resource and every standalone SQL file from its asset bundle. Loading them
-/// once here lets both the UI isolate and the engine isolate use the same
-/// texts, as required by R51, R57 and ADR-0024.
+/// resource, every standalone SQL file and the transfer catalogue from its
+/// asset bundle. Loading them once here lets both the UI isolate and the
+/// engine isolate use the same texts, as required by R48, R51, R57 and
+/// ADR-0024.
 library;
 
 import 'package:core/core.dart';
@@ -19,6 +20,7 @@ final class AppStartupResources {
   const AppStartupResources({
     required this.separatorSource,
     required this.sqlResources,
+    required this.transferSource,
   });
 
   /// Reads every startup resource from [bundle], or from the root bundle.
@@ -31,6 +33,10 @@ final class AppStartupResources {
     final separatorSource = await selected.loadString(AppAssetKeys.separators);
     final separators = SeparatorResources.fromYaml(separatorSource);
     SeparatorResources.install(separators);
+    final transferSource = await selected.loadString(
+      AppAssetKeys.transferRules,
+    );
+    TransferCatalogue.install(transferSource);
     final statements = <String, String>{};
     for (final key in SqlKeys.values) {
       statements[key] = await selected.loadString(
@@ -49,6 +55,7 @@ final class AppStartupResources {
     return AppStartupResources(
       separatorSource: separatorSource,
       sqlResources: sql,
+      transferSource: transferSource,
     );
   }
 
@@ -57,4 +64,7 @@ final class AppStartupResources {
 
   /// Complete snapshot of the standalone SQL resources.
   final SqlResourceSet sqlResources;
+
+  /// Text of the declarative transfer rule catalogue.
+  final String transferSource;
 }

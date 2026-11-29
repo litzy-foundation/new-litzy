@@ -30,6 +30,7 @@ Future<void> main() async {
     final started = await EngineClient.start(
       sqlResources: startup.sqlResources,
       separatorSource: startup.separatorSource,
+      transferSource: startup.transferSource,
     );
     engine = started;
     engineStarted = true;
@@ -39,6 +40,14 @@ Future<void> main() async {
     if (opened is ErrorResponse) throw ReadingFailure(opened.code);
     if (opened is! AckResponse) {
       throw const ReadingFailure(AppRequestKeys.unexpectedResponse);
+    }
+    final transfer = EngineTransferSource(
+      started,
+      File(profilePath).parent.path,
+    );
+    final acceptanceTrigger = _acceptanceTrigger(environment);
+    if (acceptanceTrigger != null) {
+      reporter.reportTransfer(await transfer.run(acceptanceTrigger));
     }
     const vault = CredentialVault(
       store: FlutterSecureStorageStore(),
@@ -50,6 +59,7 @@ Future<void> main() async {
         source: EngineReadingSource(engine),
         accountSource: EngineAccountSource(engine),
         sourceSource: EngineSourceSource(engine),
+        transferSource: transfer,
         vault: vault,
         bundle: bundle,
         onLoaded: reporter.report,
@@ -61,4 +71,12 @@ Future<void> main() async {
     if (engineStarted) await engine.close();
     throw mapReadingFailure(error);
   }
+}
+
+TransferTrigger? _acceptanceTrigger(Map<String, String> environment) {
+  return switch (environment[AppEnvironmentKeys.transferTrigger]) {
+    AppEnvironmentKeys.transferFolder => TransferTrigger.folder,
+    AppEnvironmentKeys.transferSync => TransferTrigger.sync,
+    _ => null,
+  };
 }
