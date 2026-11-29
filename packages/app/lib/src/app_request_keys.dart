@@ -33,6 +33,15 @@ final class AppRequestKeys {
   /// Prefix of user-owned source remove requests.
   static const String removeSource = 'app.remove-source';
 
+  /// Prefix of declarative transfer requests.
+  static const String runTransferRules = 'app.run-transfer-rules';
+
+  /// Key of the imported count after an acceptance transfer.
+  static const String transferImported = 'app.transfer-imported';
+
+  /// Key of the exported count after an acceptance transfer.
+  static const String transferExported = 'app.transfer-exported';
+
   /// Prefix of channel list requests.
   static const String listChannels = 'app.list-channels';
 

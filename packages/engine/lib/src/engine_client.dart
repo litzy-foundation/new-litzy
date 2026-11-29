@@ -25,12 +25,14 @@ final class EngineClient implements LmlpEngine {
   static Future<EngineClient> start({
     SqlResourceSet? sqlResources,
     String? separatorSource,
+    String? transferSource,
   }) async {
     final readyPort = ReceivePort();
     final isolate = await Isolate.spawn(engineIsolateEntry, (
       uiPort: readyPort.sendPort,
       sqlResources: sqlResources,
       separatorSource: separatorSource,
+      transferSource: transferSource,
     ));
     final transport = InProcessLmlpTransport(
       sendPort: readyPort.sendPort,
