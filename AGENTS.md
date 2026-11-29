@@ -129,8 +129,9 @@ versioned file or a `.env` file.
     values, Fluent text, YAML data and separate `.sql` schema files.
 42. Import and export (R48): explicit transfer plus declarative automatic
     rules, never bypassing the verification gate.
-43. Discoverability (R49): one accurate public description and a small set of
-    truthful tags for the local-first mailing list reader.
+43. Discoverability (R49): one accurate English public description and a small
+    set of truthful topics, applied with the GitHub CLI and describing lists
+    the user adds.
 44. Agent-tested binaries (R50): the agent runs a real acceptance test on every
     binary it builds or changes, including the compiled GUI client. Widget and
     engine-backed tests alone do not close a binary slice.
@@ -145,6 +146,30 @@ versioned file or a `.env` file.
 48. App style and baseline (R54): one declarative style across all targets,
     plus the identity, setup, settings, states and secure lifecycle that make
     Litzy a real application.
+49. Password access first (R55): the first user-facing access flow uses an
+    obscured form or a non-echoing prompt and the OS keychain; OAuth-only
+    providers are tracked in P24 and need no provider table.
+50. CI on every target (R56): every pull request runs format, analysis and
+    tests plus real binary acceptance on Linux, macOS, Windows, Android and
+    iOS, with no credential in arguments, environment values, files or logs.
+51. Declarative separators and markers (R57): every delimiter or substitution
+    marker used by code is a named key in versioned data, never a literal in
+    Dart source.
+52. Releases for every target (R58): `release.yml` builds distributable
+    artifacts for Linux, macOS, Windows, Android and iOS from a version tag.
+53. Retire the former repository at release (R59): after `new-litzy` has green
+    CI and published 1.0.0 artifacts, delete `litzy-foundation/litzy` as a
+    deliberate release closeout, never as a side effect of ordinary work.
+54. No default mailing list (R60): a new profile starts with zero lists and the
+    user adds every list inside the app; concrete lists exist only in test
+    fixtures, and a sync names its source explicitly.
+55. Copyright and library documentation (R61): every new source file carries
+    the verbatim copyright notice and a library-level doc comment.
+56. Reviewable pull requests (R62 and R63): split large changes into coherent
+    pull requests and fix or supersede one with failing checks. The maintainer
+    chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
+    still requires exactly one Conventional Commit, the matching head name and
+    no agent co-author.
 
 ## Fixed operational rules
 

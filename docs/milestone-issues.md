@@ -220,20 +220,23 @@ test:binary` builds the Linux GUI with `flutter build linux --debug`, compiles
 the CLI with `dart build cli`, then launches both binaries against temporary
 SQLite profiles seeded from `data/fixtures/git_public_inbox_thread.mbox`. The
 GUI run asserts the machine-readable `app.ready`, channel and topic markers;
-the CLI run asserts its JSON channel, topic and thread output. Both runs
-passed on 2026-11-28. macOS, Windows, Android and iOS were not built or
-launched on this machine and are not claimed as tested.
+the CLI run asserts its JSON channel, topic and thread output. The access
+acceptance also drives `discover`, `connect` and `accounts` in the compiled CLI
+against loopback HTTP and IMAP fixtures, and the compiled GUI reports an
+`app.setup-required` marker on a profile without accounts. Both runs passed on
+2026-11-28. macOS, Windows, Android and iOS were not built or launched on this
+machine and are not claimed as tested locally; their continuous integration
+jobs are tracked in P25.
 
-## P21 — Automatic mail access is not implemented
+## P21 — Automatic mail access
 
-Access still requires the caller of the Mode B verb to know a host, a port, a
-list identifier and a password. The CLI has no Mode B command because no
-platform `SecretStore` adapter exists, and neither front-end can take an email
-address and derive the provider settings. The maintainer stated: "assicurati
+Access originally required the caller of the Mode B verb to know a host, a port,
+a list identifier and a password. The maintainer stated: "assicurati
 di non fare minchiate nel passaggio critico : l'accesso ; ricordo che devo
 poter accedere con tutti i provider mail ; io metto l'email e l'app configura
 automaticamente tutto" and "no credenziali in chiaro, no problemi di ogni tipo
-, no vulnerabilità eligibili". Status: open, tracked in S15. Evidence: R53
+, no vulnerabilità eligibili". Status: addressed for password-based providers
+and tracked in S15. Evidence: R53
 records the directive and ADR-0025 records the trust model, the ordered
 discovery, the mandatory TLS, the keychain credential path and the hostile
 input checks. The typed discovery and connect verbs now derive endpoints from
@@ -242,10 +245,21 @@ only non-secret settings; fake HTTPS, DNS and IMAP ports test plaintext
 redirects, cross-origin documents, oversized bodies, XML doctypes, control
 characters, out-of-policy ports and rejected logins. Manual operation was
 confirmed in this session: Mode C works from a YAML catalogue and the Mode B
-verb works against a loopback fixture. No front-end exposes automatic access
-because a non-echoing credential prompt and a native keychain adapter do not
-exist yet. This entry stays open until a user-facing path has binary acceptance
-evidence under R50.
+verb works against a loopback fixture. The front-end half now has a typed
+account source, an obscured GUI form and a non-echoing CLI prompt. Both
+front-ends derive endpoints from the address, verify the login and put the
+password in the operating system keychain through `CredentialVault`, with
+rollback when verification fails. The CLI adapter uses libsecret on Linux and
+the GUI adapter declares `flutter_secure_storage` for all five targets, with
+only the Linux build exercised here. Both compiled binaries were launched
+against a real profile under R50 and the CLI acceptance
+stored and removed a temporary libsecret attribute. The acceptance password is
+generated at run time, sent through a pipe with no echo and checked by the
+IMAP fixture, so no versioned file or argument holds it. A second connection
+with a rejected run-time password leaves no keychain entry. Providers that accept
+only OAuth remain open in P24, and macOS, Windows, Android and iOS keychain
+behaviour is unverified on this host. The new CI jobs are tracked in P25 and do
+not claim native keychain coverage on those targets.
 
 ## P22 — App style and real-app baseline are incomplete
 
@@ -257,9 +271,11 @@ vera e propria" and "non saprei, vedi tu il modo migliore". Status: tracked in
 S16. Evidence: R54 records the directive and ADR-0026 defines Quiet Workshop
 and the baseline of a real application. `data/ui/theme.yaml` now holds the
 style roles as keys, `ThemeConfig` parses them and `LitzyApp` takes its surface,
-reading and outline colours from that bundle. Onboarding, settings, sync
-status and account setup screens are still planned, so this entry stays open
-until the full baseline is implemented and verified.
+reading and outline colours from that bundle. The account setup screen now
+takes an address and a password, shows the derived endpoints and can be skipped
+for public reading. Settings, sync status and a full onboarding sequence are
+still planned, so this entry stays open until the baseline is implemented and
+verified.
 
 ## P23 — Raw control-character escapes in source
 
@@ -273,3 +289,116 @@ fixture now use named tokens, `data/quality/control_character_guard.yaml`
 declares the forbidden sequences and the scanned directories, and
 `control_character_guard_test.dart` fails on any regression. The guard and the
 full suite passed on 2026-11-28.
+
+## P24 — OAuth-only providers cannot be connected
+
+R53 requires access for every mail provider, but R10 forbids a table of
+provider exceptions. R55 records the maintainer's decision to ship the secure
+password form first and track OAuth separately. An OAuth 2.0 client needs a
+registered client identifier, and open discovery documents do not publish one,
+so a provider that accepts only OAuth cannot be connected by this slice. No
+credential is weakened and no provider table is introduced to work around the
+gap. Status: open, tracked in S15b. Evidence: R53 and R55 keep the requirement
+and the sequencing, ADR-0025 records the trust boundary and the roadmap holds
+the work. This entry stays open until a provider-agnostic registration
+mechanism exists and both front-ends use the existing `OAuthProvider` port.
+
+## P25 — End-to-end acceptance was absent from continuous integration
+
+The existing `pr-guard` workflow checked pull request flow rules only, and the
+binary acceptance scripts ran on the maintainer's machine. The maintainer
+asked to "aggiungi i ci e i test e2e in ci" and then specified "per tutte le
+piattaforme", so a green local Linux run was no longer enough evidence.
+Status: tracked in S17. Evidence: R56 records the directive, ADR-0027 records
+the workflow shape, and the `ci` workflow adds a verification job plus Linux,
+macOS, Windows, Android and iOS jobs. The jobs build and launch real binaries
+and keep credentials out of arguments, environment values, versioned files,
+fixtures and logs. This entry stays open until a pull request shows the checks
+green; a target that a runner cannot exercise is recorded as unverified.
+
+## P26 — Packaged mobile clients had no SQL resources
+
+The iOS acceptance job failed before opening a profile with `Bad state: the SQL
+resource set_journal_mode.sql is missing`. The filesystem loader searched paths
+valid in a developer checkout, but a simulator bundle has no `packages/engine`
+directory and Android assets cannot be read with `dart:io` files. Status:
+tracked in S17. Evidence: ADR-0024 records that a packaged client injects the
+same SQL texts as an immutable resource set, and the front-end loads the
+resources as assets before opening the database in either isolate. The rebuilt
+Linux GUI confirmed a second form of the same gap: an asset key containing a
+parent path was copied outside `flutter_assets`, so the compiled client could
+not load `set_journal_mode.sql`. The preparation step now copies the engine
+files into an ignored client asset directory before every build and acceptance
+run. This entry stays open until the Android and iOS jobs run green and drive
+the real client against a seeded profile.
+
+## P27 — Separators and markers were literals in source
+
+The maintainer stated: "tutti i separatori e marcatori devono essere chiavi, non
+valori , devono finire in yml o similari, non nel codice". The repository used
+structural literals for statement separators, path prefixes, substitution
+markers and quote wrappers, so a format change required a Dart edit. Status:
+tracked in S18. Evidence: R57 records the directive and ADR-0028 records the
+data boundary. This entry stays open until the repository audit is complete,
+the token resource is bundled on every target and a guard test rejects a new
+structural literal in Dart source.
+
+## P28 — No release artifacts for supported targets
+
+Continuous integration proved that the targets build, but no workflow produced
+downloadable artifacts for a version. The maintainer stated: "inoltre dobbiamo
+fornire release.yml per tutte le versioni possibili" and chose all five
+targets. Status: tracked in S19. Evidence: R58 records the directive and
+ADR-0029 records the release shape. This entry stays open until a tagged run
+produces artifacts for Linux, macOS, Windows, Android and iOS.
+
+## P29 — The former repository is still published
+
+The rebuilt project lives in `litzy-foundation/new-litzy`, while the former
+public repository `litzy-foundation/litzy` remains available. The maintainer
+asked to remove it and clarified that the target is the old repository, then
+chose deletion at release. Status: tracked in S20. Evidence: R59 records the
+directive and ADR-0030 records the closeout gate. This entry stays open until
+continuous acceptance is green, release artifacts exist and the old repository
+has actually been deleted. Local checkouts and bare mirrors are outside this
+entry unless the maintainer names them.
+
+## P30 — Packaged clients read separators before installing them
+
+The first hosted acceptance run failed on macOS, Android and iOS with `Bad
+state: the separator resource is missing from the workspace`. Asset keys are
+derived from the separator resource, but startup derived them before installing
+the resource read from the bundle. Status: tracked in S17 and S18. Evidence:
+`AppStartupResources.load` now installs the parsed resource before deriving any
+key, and a test loads startup from a working directory with no workspace. This
+entry stays open until hosted acceptance is green for all five targets.
+
+## P31 — Clean checkout analysis lacked generated asset directories
+
+The verification job failed with two `asset_directory_does_not_exist` warnings
+because the generated directories under `packages/app/assets` are ignored and
+do not exist in a fresh checkout. Status: tracked in S17. Evidence: the
+`analyze` Melos script now runs `prepare:app_assets` before `flutter analyze`.
+This entry stays open until a clean hosted verification job is green.
+
+## P32 — Windows acceptance removed a profile directory too early
+
+The Windows GUI job passed the profile test but failed teardown with
+`PathAccessException`, because the test deleted its temporary directory before
+the launched process released the database file. Status: tracked in S17.
+Evidence: the acceptance test now waits for the process to exit and retries
+directory deletion. This entry stays open until the hosted Windows job is
+green.
+
+## P33 — The shipped profile still names default mailing lists
+
+`data/catalog/lists.yaml` ships four public lists and `data/catalog/default.yaml`
+selects the Git list, so a fresh installation is not empty. The maintainer
+stated: "non settare nessuna mailing list di default, devo metterle io, si parte
+da 0 le mette l'utente", and chose in-app management with concrete lists kept
+only as fixtures. Status: closed by S21. Evidence: R60 records the directive
+and ADR-0031 records the decision, `user_sources_test.dart` proves an empty
+first run and explicit-source sync through the real engine, the compiled CLI
+acceptance manages an empty profile through `add-source`, `sources` and
+`remove-source`, and `sources_screen_test.dart` proves the GUI adds and removes
+a list through the typed port.

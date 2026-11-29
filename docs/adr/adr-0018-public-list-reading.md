@@ -19,8 +19,9 @@ password.
 ## Decision
 
 Mode A is permanently removed and does not return as a plugin without a new
-maintainer decision. The first reading path is NNTP or public-inbox from the
-versioned catalogue, with `git@vger.kernel.org` as the dogfooding target.
+maintainer decision. The first reading path is NNTP or public-inbox from a source the user adds in
+the app, with `git@vger.kernel.org` retained as the fixture dogfooding target.
+R60 supersedes any shipped default source.
 IMAP stays as optional Mode B for users who want to read their own mailbox,
 and its purge remains opt-in as recorded in R15 and R43. The CLI and the GUI
 consume the same engine verbs over the pure local contract of R40.

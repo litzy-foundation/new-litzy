@@ -89,7 +89,7 @@ use a local NNTP fixture server and a local public-inbox fixture, with an
 end-to-end proof that reads a real thread through the real engine.
 
 Partially landed: `CatalogLoader` validates the versioned YAML catalogue and
-produces typed `ListSource` values; `NntpClient` performs `GROUP`, `XOVER`
+produces typed `SourceDefinition` values; `NntpClient` performs `GROUP`, `XOVER`
 and `ARTICLE` against a real socket; `PublicInboxClient` reads recent thread
 identifiers from an atom feed and decompresses a thread mbox into typed
 messages with digests. Failures are explicit types for bad status codes,
@@ -219,10 +219,11 @@ The path reads public data only and does not touch IMAP, SMTP or a keychain.
 Acceptance tests use the real binary, the real engine and local fixtures that
 serve an Atom feed, a gzipped mbox and an NNTP conversation.
 
-Landed: the engine resolves default catalogue and source values from
-`data/catalog/default.yaml`, so `litzy sync` reads `git@vger.kernel.org`
-without a credential prompt while `--catalogue` and `--source` remain as
-overrides. The `channels`, `list` and `show` commands list persisted channels,
+Landed under R60: the engine no longer resolves a default catalogue or source.
+The profile starts empty, the user adds each list from the CLI or the GUI, and
+`litzy sync --source git` names its source explicitly; concrete lists live only
+in `data/fixtures/catalog.yaml` for tests. The `channels`, `list` and `show`
+commands list persisted channels,
 summarise topics by last activity and reconstruct one thread with parent links.
 The engine answers them with typed verbs over the same in-process contract, and
 the CLI prints structured JSON. Acceptance tests drive the real binary with
@@ -271,10 +272,12 @@ mailbox action.
 
 ## S13 — Discoverability metadata
 
-Choose the public description and tags from Q11, then add them to the
-repository and package metadata. The wording describes a local-first mailing
-list reader for technical lists and makes no claim about unimplemented
-features.
+Landed: the public description and topics live in
+`data/metadata/discoverability.yaml`, are mirrored in the README and were
+applied to `litzy-foundation/new-litzy` with `gh repo edit`. The wording is in
+English, describes a local-first mailing list reader for technical lists and
+makes no claim about unimplemented features. Under R60 it names lists the user
+adds and no shipped default list.
 
 ## S14 — Agent-tested binaries and standalone SQL
 
@@ -322,14 +325,38 @@ has a deterministic typed error.
 Tests are written first with fake HTTPS, DNS and IMAP ports. They cover a
 redirect to plaintext, a cross-origin endpoint, an oversized document, an
 external XML entity, a control character in the address and a downgrade
-attempt. No test stores a real credential or contacts a real provider. The
-front-end surfaces, the CLI command and the platform `SecretStore` adapter
-remain separate work: no slice claims terminal or persistent account access
-until a non-echoing prompt and a native keychain adapter exist. No binary
-exposes the flow in this slice, so R50 acceptance applies when the first
-front-end builds it. Packaging the declarative policy beside a compiled client
-also belongs to that front-end slice. Status: engine verbs, ports, storage and
-tests complete; user-facing access remains tracked as P21.
+attempt. No test stores a real credential or contacts a real provider.
+
+The front-end half takes an address and a password entered through an obscured
+form or a non-echoing terminal prompt. A typed discover verb derives the
+endpoints, a typed connect verb verifies the login, and the credential goes to
+the operating system keychain through `CredentialVault` and a platform
+`SecretStore`. The CLI uses libsecret on Linux and the GUI declares
+`flutter_secure_storage` for every mobile and desktop target, with only Linux
+verified on this host. A failure removes
+the stored secret, and neither front-end prints or persists the password. The
+declarative policy is read from `data/access/policy.yaml`, and acceptance
+supplies a fixture policy through `LITZY_ACCESS_POLICY` instead of placing a
+provider or a secret in code. R50 acceptance drives the real CLI and GUI
+binaries against a local profile; the CLI derives endpoints from an HTTP
+loopback fixture, verifies a run-time password against an IMAP loopback fixture,
+lists the stored account and confirms that a rejected password removes the
+keychain entry, while the GUI reports the setup gate on an empty profile.
+Status: complete for password-based providers, with evidence in P21. The shipped
+policy disables loopback plaintext fixtures; acceptance supplies its own
+fixture policy through a path variable. OAuth-only providers remain open in
+S15b and P24 under R55. macOS, Windows, Android and iOS are not verified on
+this host.
+
+## S15b — Provider-agnostic OAuth
+
+Implement the OAuth branch of ADR-0025 without a provider table, as decided in
+R55. The vault already owns an `OAuthProvider` port and token storage, but a
+PKCE client needs a registered client identifier that open discovery documents
+do not publish. Deriving one from a provider name would violate R10, so this
+slice stays open until a provider-agnostic registration mechanism exists. When
+it lands, both front-ends must use the same port and must keep tokens in the
+operating system keychain. Status: open, tracked as P24.
 
 ## S15a — Named control characters
 
@@ -360,6 +387,62 @@ The Quiet Workshop token file and the Flutter theme wiring are in place, but
 onboarding, settings, sync status and account setup screens are still planned.
 Status: partially implemented, tracked as P22.
 
+## S17 — Continuous integration on every target
+
+The maintainer asked to "aggiungi i ci e i test e2e in ci" and then specified
+"per tutte le piattaforme". Add a `ci` workflow on every pull request with a
+verification job and five target jobs. The verification job checks formatting,
+analysis and the full suite. The Linux, macOS and Windows jobs build and launch
+the compiled CLI and GUI binaries through the existing acceptance markers. The
+Android and iOS jobs build the application, install it on an emulator or
+simulator and run a real integration acceptance. The generated platform shells
+carry the copyright notice of R12, and the acceptance harness takes binary
+paths from injected settings instead of developer paths.
+
+The keychain-specific access acceptance stays on Linux in this slice, where the
+libsecret adapter exists locally. The other desktop jobs exercise the compiled
+CLI against a real profile without a credential. Every acceptance password is
+generated at run time, sent through a pipe and removed from the keychain at the
+end of the run. No `.env` file, versioned fixture, argument or log holds a
+secret. The workflow adds checks beside `pr-guard` and leaves the required flow
+check unchanged. The Melos test scripts run one test isolate at a time because
+sibling isolates share an extracted native asset folder. The Android job enables
+KVM before starting its emulator. Packaged clients inject SQL texts loaded from
+assets, because a mobile bundle has no developer checkout to search. Status:
+tracked as P25, P26, P30, P31 and P32 until the workflow runs green on a pull
+request. ADR-0027 records the decision and R56 records the directive.
+
+## S18 — Declarative separators and markers
+
+Audit every Dart source file for literals that join, split, format, delimit or
+substitute values, including path prefixes, statement separators, substitution
+markers and quote wrappers. Move those values into a versioned YAML resource
+under `data/`, expose them through a typed loader and call them by key from the
+code. Keep user-visible punctuation in Fluent resources and keep named API
+values such as `Platform.pathSeparator` and `TextTokens`. Add a guard test that
+rejects a new structural literal and bundle the token resource with the app.
+Status: tracked as P27 and P30. R57 records the directive and ADR-0028 records
+the decision.
+
+## S19 — Release workflow for all targets
+
+Add `release.yml` so a version tag builds and uploads a distributable artifact
+for Linux, macOS, Windows, Android and iOS. Reuse the target matrix and
+toolchain of the continuous integration workflow, keep credentials out of
+arguments, environment values, versioned files and logs, and leave `pr-guard`
+unchanged. Status: tracked as P28. R58 records the directive and ADR-0029
+records the decision.
+
+## S20 — Retire the former repository
+
+After `new-litzy` has green acceptance on all five targets and a tagged release
+that produced artifacts for all five targets, delete the former public
+repository `litzy-foundation/litzy`. Do not remove a local checkout or a bare
+mirror as part of this slice unless the maintainer names it explicitly. Keep
+the deletion as a deliberate release closeout and record its evidence in the
+problem register. Status: tracked as P29. R59 records the directive and
+ADR-0030 records the decision.
+
 ## S6 — Flutter GUI
 
 Build the adaptive master-detail GUI on desktop and mobile, using the same
@@ -376,6 +459,25 @@ summarizer behind the same boundary.
 
 Authenticated SMTP, sendmail or msmtp transport, opt-in DKIM and patch or
 mbox export from the thread view.
+
+## S22 — Reviewable pull request slices
+
+Apply R62, R63 and ADR-0032 to the accumulated work. Revise `pr-guard` to
+accept a stacked base, close the failing pull request as superseded, and split
+the remaining work into stacked slices merged from the bottom upward. Keep the
+slice that owns the continuous-integration workflow green on all five hosted
+targets. Small metadata and documentation slices are separated where they do
+not depend on the code, and every slice keeps exactly one Conventional Commit.
+
+## S21 — User-managed lists with an empty first run
+
+Remove the shipped catalogue entries and the implicit catalogue and source
+resolution so a new profile starts with zero mailing lists. Add typed engine
+verbs that let the CLI and the GUI add, list and remove user-owned sources, and
+persist those definitions locally outside versioned data. Keep concrete lists
+only in test fixtures and require every sync to name its source. R60 records the
+directive, ADR-0031 records the decision and P33 stays open until both
+front-ends demonstrate an empty first run and a user-added list.
 
 ## Later work
 

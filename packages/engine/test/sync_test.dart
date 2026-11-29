@@ -8,6 +8,22 @@ import 'package:protocol/protocol.dart';
 import 'package:engine/engine.dart';
 
 Future<ServerSocket> _startNntpServer() async {
+  final resources = SeparatorResources.current;
+  final space = resources.text(SeparatorKeys.textSpace);
+  final group = resources
+      .text(SeparatorKeys.nntpCommandGroup)
+      .split(space)
+      .first;
+  final overview = resources
+      .text(SeparatorKeys.nntpCommandOverview)
+      .split(space)
+      .first;
+  final article = resources
+      .text(SeparatorKeys.nntpCommandArticle)
+      .split(space)
+      .first;
+  final terminator = resources.text(SeparatorKeys.nntpTerminator);
+  final blank = resources.text(SeparatorKeys.nntpHeaderBodySeparator);
   final server = await ServerSocket.bind('127.0.0.1', 0);
   server.listen((socket) {
     void send(String line) =>
@@ -21,23 +37,23 @@ Future<ServerSocket> _startNntpServer() async {
         final line = buffer.substring(0, index).trim();
         buffer = buffer.substring(index + 1);
         if (line.isEmpty) continue;
-        if (line.startsWith('GROUP')) {
+        if (line.startsWith(group)) {
           send('211 1 1 1 lore.git');
-        } else if (line.startsWith('XOVER')) {
+        } else if (line.startsWith(overview)) {
           send('224 overview information follows');
           send(
             '1${TextTokens.horizontalTab}subject${TextTokens.horizontalTab}author${TextTokens.horizontalTab}date${TextTokens.horizontalTab}<m1@example.invalid>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
           );
-          send('.');
-        } else if (line.startsWith('ARTICLE')) {
+          send(terminator);
+        } else if (line.startsWith(article)) {
           send('220 article follows');
           send('Message-ID: <m1@example.invalid>');
           send('List-Id: <git@vger.kernel.org>');
           send('Subject: cover letter');
           send('From: Author <author@example.invalid>');
-          send('');
+          send(blank);
           send('first body line');
-          send('.');
+          send(terminator);
         } else {
           send('500 unknown command');
         }

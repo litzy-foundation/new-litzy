@@ -1,8 +1,15 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
+import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
+part 'accounts_command.dart';
+part 'add_source_command.dart';
 part 'channels_command.dart';
+part 'connect_command.dart';
+part 'discover_command.dart';
 part 'list_command.dart';
+part 'list_sources_command.dart';
+part 'remove_source_command.dart';
 part 'show_command.dart';
 
 /// Reports command-line input that cannot be mapped to a typed request.
@@ -29,15 +36,15 @@ final class PingCommand extends CliCommand {
   const PingCommand();
 }
 
-/// Refreshes a catalogue channel through the engine.
+/// Refreshes one explicitly named channel through the engine.
 final class SyncCommand extends CliCommand {
-  /// Creates a sync command with optional catalogue and source overrides.
+  /// Creates a sync command with the source and an optional fixture catalogue.
   const SyncCommand(this.cataloguePath, this.sourceId);
 
-  /// Path of the declarative source catalogue, or null for the default.
+  /// Path of a fixture catalogue used only by tests, or null for the profile.
   final String? cataloguePath;
 
-  /// Stable identifier of the source, or null for the default.
+  /// Stable identifier of the source chosen by the user.
   final String? sourceId;
 }
 
@@ -127,22 +134,66 @@ final class ParsedCliCommand {
 }
 
 const Set<String> _booleanOptions = {'read', 'unread', 'star', 'unstar'};
+const Set<String> _valueOptions = {
+  'database',
+  'blobs',
+  'catalogue',
+  'source',
+  'body',
+  'format',
+  'snapshot',
+};
 
 /// Parses command-line arguments without touching the engine.
 ParsedCliCommand parseCommandLine(List<String> arguments) {
+  final resources = SeparatorResources.current;
+  final optionPrefix = resources.text(SeparatorKeys.cliOptionPrefix);
+  final optionPrefixLength = resources.integer(
+    SeparatorKeys.cliOptionPrefixLength,
+  );
+  final sourceOptionId = resources.text(SeparatorKeys.cliSourceOptionId);
+  final sourceOptionLabel = resources.text(SeparatorKeys.cliSourceOptionLabel);
+  final sourceOptionListId = resources.text(
+    SeparatorKeys.cliSourceOptionListId,
+  );
+  final sourceOptionNntpHost = resources.text(
+    SeparatorKeys.cliSourceOptionNntpHost,
+  );
+  final sourceOptionNntpPort = resources.text(
+    SeparatorKeys.cliSourceOptionNntpPort,
+  );
+  final sourceOptionNewsgroup = resources.text(
+    SeparatorKeys.cliSourceOptionNewsgroup,
+  );
+  final sourceOptionInboxUrl = resources.text(
+    SeparatorKeys.cliSourceOptionInboxUrl,
+  );
+  final valueOptions = <String>{
+    ..._valueOptions,
+    sourceOptionId,
+    sourceOptionLabel,
+    sourceOptionListId,
+    sourceOptionNntpHost,
+    sourceOptionNntpPort,
+    sourceOptionNewsgroup,
+    sourceOptionInboxUrl,
+  };
   final options = <String, String>{};
   final flags = <String>{};
   final positional = <String>[];
   for (var index = 0; index < arguments.length; index++) {
     final token = arguments[index];
-    if (token.startsWith('--')) {
-      final name = token.substring(2);
+    if (token.startsWith(optionPrefix)) {
+      final name = token.substring(optionPrefixLength);
       if (_booleanOptions.contains(name)) {
         flags.add(name);
         continue;
       }
+      if (!valueOptions.contains(name)) {
+        throw CliUsageException('unknown option $optionPrefix$name');
+      }
       if (index + 1 >= arguments.length ||
-          arguments[index + 1].startsWith('--')) {
+          arguments[index + 1].startsWith(optionPrefix)) {
         throw CliUsageException('$token needs a value');
       }
       options[name] = arguments[++index];
@@ -156,14 +207,55 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     throw const CliUsageException('triage flags belong to the triage command');
   }
   final database = options['database'];
-  if (name != 'ping' && (database == null || database.isEmpty)) {
-    throw const CliUsageException('--database is required for data commands');
+  if (!const {'ping', 'discover'}.contains(name) &&
+      (database == null || database.isEmpty)) {
+    throw CliUsageException(
+      '${optionPrefix}database is required for data commands',
+    );
   }
   if (positional.length > 1) {
     throw const CliUsageException('a command takes at most one argument');
   }
   final argument = positional.isEmpty ? null : positional.single;
   final blobs = options['blobs'];
+  final addSourceCommand = resources.text(SeparatorKeys.cliAddSourceCommand);
+  final removeSourceCommand = resources.text(
+    SeparatorKeys.cliRemoveSourceCommand,
+  );
+
+  if (name == addSourceCommand) {
+    if (argument != null) {
+      throw const CliUsageException('add-source takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: AddSourceCommand(
+        _sourceDefinition(
+          options,
+          optionPrefix,
+          resources,
+          sourceOptionId,
+          sourceOptionLabel,
+          sourceOptionListId,
+          sourceOptionNntpHost,
+          sourceOptionNntpPort,
+          sourceOptionNewsgroup,
+          sourceOptionInboxUrl,
+        ),
+      ),
+    );
+  }
+  if (name == removeSourceCommand) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('remove-source needs a source identifier');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: RemoveSourceCommand(argument),
+    );
+  }
 
   switch (name) {
     case 'ping':
@@ -179,10 +271,10 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
       final catalogue = options['catalogue'];
       final source = options['source'];
       if (catalogue != null && catalogue.isEmpty) {
-        throw const CliUsageException('--catalogue needs a path');
+        throw CliUsageException('${optionPrefix}catalogue needs a path');
       }
-      if (source != null && source.isEmpty) {
-        throw const CliUsageException('--source needs an identifier');
+      if (source == null || source.isEmpty) {
+        throw CliUsageException('sync needs ${optionPrefix}source');
       }
       if (argument != null) {
         throw const CliUsageException('sync takes no argument');
@@ -191,6 +283,15 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
         databasePath: database,
         blobsDirectory: blobs,
         command: SyncCommand(catalogue, source),
+      );
+    case 'sources':
+      if (argument != null) {
+        throw const CliUsageException('sources takes no argument');
+      }
+      return ParsedCliCommand(
+        databasePath: database,
+        blobsDirectory: blobs,
+        command: const ListSourcesCommand(),
       );
     case 'channels':
       if (argument != null) {
@@ -240,7 +341,7 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
       }
       final body = options['body'];
       if (body == null || body.isEmpty) {
-        throw const CliUsageException('reply needs --body');
+        throw CliUsageException('reply needs ${optionPrefix}body');
       }
       return ParsedCliCommand(
         databasePath: database,
@@ -286,10 +387,37 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
               : null,
         ),
       );
+    case 'discover':
+      if (argument == null || argument.isEmpty) {
+        throw const CliUsageException('discover needs an email address');
+      }
+      return ParsedCliCommand(
+        databasePath: database,
+        blobsDirectory: blobs,
+        command: DiscoverCommand(argument),
+      );
+    case 'connect':
+      if (argument == null || argument.isEmpty) {
+        throw const CliUsageException('connect needs an email address');
+      }
+      return ParsedCliCommand(
+        databasePath: database,
+        blobsDirectory: blobs,
+        command: ConnectCommand(argument),
+      );
+    case 'accounts':
+      if (argument != null) {
+        throw const CliUsageException('accounts takes no argument');
+      }
+      return ParsedCliCommand(
+        databasePath: database,
+        blobsDirectory: blobs,
+        command: const AccountsCommand(),
+      );
     case 'audit':
       final snapshot = options['snapshot'];
       if (snapshot == null || snapshot.isEmpty) {
-        throw const CliUsageException('audit needs --snapshot');
+        throw CliUsageException('audit needs ${optionPrefix}snapshot');
       }
       if (argument != null) {
         throw const CliUsageException('audit takes no argument');
@@ -302,6 +430,53 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     default:
       throw CliUsageException('unknown command $name');
   }
+}
+
+SourceDefinition _sourceDefinition(
+  Map<String, String> options,
+  String optionPrefix,
+  SeparatorResources resources,
+  String optionId,
+  String optionLabel,
+  String optionListId,
+  String optionNntpHost,
+  String optionNntpPort,
+  String optionNewsgroup,
+  String optionInboxUrl,
+) {
+  String valueOf(String name, String description) {
+    final value = options[name];
+    if (value == null || value.trim().isEmpty) {
+      throw CliUsageException('$optionPrefix$name needs $description');
+    }
+    return value;
+  }
+
+  final portText = options[optionNntpPort];
+  final port = portText == null
+      ? resources.integer(SeparatorKeys.nntpDefaultPort)
+      : int.tryParse(portText);
+  if (port == null || port <= 0) {
+    throw CliUsageException('$optionPrefix$optionNntpPort needs a port number');
+  }
+  final host = options[optionNntpHost] ?? '';
+  final newsgroup = options[optionNewsgroup] ?? '';
+  final inboxUrl = options[optionInboxUrl] ?? '';
+  final hasNntp = host.isNotEmpty && newsgroup.isNotEmpty;
+  if (!hasNntp && inboxUrl.isEmpty) {
+    throw const CliUsageException(
+      'a source needs a newsgroup or a public-inbox address',
+    );
+  }
+  return SourceDefinition(
+    id: valueOf(optionId, 'an identifier'),
+    label: valueOf(optionLabel, 'a label'),
+    listId: valueOf(optionListId, 'a list identifier'),
+    nntpHost: host,
+    nntpPort: port,
+    newsgroup: newsgroup,
+    inboxBaseUrl: inboxUrl,
+  );
 }
 
 MailImportFormat _mailImportFormat(String? value) => switch (value) {

@@ -9,6 +9,8 @@ library;
 export 'src/body/body_analysis.dart';
 export 'src/body/body_block.dart';
 export 'src/body/quote_and_diff_analyzer.dart';
+export 'src/format/separator_keys.dart';
+export 'src/format/separator_resources.dart';
 export 'src/result.dart';
 export 'src/text_tokens.dart';
 export 'src/threading/jwz_thread_builder.dart';

@@ -27,9 +27,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ "$BASE_REF" != "main" ]; then
-            echo "A pull request must target main."
+          if [[ "$BASE_REF" != "main" && ! "$BASE_REF" =~ ^pr/[0-9]+-[a-z0-9-]+$ ]]; then
+            echo "A pull request must target main or an earlier pr/<number>-<slug> branch."
             exit 1
+          fi
+
+          if [[ "$BASE_REF" =~ ^pr/([0-9]+)- ]]; then
+            base_number="${BASH_REMATCH[1]}"
+            if [ "$base_number" -ge "$PR_NUMBER" ]; then
+              echo "A stacked pull request must target an earlier pull request branch."
+              exit 1
+            fi
           fi
 
           prefix="pr/${PR_NUMBER}-"

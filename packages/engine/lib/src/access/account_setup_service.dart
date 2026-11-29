@@ -38,7 +38,7 @@ final class AccountSetupService {
     final email = request.emailAddress.trim().toLowerCase();
     if (TextTokens.containsControlCharacter(email) ||
         email.isEmpty ||
-        email.split('@').length != 2) {
+        email.split(TextTokens.atSign).length != 2) {
       throw const SetupException(
         'invalid_account',
         'enter one email address with a single at sign',
@@ -48,8 +48,8 @@ final class AccountSetupService {
     _checkEndpoint(request.smtp);
     _checkAuthentication(request.imap, request.credential);
     _checkAuthentication(request.smtp, request.credential);
-    if (TextTokens.containsControlCharacter(request.listId) ||
-        request.listId.trim().isEmpty) {
+    final listId = request.listId ?? policy.defaultListId;
+    if (TextTokens.containsControlCharacter(listId) || listId.trim().isEmpty) {
       throw const SetupException(
         'invalid_account',
         'the list identifier is not valid',
@@ -70,7 +70,7 @@ final class AccountSetupService {
       smtpHost: request.smtp.host,
       smtpPort: request.smtp.port,
       authentication: request.credential.kind.name,
-      listId: request.listId,
+      listId: listId,
       createdAt: DateTime.now().millisecondsSinceEpoch,
     );
     database.upsertAccount(record);
@@ -78,7 +78,9 @@ final class AccountSetupService {
   }
 
   void _checkEndpoint(AccountEndpoint endpoint) {
-    final hostname = RegExp(r'^[a-z0-9-]+(\.[a-z0-9-]+)+$');
+    final hostname = SeparatorResources.current.pattern(
+      SeparatorKeys.regexHostname,
+    );
     final allowed = switch (endpoint.transport) {
       AccountTransport.imap => policy.allowsImapPort(endpoint.port),
       AccountTransport.smtp => policy.allowsSmtpPort(endpoint.port),

@@ -56,11 +56,30 @@ AppBundle testBundle() {
   );
 }
 
-/// Returns the Git channel declared by the versioned default catalogue.
+Directory _workspaceRoot() {
+  var directory = Directory.current;
+  while (true) {
+    final catalogue = File(
+      '${directory.path}${Platform.pathSeparator}data'
+      '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml',
+    );
+    if (catalogue.existsSync()) return directory;
+    final parent = directory.parent;
+    if (parent.path == directory.path) break;
+    directory = parent;
+  }
+  throw StateError('the Litzy root was not found');
+}
+
+/// Path of the concrete lists retained only as test fixtures.
+String fixtureCataloguePath() =>
+    '${_workspaceRoot().path}${Platform.pathSeparator}data'
+    '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml';
+
+/// Returns the Git channel declared by the versioned test fixture catalogue.
 ChannelView defaultGitChannel() {
-  final defaults = DefaultCatalogue.resolve();
-  final source = CatalogLoader.load(defaults.cataloguePath)
-      .singleWhere((candidate) => candidate.id == defaults.sourceId);
+  final source = CatalogLoader.load(fixtureCataloguePath())
+      .singleWhere((candidate) => candidate.id == 'git');
   final channel = ChannelMapper.fromSource(source);
   return (
     id: channel.id,

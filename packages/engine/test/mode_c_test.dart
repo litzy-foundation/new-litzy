@@ -11,7 +11,7 @@ Directory _litzyRoot() {
   while (true) {
     final catalogue =
         '${directory.path}${Platform.pathSeparator}data'
-        '${Platform.pathSeparator}catalog${Platform.pathSeparator}lists.yaml';
+        '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml';
     if (File(catalogue).existsSync()) return directory;
     final parent = directory.parent;
     if (parent.path == directory.path) break;
@@ -21,6 +21,25 @@ Directory _litzyRoot() {
 }
 
 Future<ServerSocket> _startFakeServer() async {
+  final resources = SeparatorResources.current;
+  final space = resources.text(SeparatorKeys.textSpace);
+  final group = resources
+      .text(SeparatorKeys.nntpCommandGroup)
+      .split(space)
+      .first;
+  final overview = resources
+      .text(SeparatorKeys.nntpCommandOverview)
+      .split(space)
+      .first;
+  final article = resources
+      .text(SeparatorKeys.nntpCommandArticle)
+      .split(space)
+      .first;
+  final badRange = resources.template(SeparatorKeys.nntpCommandOverview, {
+    'range': 'bad-range',
+  });
+  final terminator = resources.text(SeparatorKeys.nntpTerminator);
+  final blank = resources.text(SeparatorKeys.nntpHeaderBodySeparator);
   final server = await ServerSocket.bind('127.0.0.1', 0);
   server.listen((socket) {
     void send(String line) =>
@@ -34,11 +53,11 @@ Future<ServerSocket> _startFakeServer() async {
         final line = buffer.substring(0, index).trim();
         buffer = buffer.substring(index + 1);
         if (line.isEmpty) continue;
-        if (line.startsWith('GROUP')) {
+        if (line.startsWith(group)) {
           send('211 2 1 2 lore.git');
-        } else if (line.startsWith('XOVER bad-range')) {
+        } else if (line.startsWith(badRange)) {
           send('501 range syntax error');
-        } else if (line.startsWith('XOVER')) {
+        } else if (line.startsWith(overview)) {
           send('224 overview information follows');
           send(
             '1${TextTokens.horizontalTab}subject${TextTokens.horizontalTab}author${TextTokens.horizontalTab}date${TextTokens.horizontalTab}<m1@example.invalid>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
@@ -46,14 +65,14 @@ Future<ServerSocket> _startFakeServer() async {
           send(
             '2${TextTokens.horizontalTab}subject${TextTokens.horizontalTab}author${TextTokens.horizontalTab}date${TextTokens.horizontalTab}<m2@example.invalid>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
           );
-          send('.');
-        } else if (line.startsWith('ARTICLE')) {
+          send(terminator);
+        } else if (line.startsWith(article)) {
           send('220 article follows');
           send('Message-ID: <m1@example.invalid>');
           send('List-Id: git@vger.kernel.org');
-          send('');
+          send(blank);
           send('first body line');
-          send('.');
+          send(terminator);
         } else {
           send('500 unknown command');
         }
@@ -97,7 +116,9 @@ void main() {
 
   test('the versioned YAML catalogue lists Mode C sources', () {
     final root = _litzyRoot();
-    final sources = CatalogLoader.load('${root.path}/data/catalog/lists.yaml');
+    final sources = CatalogLoader.load(
+      '${root.path}/data/fixtures/catalog.yaml',
+    );
     final git = sources.firstWhere((source) => source.id == 'git');
     expect(git.listId, 'git@vger.kernel.org');
     expect(git.nntpHost, 'nntp.lore.kernel.org');

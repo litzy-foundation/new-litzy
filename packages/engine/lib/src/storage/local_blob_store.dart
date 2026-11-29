@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:io';
 
+import 'package:core/core.dart';
+
 import 'blob_store.dart';
 import 'local_database.dart';
 
@@ -21,7 +23,8 @@ final class LocalBlobStore implements BlobStore {
   final Directory _directory;
 
   /// Extension of each compressed raw message file.
-  static const String fileExtension = '.eml.gz';
+  static String get fileExtension =>
+      SeparatorResources.current.text(SeparatorKeys.profileBlobFileExtension);
 
   /// Number of digest characters in each directory level.
   static const int directoryLevelLength = 2;

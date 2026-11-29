@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:protocol/protocol.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'account_record.dart';
@@ -492,6 +493,73 @@ final class LocalDatabase {
       createdAt: row['created_at'] as int,
     );
   }
+
+  /// Returns every stored account in stable order without any secret material.
+  List<AccountRecord> accounts() {
+    final rows = _database.select(
+      SqlResources.statement(SqlKeys.selectAccounts),
+    );
+    return rows
+        .map(
+          (row) => (
+            id: row['id'] as String,
+            email: row['email'] as String,
+            imapHost: row['imap_host'] as String,
+            imapPort: row['imap_port'] as int,
+            smtpHost: row['smtp_host'] as String,
+            smtpPort: row['smtp_port'] as int,
+            authentication: row['authentication'] as String,
+            listId: row['list_id'] as String,
+            createdAt: row['created_at'] as int,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  /// Stores one user-owned list definition in the local profile.
+  void upsertUserSource(SourceDefinition source) {
+    _database.execute(SqlResources.statement(SqlKeys.upsertUserSource), [
+      source.id,
+      source.label,
+      source.listId,
+      source.nntpHost,
+      source.nntpPort,
+      source.newsgroup,
+      source.inboxBaseUrl,
+      DateTime.now().millisecondsSinceEpoch,
+    ]);
+  }
+
+  /// Returns the stored list definition with [id], or null when absent.
+  SourceDefinition? userSourceOf(String id) {
+    final rows = _database.select(
+      SqlResources.statement(SqlKeys.selectUserSource),
+      [id],
+    );
+    if (rows.isEmpty) return null;
+    return _sourceFromRow(rows.first);
+  }
+
+  /// Returns every user-owned list definition in stable order.
+  List<SourceDefinition> get userSources => _database
+      .select(SqlResources.statement(SqlKeys.selectUserSources))
+      .map(_sourceFromRow)
+      .toList(growable: false);
+
+  /// Removes the list definition with [id] from the local profile.
+  void removeUserSource(String id) {
+    _database.execute(SqlResources.statement(SqlKeys.deleteUserSource), [id]);
+  }
+
+  SourceDefinition _sourceFromRow(Row row) => SourceDefinition(
+    id: row['id'] as String,
+    label: row['label'] as String,
+    listId: row['list_id'] as String,
+    nntpHost: row['nntp_host'] as String,
+    nntpPort: row['nntp_port'] as int,
+    newsgroup: row['newsgroup'] as String,
+    inboxBaseUrl: row['inbox_base_url'] as String,
+  );
 
   /// Writes a copy of the database to [destination] for a durable backup.
   void backupTo(File destination) {

@@ -38,6 +38,37 @@ final class AppMessages {
   static const String _errorUnexpectedFailure = 'error-unexpected-failure';
   static const String _errorUnknown = 'error-unknown';
   static const String _emptyView = 'empty-view';
+  static const String _passwordPrompt = 'password-prompt';
+  static const String _passwordRequired = 'password-required';
+  static const String _accountUnsupportedAuth = 'account-unsupported-auth';
+  static const String _setupTitle = 'setup-title';
+  static const String _setupDescription = 'setup-description';
+  static const String _setupEmailLabel = 'setup-email-label';
+  static const String _setupPasswordLabel = 'setup-password-label';
+  static const String _setupConnectAction = 'setup-connect-action';
+  static const String _setupSkipAction = 'setup-skip-action';
+  static const String _setupDiscovering = 'setup-discovering';
+  static const String _setupConnecting = 'setup-connecting';
+  static const String _setupConnected = 'setup-connected';
+  static const String _setupInvalidAddress = 'setup-invalid-address';
+  static const String _setupError = 'setup-error';
+  static const String _setupEndpoints = 'setup-endpoints';
+  static const String _setupClearAction = 'setup-clear-action';
+  static const String _sourcesTitle = 'sources-title';
+  static const String _sourcesDescription = 'sources-description';
+  static const String _sourcesEmpty = 'sources-empty';
+  static const String _sourcesIdLabel = 'sources-id-label';
+  static const String _sourcesLabelLabel = 'sources-label-label';
+  static const String _sourcesListIdLabel = 'sources-list-id-label';
+  static const String _sourcesNntpHostLabel = 'sources-nntp-host-label';
+  static const String _sourcesNntpPortLabel = 'sources-nntp-port-label';
+  static const String _sourcesNewsgroupLabel = 'sources-newsgroup-label';
+  static const String _sourcesInboxUrlLabel = 'sources-inbox-url-label';
+  static const String _sourcesAddAction = 'sources-add-action';
+  static const String _sourcesRemoveAction = 'sources-remove-action';
+  static const String _sourcesOpenAction = 'sources-open-action';
+  static const String _sourcesSaved = 'sources-saved';
+  static const String _sourcesError = 'sources-error';
 
   final FluentCatalog _catalog;
 
@@ -134,4 +165,100 @@ final class AppMessages {
 
   /// Message shown when a cross-channel view has no matching topics.
   String get emptyView => _catalog.message(_emptyView);
+
+  /// Prompt written before a password is read from the terminal.
+  String passwordPrompt(String email) =>
+      _catalog.message(_passwordPrompt, {'email': email});
+
+  /// Diagnostic shown when the user supplies an empty password.
+  String get passwordRequired => _catalog.message(_passwordRequired);
+
+  /// Diagnostic shown when an account does not accept a password.
+  String get accountUnsupportedAuth =>
+      _catalog.message(_accountUnsupportedAuth);
+
+  /// Heading of the account setup surface.
+  String get setupTitle => _catalog.message(_setupTitle);
+
+  /// Explanation of the account setup surface.
+  String get setupDescription => _catalog.message(_setupDescription);
+
+  /// Label of the email address field.
+  String get setupEmailLabel => _catalog.message(_setupEmailLabel);
+
+  /// Label of the obscured password field.
+  String get setupPasswordLabel => _catalog.message(_setupPasswordLabel);
+
+  /// Label of the action that verifies and stores an account.
+  String get setupConnectAction => _catalog.message(_setupConnectAction);
+
+  /// Label of the action that skips account setup.
+  String get setupSkipAction => _catalog.message(_setupSkipAction);
+
+  /// Status shown while endpoints are derived.
+  String get setupDiscovering => _catalog.message(_setupDiscovering);
+
+  /// Status shown while the login is verified.
+  String get setupConnecting => _catalog.message(_setupConnecting);
+
+  /// Status shown after a successful connection.
+  String get setupConnected => _catalog.message(_setupConnected);
+
+  /// Diagnostic shown when the address is not valid.
+  String get setupInvalidAddress => _catalog.message(_setupInvalidAddress);
+
+  /// Diagnostic shown when the setup flow fails.
+  String get setupError => _catalog.message(_setupError);
+
+  /// Non-secret summary of the derived endpoints.
+  String setupEndpoints(String imap, String smtp) =>
+      _catalog.message(_setupEndpoints, {'imap': imap, 'smtp': smtp});
+
+  /// Label of the action that clears the setup form.
+  String get setupClearAction => _catalog.message(_setupClearAction);
+
+  /// Heading of the user-owned list management surface.
+  String get sourcesTitle => _catalog.message(_sourcesTitle);
+
+  /// Explanation of user-owned list management.
+  String get sourcesDescription => _catalog.message(_sourcesDescription);
+
+  /// Message shown when the profile contains no lists.
+  String get sourcesEmpty => _catalog.message(_sourcesEmpty);
+
+  /// Label of the short identifier field.
+  String get sourcesIdLabel => _catalog.message(_sourcesIdLabel);
+
+  /// Label of the display name field.
+  String get sourcesLabelLabel => _catalog.message(_sourcesLabelLabel);
+
+  /// Label of the RFC list identifier field.
+  String get sourcesListIdLabel => _catalog.message(_sourcesListIdLabel);
+
+  /// Label of the NNTP host field.
+  String get sourcesNntpHostLabel => _catalog.message(_sourcesNntpHostLabel);
+
+  /// Label of the NNTP port field.
+  String get sourcesNntpPortLabel => _catalog.message(_sourcesNntpPortLabel);
+
+  /// Label of the newsgroup field.
+  String get sourcesNewsgroupLabel => _catalog.message(_sourcesNewsgroupLabel);
+
+  /// Label of the public-inbox address field.
+  String get sourcesInboxUrlLabel => _catalog.message(_sourcesInboxUrlLabel);
+
+  /// Label of the action that stores a list definition.
+  String get sourcesAddAction => _catalog.message(_sourcesAddAction);
+
+  /// Label of the action that removes a list definition.
+  String get sourcesRemoveAction => _catalog.message(_sourcesRemoveAction);
+
+  /// Label of the action that opens list management.
+  String get sourcesOpenAction => _catalog.message(_sourcesOpenAction);
+
+  /// Message shown after a list definition is saved.
+  String get sourcesSaved => _catalog.message(_sourcesSaved);
+
+  /// Message shown when a list definition cannot be saved.
+  String get sourcesError => _catalog.message(_sourcesError);
 }

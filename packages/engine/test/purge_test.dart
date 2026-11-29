@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:test/test.dart';
 import 'package:engine/engine.dart';
 
@@ -31,19 +32,38 @@ final class FakeMailbox implements MailboxPort {
       failNext = false;
       throw StateError('folder is unavailable');
     }
-    calls.add('move:$folder:${uids.join(',')}');
+    calls.add(
+      '${_prefix(SeparatorKeys.testMailboxActionPrefixMove)}'
+      '${_separator()}$folder${_separator()}'
+      '${uids.join(_uidSeparator())}',
+    );
   }
 
   @override
   Future<void> markSeen(List<String> uids) async {
-    calls.add('seen:${uids.join(',')}');
+    calls.add(
+      '${_prefix(SeparatorKeys.testMailboxActionPrefixSeen)}'
+      '${_separator()}${uids.join(_uidSeparator())}',
+    );
   }
 
   @override
   Future<void> expunge(List<String> uids) async {
-    calls.add('expunge:${uids.join(',')}');
+    calls.add(
+      '${_prefix(SeparatorKeys.testMailboxActionPrefixExpunge)}'
+      '${_separator()}${uids.join(_uidSeparator())}',
+    );
   }
 }
+
+String _prefix(List<String> key) => SeparatorResources.current.text(key);
+
+String _separator() => SeparatorResources.current.text(
+  SeparatorKeys.testMailboxActionFieldSeparator,
+);
+
+String _uidSeparator() =>
+    SeparatorResources.current.text(SeparatorKeys.imapUidListSeparator);
 
 final class _Harness {
   _Harness() {

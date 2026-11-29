@@ -15,9 +15,8 @@ void main() {
       addTearDown(() => directory.deleteSync(recursive: true));
       final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
       final blobsDirectory = '${directory.path}${Platform.pathSeparator}blobs';
-      final defaults = DefaultCatalogue.resolve();
-      final source = CatalogLoader.load(defaults.cataloguePath)
-          .singleWhere((candidate) => candidate.id == defaults.sourceId);
+      final source = CatalogLoader.load(fixtureCataloguePath())
+          .singleWhere((candidate) => candidate.id == 'git');
       final channel = ChannelMapper.fromSource(source);
       final database = LocalDatabase.open(databasePath);
       final count =

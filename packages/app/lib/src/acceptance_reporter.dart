@@ -1,8 +1,17 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:io';
 
+import 'package:core/core.dart';
+
 import 'app_request_keys.dart';
 import 'reading_state.dart';
+
+String _keyValue(String key, Object value) {
+  final separator = SeparatorResources.current.text(
+    SeparatorKeys.formatKeyValueSeparator,
+  );
+  return '$key$separator$value';
+}
 
 /// Emits machine-readable proof that a compiled client loaded a real profile.
 ///
@@ -21,14 +30,20 @@ final class AcceptanceReporter {
     if (!enabled) return;
     stdout.writeln(AppRequestKeys.ready);
     for (final channel in state.channels) {
-      stdout.writeln('${AppRequestKeys.channel}=${channel.id}');
+      stdout.writeln(_keyValue(AppRequestKeys.channel, channel.id));
     }
-    stdout.writeln('${AppRequestKeys.topics}=${state.threads.length}');
+    stdout.writeln(_keyValue(AppRequestKeys.topics, state.threads.length));
+  }
+
+  /// Reports that the client opened account setup instead of the reader.
+  void reportSetupRequired() {
+    if (!enabled) return;
+    stdout.writeln(AppRequestKeys.setupRequired);
   }
 
   /// Reports a startup exception when acceptance output is enabled.
   void reportFailure(Object error) {
     if (!enabled) return;
-    stderr.writeln('${AppRequestKeys.failure}=$error');
+    stderr.writeln(_keyValue(AppRequestKeys.failure, error));
   }
 }

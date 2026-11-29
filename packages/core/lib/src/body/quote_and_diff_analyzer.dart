@@ -7,6 +7,8 @@
 /// the body.
 library;
 
+import '../format/separator_keys.dart';
+import '../format/separator_resources.dart';
 import '../text_tokens.dart';
 import 'body_analysis.dart';
 import 'body_block.dart';
@@ -19,19 +21,18 @@ final class QuoteAndDiffAnalyzer {
   static final String _quoteChar = RegExp.escape(TextTokens.quoteMarker);
   static final String _spaceChar = RegExp.escape(TextTokens.space);
   static final String _tabChar = RegExp.escape(TextTokens.horizontalTab);
-  static final String _hyphenChar = RegExp.escape(TextTokens.hyphen);
-  static final String _plusChar = RegExp.escape(TextTokens.plus);
 
   static final RegExp _quoteStart = RegExp(
     '^((?:$_quoteChar[$_spaceChar$_tabChar]?)+)',
   );
-  static final RegExp _diffFileHeader = RegExp(
-    '^(${_hyphenChar * 3}|${_plusChar * 3}) (\\S+/\\S+)',
+  static final RegExp _diffFileHeader = SeparatorResources.current.pattern(
+    SeparatorKeys.regexDiffFileHeader,
   );
-  static final RegExp _hunkHeader = RegExp(r'^@@ -\d+(,\d+)? \+\d+(,\d+)? @@');
-  static final RegExp _diffIndexLine = RegExp(
-    r'^(diff --git|index [0-9a-f]+\.\.[0-9a-f]+|new file mode|'
-    r'deleted file mode|GIT binary patch)',
+  static final RegExp _hunkHeader = SeparatorResources.current.pattern(
+    SeparatorKeys.regexDiffHunkHeader,
+  );
+  static final RegExp _diffIndexLine = SeparatorResources.current.pattern(
+    SeparatorKeys.regexDiffIndexLine,
   );
 
   /// Analyzes [body] into ordered semantic blocks.

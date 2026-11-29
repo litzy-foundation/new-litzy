@@ -15,8 +15,20 @@ final class AppRequestKeys {
   /// Key of the loaded topic count in acceptance output.
   static const String topics = 'app.topics';
 
+  /// Marker written when the compiled client opens the account setup gate.
+  static const String setupRequired = 'app.setup-required';
+
   /// Key of the startup error in acceptance output.
   static const String failure = 'app.failure';
+
+  /// Prefix of user-owned source list requests.
+  static const String listSources = 'app.list-sources';
+
+  /// Prefix of user-owned source add requests.
+  static const String addSource = 'app.add-source';
+
+  /// Prefix of user-owned source remove requests.
+  static const String removeSource = 'app.remove-source';
 
   /// Prefix of channel list requests.
   static const String listChannels = 'app.list-channels';

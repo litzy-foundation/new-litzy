@@ -8,39 +8,57 @@ library;
 
 import 'dart:io';
 
+import 'package:core/core.dart';
+
 import 'sql_keys.dart';
+import 'sql_resource_set.dart';
 
 /// Reads one SQL statement by resource key.
 final class SqlResources {
   const SqlResources._();
 
   /// Folder that holds the standalone statement resources.
-  static const String directoryName = 'sql';
+  static String get directoryName =>
+      SeparatorResources.current.text(SeparatorKeys.sqlDirectoryName);
 
   /// Package-relative location used from the workspace root.
-  static const String packageLocation = 'packages/engine/$directoryName';
+  static String get packageLocation => SeparatorResources.current.template(
+    SeparatorKeys.sqlPackageLocationTemplate,
+    {'directory': directoryName},
+  );
 
   /// Sibling package location used when another package owns the working
   /// directory.
-  static const String siblingLocation = '../engine/$directoryName';
+  static String get siblingLocation => SeparatorResources.current.template(
+    SeparatorKeys.sqlSiblingLocationTemplate,
+    {'directory': directoryName},
+  );
+
+  static SqlResourceSet? _installed;
+
+  /// Makes [resources] the source of statement text in this isolate.
+  static void install(SqlResourceSet resources) => _installed = resources;
+
+  /// Restores filesystem lookup of statement text in this isolate.
+  static void clear() => _installed = null;
 
   /// Marker replaced by the escaped backup path in the vacuum statement.
-  static const String destinationMarker = '{{destination}}';
+  static String get destinationMarker =>
+      SeparatorResources.current.text(SeparatorKeys.sqlDestinationMarker);
 
   /// Quote used to wrap the backup path in the vacuum statement.
-  static const String quote = "'";
+  static String get quote =>
+      SeparatorResources.current.text(SeparatorKeys.sqlQuote);
 
   /// Escaped quote used inside the backup path.
-  static const String escapedQuote = "''";
+  static String get escapedQuote =>
+      SeparatorResources.current.text(SeparatorKeys.sqlEscapedQuote);
 
   /// Returns the trimmed statement stored under [key].
   static String statement(String key) {
-    if (key.isEmpty ||
-        key.contains('/') ||
-        key.contains(r'\') ||
-        !key.endsWith('.sql')) {
-      throw StateError('invalid SQL resource key: $key');
-    }
+    SqlResourceSet.validateKey(key);
+    final installed = _installed;
+    if (installed != null) return installed.statement(key).trim();
     return _locate(key).readAsStringSync().trim();
   }
 
@@ -51,13 +69,19 @@ final class SqlResources {
   }
 
   static File _locate(String key) {
-    final relative = '$directoryName/$key';
+    final separator = SeparatorResources.current.text(
+      SeparatorKeys.resourcePathPosixSeparator,
+    );
+    final relative = '$directoryName$separator$key';
+    final parents = SeparatorResources.current.strings(
+      SeparatorKeys.resourceParents,
+    );
     final candidates = <File>[
-      File.fromUri(Platform.script.resolve(relative)),
-      File.fromUri(Platform.script.resolve('../$relative')),
+      for (final parent in parents.take(2))
+        File.fromUri(Platform.script.resolve('$parent$relative')),
       File(relative),
-      File('$packageLocation/$key'),
-      File('$siblingLocation/$key'),
+      File('$packageLocation$separator$key'),
+      File('$siblingLocation$separator$key'),
     ];
     for (final candidate in candidates) {
       if (candidate.existsSync()) return candidate;

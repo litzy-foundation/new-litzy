@@ -6,6 +6,7 @@
 library;
 
 export 'src/access/access_policy.dart';
+export 'src/access/access_policy_environment_keys.dart';
 export 'src/access/access_policy_file.dart';
 export 'src/access/account_discovery_service.dart';
 export 'src/access/account_login_verifier.dart';
@@ -22,7 +23,6 @@ export 'src/engine_isolate.dart';
 export 'src/ingestion/audit_service.dart';
 export 'src/ingestion/catalog.dart';
 export 'src/ingestion/channel_mapper.dart';
-export 'src/ingestion/default_catalogue.dart';
 export 'src/ingestion/draft_service.dart';
 export 'src/ingestion/imap_client.dart';
 export 'src/ingestion/list_message_ingestor.dart';
@@ -45,6 +45,8 @@ export 'src/storage/local_database.dart';
 export 'src/storage/message_record.dart';
 export 'src/storage/schema_file.dart';
 export 'src/storage/sql_keys.dart';
+export 'src/storage/sql_resource_installer.dart';
+export 'src/storage/sql_resource_set.dart';
 export 'src/storage/sql_resources.dart';
 export 'src/storage/sqlite_settings.dart';
 export 'src/storage/sync_cursor.dart';

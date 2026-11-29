@@ -1,28 +1,44 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Named text values shared by deterministic domain algorithms.
 ///
-/// Control characters and common markers are represented here so algorithm
-/// files refer to keys rather than raw literals, as required by R47.
+/// Control characters and common markers are named here, while their values
+/// live in the versioned separator resource, as required by R52, R57 and
+/// ADR-0028.
 library;
+
+import 'format/separator_keys.dart';
+import 'format/separator_resources.dart';
 
 /// Named values used when analysing or constructing message text.
 final class TextTokens {
   const TextTokens._();
 
   /// Line feed character.
-  static final String lineFeed = String.fromCharCode(10);
+  static String get lineFeed => String.fromCharCode(
+    SeparatorResources.current.integer(SeparatorKeys.controlLineFeedCodeUnit),
+  );
 
   /// Carriage return character.
-  static final String carriageReturn = String.fromCharCode(13);
+  static String get carriageReturn => String.fromCharCode(
+    SeparatorResources.current.integer(
+      SeparatorKeys.controlCarriageReturnCodeUnit,
+    ),
+  );
 
   /// Horizontal tab character.
-  static final String horizontalTab = String.fromCharCode(9);
+  static String get horizontalTab => String.fromCharCode(
+    SeparatorResources.current.integer(
+      SeparatorKeys.controlHorizontalTabCodeUnit,
+    ),
+  );
 
   /// Null character.
-  static final String nullCharacter = String.fromCharCode(0);
+  static String get nullCharacter => String.fromCharCode(
+    SeparatorResources.current.integer(SeparatorKeys.controlNullCodeUnit),
+  );
 
   /// Line ending used by the IMAP and NNTP wire protocols.
-  static final String protocolLineEnding = carriageReturn + lineFeed;
+  static String get protocolLineEnding => carriageReturn + lineFeed;
 
   /// Lowest C0 control code unit.
   static const int firstControlCodeUnit = 0;
@@ -48,38 +64,50 @@ final class TextTokens {
   }
 
   /// Ordinary space.
-  static const String space = ' ';
+  static String get space =>
+      SeparatorResources.current.text(SeparatorKeys.textSpace);
 
   /// Citation marker used by email clients.
-  static const String quoteMarker = '>';
+  static String get quoteMarker =>
+      SeparatorResources.current.text(SeparatorKeys.textQuoteMarker);
 
   /// Opening angle bracket of a message identifier.
-  static const String angleOpen = '<';
+  static String get angleOpen =>
+      SeparatorResources.current.text(SeparatorKeys.textAngleOpen);
 
   /// Closing angle bracket of a message identifier.
-  static const String angleClose = '>';
+  static String get angleClose =>
+      SeparatorResources.current.text(SeparatorKeys.textAngleClose);
 
   /// At sign used in message identifiers and addresses.
-  static const String atSign = '@';
+  static String get atSign =>
+      SeparatorResources.current.text(SeparatorKeys.textAtSign);
 
   /// Colon used in header and marker prefixes.
-  static const String colon = ':';
+  static String get colon =>
+      SeparatorResources.current.text(SeparatorKeys.textColon);
 
   /// Hyphen used in diff headers.
-  static const String hyphen = '-';
+  static String get hyphen =>
+      SeparatorResources.current.text(SeparatorKeys.textHyphen);
 
   /// Plus sign used in diff headers.
-  static const String plus = '+';
+  static String get plus =>
+      SeparatorResources.current.text(SeparatorKeys.textPlus);
 
   /// Comma used in diff hunk ranges.
-  static const String comma = ',';
+  static String get comma =>
+      SeparatorResources.current.text(SeparatorKeys.textComma);
 
   /// Prefix of a synthetic identifier for a missing message.
-  static const String missingPrefix = 'litzy-missing-';
+  static String get missingPrefix =>
+      SeparatorResources.current.text(SeparatorKeys.textMissingPrefix);
 
   /// Identifier of a synthetic grouping container.
-  static const String groupIdentifier = 'litzy-thread-group';
+  static String get groupIdentifier =>
+      SeparatorResources.current.text(SeparatorKeys.textGroupIdentifier);
 
   /// Host used by synthetic identifiers.
-  static const String localhost = 'localhost';
+  static String get localhost =>
+      SeparatorResources.current.text(SeparatorKeys.textLocalhost);
 }

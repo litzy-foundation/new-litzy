@@ -33,10 +33,11 @@ final class LocalMailParser {
 
   /// Reads the messages of an mbox file, in file order.
   static List<RawMessage> parseMbox(String text) {
+    final resources = SeparatorResources.current;
     final blocks = <List<String>>[];
     List<String>? current;
     for (final line in _lines(text)) {
-      if (line.startsWith('From ')) {
+      if (line.startsWith(resources.text(SeparatorKeys.mailMboxFromPrefix))) {
         if (current != null) blocks.add(_trimmed(current));
         current = <String>[line];
       } else if (current != null) {
@@ -49,10 +50,18 @@ final class LocalMailParser {
 
   /// Reads the messages in the `cur` and `new` folders of a Maildir.
   static List<RawMessage> parseMaildir(Directory directory) {
-    final folders = [
-      Directory('${directory.path}${Platform.pathSeparator}cur'),
-      Directory('${directory.path}${Platform.pathSeparator}new'),
-    ].where((folder) => folder.existsSync()).toList();
+    final resources = SeparatorResources.current;
+    final folders =
+        [
+              resources.text(SeparatorKeys.mailMaildirCur),
+              resources.text(SeparatorKeys.mailMaildirNew),
+            ]
+            .map(
+              (name) =>
+                  Directory('${directory.path}${Platform.pathSeparator}$name'),
+            )
+            .where((folder) => folder.existsSync())
+            .toList();
     if (folders.isEmpty) {
       throw const ImportException(
         'invalid_maildir',
@@ -77,8 +86,10 @@ final class LocalMailParser {
 
   /// Parses one RFC 5322 message without an mbox envelope line.
   static RawMessage parseMessage(String text) {
+    final resources = SeparatorResources.current;
     final lines = _lines(text);
-    final separator = lines.indexOf('');
+    final blank = resources.text(SeparatorKeys.mailHeaderBodySeparator);
+    final separator = lines.indexOf(blank);
     if (separator < 1) {
       throw const ImportException(
         'invalid_mail',
@@ -91,22 +102,32 @@ final class LocalMailParser {
       if ((line.startsWith(TextTokens.space) ||
               line.startsWith(TextTokens.horizontalTab)) &&
           lastHeader != null) {
-        headers[lastHeader] = '${headers[lastHeader]} ${line.trim()}';
+        headers[lastHeader] =
+            '${headers[lastHeader]}${TextTokens.space}${line.trim()}';
         continue;
       }
-      final colon = line.indexOf(':');
+      final colon = line.indexOf(TextTokens.colon);
       if (colon < 1) continue;
       lastHeader = line.substring(0, colon).toLowerCase();
       headers[lastHeader] = line.substring(colon + 1).trim();
     }
+    final escapedFrom = resources.text(SeparatorKeys.mailEscapedFromPrefix);
     final bodyLines = lines
         .skip(separator + 1)
-        .map((line) => line.startsWith('>From ') ? line.substring(1) : line)
+        .map(
+          (line) => line.startsWith(escapedFrom)
+              ? line.substring(
+                  SeparatorResources.current
+                      .text(SeparatorKeys.textQuoteMarker)
+                      .length,
+                )
+              : line,
+        )
         .toList();
     final headerLines = lines.take(separator).toList();
     final raw = <String>[
       ...headerLines,
-      '',
+      blank,
       ...bodyLines,
     ].join(TextTokens.lineFeed);
     return RawMessage(
@@ -133,8 +154,9 @@ final class LocalMailParser {
     return block;
   }
 
-  static bool _isHidden(File file) =>
-      file.uri.pathSegments.last.startsWith('.');
+  static bool _isHidden(File file) => file.uri.pathSegments.last.startsWith(
+    SeparatorResources.current.text(SeparatorKeys.mailHiddenFilePrefix),
+  );
 
   static RawMessage _parseBlock(List<String> block) =>
       parseMessage(block.skip(1).join(TextTokens.lineFeed));

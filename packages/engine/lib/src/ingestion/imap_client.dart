@@ -119,6 +119,9 @@ final class ImapClient implements MailboxPort {
   Set<String> _capabilities = <String>{};
   int _tag = 0;
 
+  List<int> get _literalSuffix =>
+      SeparatorResources.current.bytes(SeparatorKeys.imapLiteralSuffixBytes);
+
   /// Opens the connection, negotiates capabilities and authenticates.
   Future<void> connect() async {
     if (_socket != null) {
@@ -156,22 +159,28 @@ final class ImapClient implements MailboxPort {
       onTimeout: () =>
           throw const ImapException('timeout', 'the server sent no greeting'),
     );
+    final resources = SeparatorResources.current;
     final upper = greeting.line.toUpperCase();
-    if (!upper.startsWith('* OK') && !upper.startsWith('* PREAUTH')) {
+    if (!upper.startsWith(resources.text(SeparatorKeys.imapGreetingOk)) &&
+        !upper.startsWith(resources.text(SeparatorKeys.imapGreetingPreauth))) {
       throw const ImapException(
         'connection_failed',
         'the greeting was rejected',
       );
     }
     _capabilities = _capabilitiesFrom(greeting.line);
-    final capability = await _send('CAPABILITY');
+    final capability = await _send(
+      resources.text(SeparatorKeys.imapCommandCapability),
+    );
     for (final response in capability.responses) {
       _capabilities.addAll(_capabilitiesFrom(response.line));
     }
-    if (!upper.startsWith('* PREAUTH')) {
+    if (!upper.startsWith(resources.text(SeparatorKeys.imapGreetingPreauth))) {
       await _send(
-        'LOGIN ${_quote(username, 'invalid_credential')} '
-        '${_quote(password, 'invalid_credential')}',
+        resources.template(SeparatorKeys.imapCommandLogin, {
+          'username': _quote(username, 'invalid_credential'),
+          'password': _quote(password, 'invalid_credential'),
+        }),
         failureCode: 'authentication_failed',
       );
     }
@@ -179,17 +188,34 @@ final class ImapClient implements MailboxPort {
 
   /// Fetches every message in the selected mailbox with a content digest.
   Future<List<ImapMessage>> fetchMessages() async {
+    final resources = SeparatorResources.current;
     await _select();
-    final search = await _send('UID SEARCH ALL');
-    final searchLine = _find(search, '* SEARCH', 'malformed_response');
-    final uids = searchLine.line.split(RegExp(r'\s+')).skip(2).toList();
+    final search = await _send(
+      resources.text(SeparatorKeys.imapCommandUidSearchAll),
+    );
+    final searchLine = _find(
+      search,
+      resources.text(SeparatorKeys.imapSearchPrefix),
+      'malformed_response',
+    );
+    final uids = searchLine.line
+        .split(resources.pattern(SeparatorKeys.regexWhitespace))
+        .skip(2)
+        .toList();
     if (uids.isEmpty) return <ImapMessage>[];
-    final fetch = await _send('UID FETCH ${uids.join(',')} (UID RFC822)');
+    final fetch = await _send(
+      resources.template(SeparatorKeys.imapCommandUidFetch, {
+        'uids': uids.join(resources.text(SeparatorKeys.imapUidListSeparator)),
+      }),
+    );
     final rawByUid = <String, RawMessage>{};
     for (final response in fetch.responses) {
       final bytes = response.literal;
       if (bytes == null) continue;
-      final uid = RegExp(r'\bUID\s+(\d+)').firstMatch(response.line)?.group(1);
+      final uid = resources
+          .pattern(SeparatorKeys.regexImapUid)
+          .firstMatch(response.line)
+          ?.group(1);
       if (uid == null || !uids.contains(uid)) continue;
       try {
         rawByUid[uid] = LocalMailParser.parseMessage(
@@ -226,44 +252,80 @@ final class ImapClient implements MailboxPort {
 
   @override
   Future<void> moveToFolder(List<String> uids, String folder) async {
+    final resources = SeparatorResources.current;
     final list = _uidList(uids);
     final quoted = _quote(folder, 'invalid_mailbox');
-    final canMove = _capabilities.contains('MOVE');
-    if (!canMove && !_capabilities.contains('UIDPLUS')) {
+    final canMove = _capabilities.contains(
+      resources.text(SeparatorKeys.imapCapabilityMove),
+    );
+    if (!canMove &&
+        !_capabilities.contains(
+          resources.text(SeparatorKeys.imapCapabilityUidplus),
+        )) {
       throw const ImapException(
         'missing_capability',
         'the server supports neither MOVE nor UIDPLUS',
       );
     }
     await _select();
-    await _send('CREATE $quoted', allowFailure: true);
+    await _send(
+      resources.template(SeparatorKeys.imapCommandCreate, {'mailbox': quoted}),
+      allowFailure: true,
+    );
     if (canMove) {
-      await _send('UID MOVE $list $quoted');
+      await _send(
+        resources.template(SeparatorKeys.imapCommandUidMove, {
+          'uids': list,
+          'mailbox': quoted,
+        }),
+      );
       return;
     }
-    await _send('UID COPY $list $quoted');
-    await _send('UID STORE $list +FLAGS (\\Deleted)');
-    await _send('UID EXPUNGE $list');
+    await _send(
+      resources.template(SeparatorKeys.imapCommandUidCopy, {
+        'uids': list,
+        'mailbox': quoted,
+      }),
+    );
+    await _send(
+      resources.template(SeparatorKeys.imapCommandUidStoreDeleted, {
+        'uids': list,
+      }),
+    );
+    await _send(
+      resources.template(SeparatorKeys.imapCommandUidExpunge, {'uids': list}),
+    );
   }
 
   @override
   Future<void> markSeen(List<String> uids) async {
     final list = _uidList(uids);
     await _select();
-    await _send('UID STORE $list +FLAGS (\\Seen)');
+    await _send(
+      SeparatorResources.current.template(
+        SeparatorKeys.imapCommandUidStoreSeen,
+        {'uids': list},
+      ),
+    );
   }
 
   @override
   Future<void> expunge(List<String> uids) async {
     final list = _uidList(uids);
-    if (!_capabilities.contains('UIDPLUS')) {
+    if (!_capabilities.contains(
+      SeparatorResources.current.text(SeparatorKeys.imapCapabilityUidplus),
+    )) {
       throw const ImapException(
         'missing_capability',
         'the server does not support UID EXPUNGE',
       );
     }
     await _select();
-    await _send('UID EXPUNGE $list');
+    await _send(
+      SeparatorResources.current.template(SeparatorKeys.imapCommandUidExpunge, {
+        'uids': list,
+      }),
+    );
   }
 
   /// Sends LOGOUT and closes the socket.
@@ -271,7 +333,10 @@ final class ImapClient implements MailboxPort {
     final socket = _socket;
     if (socket == null) return;
     try {
-      await _send('LOGOUT', allowFailure: true).timeout(timeout);
+      await _send(
+        SeparatorResources.current.text(SeparatorKeys.imapCommandLogout),
+        allowFailure: true,
+      ).timeout(timeout);
     } catch (_) {
       _active = null;
     }
@@ -288,7 +353,8 @@ final class ImapClient implements MailboxPort {
     if (active != null && !active.completer.isCompleted) {
       throw const ImapException('busy', 'an IMAP command is already in flight');
     }
-    final tag = 'L${++_tag}';
+    final resources = SeparatorResources.current;
+    final tag = '${resources.text(SeparatorKeys.imapTagPrefix)}${++_tag}';
     final pending = _PendingCommand(tag, failureCode, allowFailure);
     _active = pending;
     final socket = _socket;
@@ -296,7 +362,10 @@ final class ImapClient implements MailboxPort {
       _active = null;
       throw const ImapException('not_connected', 'connect before sending');
     }
-    socket.write('$tag $command${TextTokens.protocolLineEnding}');
+    socket.write(
+      '$tag${resources.text(SeparatorKeys.imapCommandSeparator)}$command'
+      '${TextTokens.protocolLineEnding}',
+    );
     return pending.completer.future.timeout(
       timeout,
       onTimeout: () {
@@ -307,8 +376,17 @@ final class ImapClient implements MailboxPort {
   }
 
   Future<void> _select() async {
-    final result = await _send('SELECT ${_quote(mailbox, 'invalid_mailbox')}');
-    _find(result, '* ', 'select_failed');
+    final resources = SeparatorResources.current;
+    final result = await _send(
+      resources.template(SeparatorKeys.imapCommandSelect, {
+        'mailbox': _quote(mailbox, 'invalid_mailbox'),
+      }),
+    );
+    _find(
+      result,
+      resources.text(SeparatorKeys.imapUntaggedPrefix),
+      'select_failed',
+    );
   }
 
   InboxMessage _snapshotOf(String uid, RawMessage message) => InboxMessage(
@@ -333,14 +411,22 @@ final class ImapClient implements MailboxPort {
     while (true) {
       final length = _pendingLiteralLength;
       if (_pendingLiteralLine != null) {
-        if (_buffer.length < length + 3) return;
+        final suffixBytes = _literalSuffix;
+        if (_buffer.length < length + suffixBytes.length) return;
         final literal = List<int>.unmodifiable(_buffer.sublist(0, length));
-        final suffix = _buffer.sublist(length, length + 3);
-        if (suffix[0] != 0x29 || suffix[1] != 0x0d || suffix[2] != 0x0a) {
+        final suffix = _buffer.sublist(length, length + suffixBytes.length);
+        var matched = true;
+        for (var index = 0; index < suffixBytes.length; index++) {
+          if (suffix[index] != suffixBytes[index]) {
+            matched = false;
+            break;
+          }
+        }
+        if (!matched) {
           _fail('malformed_response', 'a message literal was not terminated');
           return;
         }
-        _buffer.removeRange(0, length + 3);
+        _buffer.removeRange(0, length + suffixBytes.length);
         final line = _pendingLiteralLine!;
         _pendingLiteralLine = null;
         _pendingLiteralLength = 0;
@@ -350,8 +436,10 @@ final class ImapClient implements MailboxPort {
       final end = _crlfIndex();
       if (end < 0) return;
       final line = utf8.decode(_buffer.sublist(0, end), allowMalformed: true);
-      _buffer.removeRange(0, end + 2);
-      final match = RegExp(r'\{(\d+)\+?\}$').firstMatch(line);
+      _buffer.removeRange(0, end + TextTokens.protocolLineEnding.length);
+      final match = SeparatorResources.current
+          .pattern(SeparatorKeys.regexImapLiteralLength)
+          .firstMatch(line);
       if (match == null) {
         _handleResponse(_ImapResponse(line, null));
         continue;
@@ -362,8 +450,12 @@ final class ImapClient implements MailboxPort {
   }
 
   int _crlfIndex() {
+    final carriageReturn = TextTokens.carriageReturn.codeUnitAt(0);
+    final lineFeed = TextTokens.lineFeed.codeUnitAt(0);
     for (var index = 0; index < _buffer.length - 1; index++) {
-      if (_buffer[index] == 0x0d && _buffer[index + 1] == 0x0a) return index;
+      if (_buffer[index] == carriageReturn && _buffer[index + 1] == lineFeed) {
+        return index;
+      }
     }
     return -1;
   }
@@ -375,17 +467,18 @@ final class ImapClient implements MailboxPort {
     }
     final active = _active;
     if (active == null) return;
-    final prefix = '${active.tag} ';
+    final resources = SeparatorResources.current;
+    final prefix =
+        '${active.tag}${resources.text(SeparatorKeys.imapCommandSeparator)}';
     if (!response.line.startsWith(prefix)) {
       active.responses.add(response);
       return;
     }
     _active = null;
     final status = response.line.substring(prefix.length).toUpperCase();
-    if (status.startsWith('OK') || active.allowFailure) {
-      active.completer.complete(
-        _CommandResult(status.startsWith('OK'), active.responses),
-      );
+    final ok = status.startsWith(resources.text(SeparatorKeys.imapStatusOk));
+    if (ok || active.allowFailure) {
+      active.completer.complete(_CommandResult(ok, active.responses));
       return;
     }
     active.completer.completeError(
@@ -401,15 +494,23 @@ final class ImapClient implements MailboxPort {
   }
 
   static Set<String> _capabilitiesFrom(String line) {
+    final resources = SeparatorResources.current;
     final match = RegExp(
-      r'CAPABILITY\s+([^\]]+)',
+      resources.text(SeparatorKeys.regexImapCapability),
       caseSensitive: false,
     ).firstMatch(line);
     if (match == null) return <String>{};
     return match
         .group(1)!
-        .split(RegExp(r'\s+'))
-        .map((value) => value.replaceAll(RegExp(r'[\[\]]'), '').toUpperCase())
+        .split(resources.pattern(SeparatorKeys.regexWhitespace))
+        .map(
+          (value) => value
+              .replaceAll(
+                resources.pattern(SeparatorKeys.regexImapBrackets),
+                '',
+              )
+              .toUpperCase(),
+        )
         .where((value) => value.isNotEmpty)
         .toSet();
   }
@@ -419,21 +520,36 @@ final class ImapClient implements MailboxPort {
       throw const ImapException('invalid_argument', 'no mailbox identifiers');
     }
     for (final uid in uids) {
-      if (!RegExp(r'^\d+$').hasMatch(uid)) {
+      if (!SeparatorResources.current
+          .pattern(SeparatorKeys.regexNumericUid)
+          .hasMatch(uid)) {
         throw const ImapException(
           'invalid_argument',
           'a mailbox identifier is not numeric',
         );
       }
     }
-    return uids.join(',');
+    return uids.join(
+      SeparatorResources.current.text(SeparatorKeys.imapUidListSeparator),
+    );
   }
 
   static String _quote(String value, [String code = 'invalid_argument']) {
     if (value.isEmpty || TextTokens.containsControlCharacter(value)) {
       throw ImapException(code, 'an IMAP argument contains control characters');
     }
-    return '"${value.replaceAll(r'\', r'\\').replaceAll('"', r'\"')}"';
+    final resources = SeparatorResources.current;
+    final wrapper = resources.text(SeparatorKeys.imapQuoteWrapper);
+    final escaped = value
+        .replaceAll(
+          resources.text(SeparatorKeys.imapQuoteEscapeSource),
+          resources.text(SeparatorKeys.imapQuoteEscapeTarget),
+        )
+        .replaceAll(
+          wrapper,
+          resources.text(SeparatorKeys.imapQuoteEscapedWrapper),
+        );
+    return '$wrapper$escaped$wrapper';
   }
 
   static bool _isLoopback(String value) {

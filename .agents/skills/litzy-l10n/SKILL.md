@@ -13,6 +13,11 @@ error rather than a raw identifier shown to the user. If the `l10n` package is
 absent from a slice, create it with the first string or leave the string out
 of the slice.
 
+List management adds user-visible messages for adding, naming, listing and
+removing sources. Those strings belong in the same Fluent resource as the
+reading and setup messages, and the CLI prints them through typed keys rather
+than constructing sentences in Dart.
+
 Messages are complete English sentences with placeholders named for their
 meaning. Do not put markup, protocol names or implementation details into a
 user-facing message. Keep the same vocabulary across the GUI and the CLI so

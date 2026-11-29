@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:protocol/protocol.dart';
 import 'package:test/test.dart';
 import 'package:engine/engine.dart';
 
@@ -11,7 +12,7 @@ Directory _litzyRoot() {
   while (true) {
     final catalogue =
         '${directory.path}${Platform.pathSeparator}data'
-        '${Platform.pathSeparator}catalog${Platform.pathSeparator}lists.yaml';
+        '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml';
     if (File(catalogue).existsSync()) return directory;
     final parent = directory.parent;
     if (parent.path == directory.path) break;
@@ -87,13 +88,13 @@ final class _Harness {
   }
 }
 
-ListSource _source(
+SourceDefinition _source(
   String id,
   String listId, {
   String nntpHost = '',
   String newsgroup = '',
   String inboxBaseUrl = 'https://mirror.example.invalid/git/',
-}) => ListSource(
+}) => SourceDefinition(
   id: id,
   label: id,
   listId: listId,
@@ -130,7 +131,7 @@ void main() {
     final harness = _Harness();
     addTearDown(harness.close);
     final sources = CatalogLoader.load(
-      '${_litzyRoot().path}/data/catalog/lists.yaml',
+      '${_litzyRoot().path}/data/fixtures/catalog.yaml',
     );
     final git = sources.firstWhere((source) => source.id == 'git');
     final debian = sources.firstWhere((source) => source.id == 'debian-devel');

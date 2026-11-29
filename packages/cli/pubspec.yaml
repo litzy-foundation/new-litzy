@@ -5,11 +5,15 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
-  engine:
-    path: ../engine
-  protocol:
-    path: ../protocol
-dev_dependencies:
   core:
     path: ../core
+  engine:
+    path: ../engine
+  l10n:
+    path: ../l10n
+  protocol:
+    path: ../protocol
+  security:
+    path: ../security
+dev_dependencies:
   test: ">=1.32.0 <1.33.0"

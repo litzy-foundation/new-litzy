@@ -4,5 +4,8 @@ publish_to: none
 resolution: workspace
 environment:
   sdk: ^3.14.0
+dependencies:
+  core:
+    path: ../core
 dev_dependencies:
   test: ">=1.32.0 <1.33.0"

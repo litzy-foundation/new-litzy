@@ -27,12 +27,14 @@ contains no files and is not a content change.
 Branch protection requires a pull request before merging and requires the
 `pr-guard` status check to succeed. The required check comes from a GitHub
 Actions workflow under `.github/workflows` and runs on every pull request.
-It verifies that the base is `main`, that the head branch is named
-`pr/<number>-<slug>` with the pull request number, that the branch has
-exactly one commit, that the subject follows Conventional Commits, and that
-no `Co-Authored-By` trailer names an agent, a model, a harness or an
-automation account. A pull request that fails any of these conditions cannot
-be merged.
+It verifies that the base is `main` or a previous `pr/<number>-<slug>`
+branch, that the head branch is named `pr/<number>-<slug>` with the pull
+request number, that the branch has exactly one commit relative to its base,
+that the subject follows Conventional Commits, and that no `Co-Authored-By`
+trailer names an agent, a model, a harness or an automation account. A pull
+request that fails any of these conditions cannot be merged. R63 records the
+maintainer's decision to allow a stack of slices; the single-commit rule still
+applies to every slice.
 
 The local bare mirror accepts any push and enforces nothing. No pre-receive
 hook is versioned or installed, because the public GitHub remote cannot use

@@ -3,12 +3,19 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:protocol/protocol.dart';
+import 'package:security/security.dart';
 
+import 'account_source.dart';
 import 'app_bundle.dart';
 import 'reading_controller.dart';
 import 'reading_source.dart';
 import 'reading_shell.dart';
 import 'reading_state.dart';
+import 'setup_controller.dart';
+import 'setup_screen.dart';
+import 'source_list_controller.dart';
+import 'source_source.dart';
+import 'sources_screen.dart';
 
 /// Root widget of the read-only Litzy client.
 final class LitzyApp extends StatefulWidget {
@@ -18,7 +25,11 @@ final class LitzyApp extends StatefulWidget {
     required this.engine,
     required this.source,
     required this.bundle,
+    this.accountSource,
+    this.vault,
+    this.sourceSource,
     this.onLoaded,
+    this.onSetupRequired,
   });
 
   /// Engine whose isolate is released when the application closes.
@@ -30,8 +41,20 @@ final class LitzyApp extends StatefulWidget {
   /// Declarative resources loaded before the application starts.
   final AppBundle bundle;
 
+  /// Typed account port used to show setup when no account is stored.
+  final AccountSource? accountSource;
+
+  /// Keychain vault used by the setup surface.
+  final CredentialVault? vault;
+
+  /// Typed list port used to add and remove user-owned mailing lists.
+  final SourceSource? sourceSource;
+
   /// Optional observer called with the state after the first load.
   final void Function(ReadingState state)? onLoaded;
+
+  /// Optional observer called when the setup gate opens.
+  final VoidCallback? onSetupRequired;
 
   @override
   State<LitzyApp> createState() => _LitzyAppState();
@@ -39,6 +62,8 @@ final class LitzyApp extends StatefulWidget {
 
 final class _LitzyAppState extends State<LitzyApp> {
   late final ReadingController _controller;
+  SetupController? _setup;
+  bool _showSetup = false;
 
   @override
   void initState() {
@@ -49,10 +74,29 @@ final class _LitzyAppState extends State<LitzyApp> {
         if (mounted) widget.onLoaded?.call(_controller.state);
       }),
     );
+    if (widget.accountSource != null && widget.vault != null) {
+      _setup = SetupController(
+        source: widget.accountSource!,
+        vault: widget.vault!,
+        messages: widget.bundle.messages,
+      );
+      unawaited(
+        widget.accountSource!
+            .accounts()
+            .then((accounts) {
+              if (mounted && accounts.isEmpty) {
+                setState(() => _showSetup = true);
+                widget.onSetupRequired?.call();
+              }
+            })
+            .catchError((Object _) {}),
+      );
+    }
   }
 
   @override
   void dispose() {
+    _setup?.dispose();
     _controller.dispose();
     widget.engine.close();
     super.dispose();
@@ -73,7 +117,37 @@ final class _LitzyAppState extends State<LitzyApp> {
                   outline: widget.bundle.theme.borderColor,
                 ),
       ),
-      home: ReadingShell(controller: _controller, bundle: widget.bundle),
+      home: _showSetup && _setup != null
+          ? SetupScreen(
+              controller: _setup!,
+              theme: widget.bundle.theme,
+              onSkip: () => setState(() => _showSetup = false),
+            )
+          : ReadingShell(
+              controller: _controller,
+              bundle: widget.bundle,
+              onManageSources: widget.sourceSource == null
+                  ? null
+                  : _openSources,
+            ),
+    );
+  }
+
+  void _openSources(BuildContext context) {
+    final source = widget.sourceSource;
+    if (source == null) return;
+    final controller = SourceListController(source, widget.bundle.messages);
+    unawaited(
+      Navigator.of(context)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => SourcesScreen(
+                controller: controller,
+                theme: widget.bundle.theme,
+              ),
+            ),
+          )
+          .whenComplete(controller.dispose),
     );
   }
 }

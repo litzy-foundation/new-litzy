@@ -25,6 +25,25 @@ Commits and changes are atomic. Package names have no prefix and
 
 The agent also runs acceptance against every binary it builds or changes,
 including the compiled GUI client, as required by R50 and ADR-0023. Widget and
-engine-backed tests do not close a binary slice. A target that cannot be
-exercised locally is recorded as unverified in the roadmap and the problem
-register.
+engine-backed tests do not close a binary slice. Every pull request also runs
+the `ci` workflow of R56, which adds build and acceptance jobs for Linux,
+macOS, Windows, Android and iOS beside the required `pr-guard` check. A target
+that cannot be exercised locally is recorded as unverified in the roadmap and
+the problem register until CI provides evidence. A `release.yml` workflow
+builds artifacts for all five targets from a version tag, as required by R58
+and ADR-0029, and leaves the required pull request check unchanged. The former
+public repository is deleted only at release after all five targets are green
+and artifacts exist, as required by R59 and ADR-0030.
+
+A new profile starts with zero mailing lists. Acceptance seeds a list through
+the engine verb before syncing, and concrete lists stay in test fixtures, as
+required by R60 and ADR-0031.
+
+Split a change that is too large to review into coherent slices, as required
+by R62, R63 and ADR-0032. The maintainer chose stacked pull requests, so a
+slice may target `main` or the previous `pr/<number>-<slug>` branch; `pr-guard`
+accepts that base while still requiring one Conventional Commit, the matching
+head name and no agent co-author. Merge a stack from the bottom upward. Put
+every hosted-check fix in the slice that owns the workflow, and correct or
+supersede a pull request with failing jobs before presenting further work as
+complete.

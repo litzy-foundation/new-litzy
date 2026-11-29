@@ -7,7 +7,10 @@ library;
 
 import 'dart:io';
 
+import 'package:core/core.dart';
+
 import 'access_policy.dart';
+import 'access_policy_environment_keys.dart';
 
 /// Reads the versioned access policy from `data/access`.
 final class AccessPolicyFile {
@@ -23,13 +26,17 @@ final class AccessPolicyFile {
   }
 
   static File _locate() {
+    final override =
+        Platform.environment[AccessPolicyEnvironmentKeys.policyPath];
+    if (override != null && override.isNotEmpty) return File(override);
+    final parents = SeparatorResources.current.strings(
+      SeparatorKeys.resourceParents,
+    );
     final candidates = <File>[
-      File.fromUri(Platform.script.resolve(relativeLocation)),
-      File.fromUri(Platform.script.resolve('../$relativeLocation')),
-      File.fromUri(Platform.script.resolve('../../$relativeLocation')),
-      File(relativeLocation),
-      File('../$relativeLocation'),
-      File('../../$relativeLocation'),
+      for (final parent in parents)
+        File.fromUri(Platform.script.resolve('$parent$relativeLocation')),
+      for (final parent in parents.sublist(0, parents.length - 1))
+        File('$parent$relativeLocation'),
     ];
     for (final candidate in candidates) {
       if (candidate.existsSync()) return candidate;

@@ -12,6 +12,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:core/core.dart';
+
 import 'discovery_exception.dart';
 import 'dns_srv_resolver.dart';
 
@@ -25,6 +27,9 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
 
   /// UDP port of the resolver.
   final int port;
+
+  int get _nameTerminator =>
+      SeparatorResources.current.integer(SeparatorKeys.dnsNameTerminatorByte);
 
   static const int _srvType = 33;
   static const int _internetClass = 1;
@@ -89,7 +94,9 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
       0x00,
       0x00,
     ]);
-    for (final label in name.split('.')) {
+    for (final label in name.split(
+      SeparatorResources.current.text(SeparatorKeys.uriDomainLabelSeparator),
+    )) {
       if (label.isEmpty || label.length > 63) {
         throw const DiscoveryException(
           'invalid_email',
@@ -100,7 +107,7 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
       bytes.add(ascii.encode(label));
     }
     bytes.add([
-      0x00,
+      _nameTerminator,
       _srvType >> 8,
       _srvType & 0xFF,
       _internetClass >> 8,
@@ -166,7 +173,7 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
     var jumps = 0;
     while (position < bytes.length && jumps <= _maxNameJumps) {
       final length = bytes[position];
-      if (length == 0) return position + 1;
+      if (length == _nameTerminator) return position + 1;
       if ((length & _pointer) == _pointer) {
         return position + 2;
       }
@@ -182,7 +189,7 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
     var jumps = 0;
     while (position < end && jumps <= _maxNameJumps) {
       final length = bytes[position];
-      if (length == 0) break;
+      if (length == _nameTerminator) break;
       if ((length & _pointer) == _pointer) {
         if (position + 1 >= bytes.length) break;
         position = ((length & 0x3F) << 8) | bytes[position + 1];
@@ -195,15 +202,21 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
       labels.add(String.fromCharCodes(bytes, start, finish));
       position = finish;
     }
-    return labels.join('.');
+    return labels.join(
+      SeparatorResources.current.text(SeparatorKeys.uriDomainLabelSeparator),
+    );
   }
 
   String? _systemNameserver() {
-    final file = File('/etc/resolv.conf');
+    final resources = SeparatorResources.current;
+    final file = File(resources.text(SeparatorKeys.dnsSystemConfigPath));
     if (!file.existsSync()) return null;
     for (final line in file.readAsLinesSync()) {
-      final parts = line.trim().split(RegExp(r'\s+'));
-      if (parts.length >= 2 && parts.first == 'nameserver') {
+      final parts = line.trim().split(
+        resources.pattern(SeparatorKeys.regexWhitespace),
+      );
+      if (parts.length >= 2 &&
+          parts.first == resources.text(SeparatorKeys.dnsNameserverMarker)) {
         if (InternetAddress.tryParse(parts[1])?.type ==
             InternetAddressType.IPv4) {
           return parts[1];

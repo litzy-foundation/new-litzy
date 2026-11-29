@@ -51,17 +51,24 @@ final class DraftService {
     if (written.isEmpty) {
       throw const DraftException('empty_reply', 'a reply must contain text');
     }
-    final subject = original.subject.startsWith('Re:')
+    final resources = SeparatorResources.current;
+    final subject =
+        original.subject.startsWith(
+          resources.text(SeparatorKeys.mailReplyPrefix),
+        )
         ? original.subject
-        : 'Re: ${original.subject}';
+        : resources.template(SeparatorKeys.mailReplyTemplate, {
+            'subject': original.subject,
+          });
     final quoted = original.body
         .split(TextTokens.lineFeed)
         .map((line) => '${TextTokens.quoteMarker} $line')
         .join(TextTokens.lineFeed);
     final prepared =
         '$written${TextTokens.lineFeed}${TextTokens.lineFeed}'
-        'On ${original.fromAddress} wrote:${TextTokens.lineFeed}$quoted';
-    final draftId = 'draft:$messageId';
+        '${resources.template(SeparatorKeys.mailAttributionTemplate, {'sender': original.fromAddress})}${TextTokens.lineFeed}$quoted';
+    final draftId =
+        '${resources.text(SeparatorKeys.mailDraftIdPrefix)}$messageId';
     database.saveDraft(
       draftId,
       messageId,
