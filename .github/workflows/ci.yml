@@ -1,0 +1,165 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: format, analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            dbus-x11 \
+            gnome-keyring \
+            libgtk-3-dev \
+            libsecret-1-dev \
+            ninja-build \
+            xvfb
+
+      - name: Check formatting
+        run: mise exec -- dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze the workspace
+        run: mise exec -- flutter pub run melos run analyze
+
+      - name: Run the full suite
+        run: |
+          xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
+            printf "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            mise exec -- flutter pub run melos run test
+          '
+
+  linux:
+    name: Linux binary acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install Linux acceptance dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            dbus-x11 \
+            gnome-keyring \
+            libgtk-3-dev \
+            libsecret-1-dev \
+            ninja-build \
+            xvfb
+
+      - name: Build and launch the CLI and GUI binaries
+        run: |
+          xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
+            printf "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            mise exec -- flutter pub run melos run build:gui-linux
+            mise exec -- flutter pub run melos run test:binary:cli
+            mise exec -- flutter pub run melos run test:binary:cli:access
+            mise exec -- flutter pub run melos run test:binary:gui
+          '
+
+  macos:
+    name: macOS binary acceptance
+    runs-on: macos-latest
+    env:
+      LITZY_GUI_BINARY: ${{ github.workspace }}/packages/app/build/macos/Build/Products/Debug/app.app/Contents/MacOS/app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the macOS GUI binary
+        run: mise exec -- flutter pub run melos run build:gui-macos
+
+      - name: Launch the compiled CLI binary
+        run: mise exec -- flutter pub run melos run test:binary:cli
+
+      - name: Launch the compiled GUI binary
+        run: mise exec -- flutter pub run melos run test:binary:gui
+
+  windows:
+    name: Windows binary acceptance
+    runs-on: windows-latest
+    env:
+      LITZY_GUI_BINARY: ${{ github.workspace }}\packages\app\build\windows\x64\runner\Debug\app.exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the Windows GUI binary
+        run: mise exec -- flutter pub run melos run build:gui-windows
+
+      - name: Launch the compiled CLI binary
+        run: mise exec -- flutter pub run melos run test:binary:cli
+
+      - name: Launch the compiled GUI binary
+        run: mise exec -- flutter pub run melos run test:binary:gui
+
+  android:
+    name: Android binary acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build, install and drive the Android application
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_5
+          disable-linux-hw-accel: false
+          disable-animations: true
+          script: |
+            mise exec -- flutter pub run melos run build:apk
+            mise exec -- flutter pub run melos run test:binary:mobile
+
+  ios:
+    name: iOS binary acceptance
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Build the iOS simulator application
+        run: mise exec -- flutter pub run melos run build:ios
+
+      - name: Boot an iPhone simulator
+        run: |
+          device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; root=json.load(sys.stdin); print(next(item["udid"] for devices in root["devices"].values() for item in devices if item.get("isAvailable") and item["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device_id" || true
+
+      - name: Drive the compiled iOS application
+        run: mise exec -- flutter pub run melos run test:binary:mobile
