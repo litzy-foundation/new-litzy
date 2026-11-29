@@ -33,7 +33,10 @@ the problem register until CI provides evidence. A `release.yml` workflow
 builds artifacts for all five targets from a version tag, as required by R58
 and ADR-0029, and leaves the required pull request check unchanged. The former
 public repository is deleted only at release after all five targets are green
-and artifacts exist, as required by R59 and ADR-0030.
+and artifacts exist, as required by R59 and ADR-0030. Under R65 and ADR-0034,
+version 1.0.0 is tagged only after import, export and automatic transfer and
+the real-app baseline have closure evidence; OAuth-only providers remain a
+known limitation outside that release.
 
 A new profile starts with zero mailing lists. Acceptance seeds a list through
 the engine verb before syncing, and concrete lists stay in test fixtures, as

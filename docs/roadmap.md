@@ -265,10 +265,13 @@ than treated as complete.
 ## S12 — Import, export and automatic transfer
 
 Add explicit import and export of profile data plus declarative automatic
-rules under `data/`. Formats and triggers are chosen from Q10 before code is
-written. Automatic transfer never bypasses the verification gate of R15. Tests
-cover round trips, malformed input and a rule that refuses a destructive
-mailbox action.
+rules under `data/`. The maintainer chose "mbox + Maildir, trigger su cartella"
+in Q10, so import reads mbox files or Maildir folders, export writes mbox or
+patch output, and rules observe a watched local directory as well as a
+completed sync. Automatic transfer never bypasses the verification gate of
+R15. Tests cover round trips, malformed input and a rule that refuses a
+destructive mailbox action. Status: open, tracked as P16. R64 and ADR-0033
+record the format and trigger decision.
 
 ## S13 — Discoverability metadata
 
@@ -385,7 +388,8 @@ slices as complete. A target is called covered only after the agent has
 launched its binary, and targets unavailable on this host stay unverified.
 The Quiet Workshop token file and the Flutter theme wiring are in place, but
 onboarding, settings, sync status and account setup screens are still planned.
-Status: partially implemented, tracked as P22.
+Version 1.0.0 waits for this slice and for S12 to close, as required by R65.
+Status: partially implemented, tracked as P22 and P35.
 
 ## S17 — Continuous integration on every target
 
@@ -483,6 +487,16 @@ persist those definitions locally outside versioned data. Keep concrete lists
 only in test fixtures and require every sync to name its source. R60 records the
 directive, ADR-0031 records the decision and P33 records the closed evidence
 from both front-ends.
+
+## S23 — Version 1.0.0 closeout
+
+After S12 and S16 have closure evidence and the five-target continuous
+integration workflow is green, tag version 1.0.0 and publish distributable
+artifacts for Linux, macOS, Windows, Android and iOS from `release.yml`. Verify
+that every artifact exists and record the run in the problem register. Only
+then delete the former `litzy-foundation/litzy` repository under R59, and keep
+the local checkout or bare mirror untouched unless the maintainer names it.
+Status: open, tracked as P29 and P35. R65 and ADR-0034 record the gate.
 
 ## Later work
 

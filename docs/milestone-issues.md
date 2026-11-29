@@ -174,8 +174,9 @@ user-visible text and SQL.
 ## P16 — Missing import, export and automatic transfer
 
 There is no export command and no automatic import or export rule, although
-the maintainer asked for both. Status: tracked in S12. Evidence: R48 records
-the requirement and Q10 records the open format and trigger decision.
+the maintainer asked for both. Status: tracked in S12 and P35. Evidence: R48
+records the requirement, Q10 records the format and trigger decision, and R64
+refines it with folder-triggered rules and patch export.
 
 ## P17 — Missing presentation algorithms and packages
 
@@ -413,4 +414,17 @@ because the APK did not bundle a native SQLite library. Status: closed by S22.
 Evidence: the debug entitlement disables the sandbox while the release
 entitlement keeps it, the client declares `sqlite3_flutter_libs` and the
 generated registrants include the plugin. Pull requests #35 and #36 both pass
-real binary acceptance on macOS and Android.
+real binary acceptance on macOS and Android. The first hosted iOS run hung in
+the simulator step and the verification job failed once on the legacy blob
+test; both passes are green after the workflow was rerun, and no code change
+was needed for those two transient runner failures.
+
+## P35 — Version 1.0.0 is not ready yet
+
+The maintainer chose "Solo quando baseline e import/export sono chiusi" as the
+release gate. Explicit and automatic transfer are still open in P16, and the
+settings, onboarding and sync-status baseline is still open in P22. The
+OAuth-only provider gap in P24 is a known limitation outside the release.
+Status: tracked in S12, S16 and S23. Evidence: R65 and ADR-0034 record the
+gate. This entry stays open until a version tag has published artifacts for
+all five targets.
