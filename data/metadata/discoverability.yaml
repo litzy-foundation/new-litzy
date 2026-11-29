@@ -1,25 +1,29 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Public description and discoverability topics. R49 and ADR-0017.
+
 version: 1
 description: >-
-  Litzy is a local-first mailing list reader for technical communities.
-  It follows public lists through lore.kernel.org and NNTP without an
-  account, keeps threads and full-text indexes on your device, and stores
-  raw messages in a local content-addressed folder. The terminal and
-  desktop clients share one embedded engine, with no server, telemetry or
-  cloud account required.
+  Litzy is a local-first mailing list reader for technical communities. Add
+  any public list or connect your mailbox, read threaded conversations on
+  your device, and search them with SQLite full-text indexes. One Dart engine
+  powers the desktop, mobile and terminal clients on Linux, macOS, Windows,
+  Android and iOS. No server, no telemetry.
 topics:
   - local-first
-  - mailing-list-reader
   - offline-first
-  - technical-email
-  - nntp
-  - public-inbox
-  - lore-kernel
-  - git
-  - threaded-conversation
+  - mailing-list
+  - email-client
   - dart
   - flutter
   - sqlite
-  - fts5
+  - full-text-search
+  - imap
+  - nntp
+  - public-inbox
+  - cli
+  - cross-platform
+  - desktop-app
   - privacy
-  - no-telemetry
   - developer-tools
+  - git
+  - open-source
