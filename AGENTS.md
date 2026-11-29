@@ -208,6 +208,9 @@ versioned file or a `.env` file.
     authorised the agent to push the version tag, verify five-target artifacts,
     delete the former repository and record the evidence; the pull request
     rule, single commit and no agent co-author still apply.
+69. Next-version milestones (R76): the compact plan for the next version lives
+    in `docs/next-version-milestones.md`; the roadmap points to it, and facts
+    stay in their owning documents.
 
 ## Fixed operational rules
 
