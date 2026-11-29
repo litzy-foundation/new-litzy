@@ -439,4 +439,18 @@ settings, onboarding and sync-status baseline is still open in P22. The
 OAuth-only provider gap in P24 is a known limitation outside the release.
 Status: tracked in S12, S16 and S23. Evidence: R65 and ADR-0034 record the
 gate. This entry stays open until a version tag has published artifacts for
-all five targets.
+all five targets. The documentation compaction of R69 is still pending before
+that tag, and the first changelog entry has not been written because no version
+has shipped.
+
+## P37 — Missing version closeout and wildcard marker guard
+
+The maintainer required a compacted documentation pass before every version,
+a changelog that carries every change of that version and doubles as GitHub
+news, and no asterisk as a wildcard or substitution marker. Without a
+changelog the release workflow generated notes from commit subjects, and a
+literal asterisk could enter a format without a named definition. Both
+conventions now live in requirements, ADR-0036 and ADR-0037, the skills and
+guards. Status: addressed in S25. Evidence: `CHANGELOG.md`, the template and
+closeout document are versioned, `release.yml` uses the extracted entry, and
+the core guard tests reject an unknown version or a wildcard marker.

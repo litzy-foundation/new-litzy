@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Wildcard markers described by code units so the guard itself defines no marker literal. R70.
+# The guard turns these named values into the source literals it rejects.
+
+version: 1
+
+wildcard_code_units:
+  asterisk: 42
+  substitution_open: 123
+  substitution_close: 125

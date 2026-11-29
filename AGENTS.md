@@ -170,6 +170,15 @@ versioned file or a `.env` file.
     chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
     still requires exactly one Conventional Commit, the matching head name and
     no agent co-author.
+57. Version closeout (R69): compact the documentation before every version so
+    new work has room, write all changes of that version to `CHANGELOG.md` with
+    the template in `docs/changelog-template.md`, and publish the tagged entry
+    as GitHub news instead of generated commit notes.
+58. Named markers only (R70): no asterisk is a wildcard, catch-all or
+    substitution marker in Dart source or versioned data; every marker is a
+    named, typed definition, as a guard verifies.
+59. Rules in skills (R71): apply every stated rule and record it in the
+    requirements and the relevant skills, never only in a conversation.
 57. Copyright (R66): Dart source files start with the copyright notice as a
     `///` doc comment; the verbatim text and library doc comment remain.
 58. Strict end-to-end jobs (R67): a dedicated CLI binary job blocks the pull

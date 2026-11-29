@@ -798,6 +798,12 @@ final class SeparatorKeys {
     'port_marker',
   ];
 
+  /// Prefix that marks a synthetic thread root in tests.
+  static const List<String> testThreadDummyPrefix = <String>[
+    'test',
+    'thread_dummy_prefix',
+  ];
+
   /// Prefix of a fake move action in tests.
   static const List<String> testMailboxActionPrefixMove = <String>[
     'test',

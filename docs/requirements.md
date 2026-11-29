@@ -747,6 +747,18 @@ end-to-end cases, per-target binary acceptance and release-readiness checks.
 Every use case keeps its own failing signal, and the five supported targets
 stay covered. ADR-0035 records the design and S24 tracks the work.
 
+## R69 — Version closeout, changelog and GitHub news
+
+The maintainer stated: "prima di ogni versione va compattata la documentazione per far spazio alle nuove cose , le modifiche fatte nella versione vanno nel changelog , che farà anche da news in github , definiscilo con relativo template". Before every version tag the documentation is compacted: completed roadmap slices and closed problems become brief historical entries, superseded decisions point at their replacements, and duplicated facts are removed so new work has room. Every change that ships in that version is written to `CHANGELOG.md` from the structure in `docs/changelog-template.md`. The entry for the tagged version is published as the GitHub release news, so the changelog is the single source of that text rather than generated commit notes. ADR-0036 records the closeout procedure and S25 tracks the work.
+
+## R70 — No wildcard markers in source or data
+
+The maintainer stated: "no \* nel codice ho detto, usa le definizioni fatte" and clarified the scope as "nessuna \{*} nel senso tutti i marcatori". No asterisk is written in Dart source or versioned data as a wildcard, catch-all or substitution marker. Every marker is a named definition in versioned data reached through a typed key, including markers that look like protocol prefixes or test fixtures. Arithmetic multiplication and quantifiers inside a versioned regular expression are not markers and stay unchanged. This refines R57 and R52; ADR-0037 records the decision and a guard rejects a new wildcard marker in source.
+
+## R71 — Every rule lives in requirements and skills
+
+The maintainer stated: "usa tutte le regole che ti ho detto, documenta tutte le regole in skills o documentazione varia". Every directive, preference and correction is applied to the work and recorded in `docs/requirements.md`, summarized in `AGENTS.md`, and reflected in the relevant skill under `.agents/skills` when it changes how work is done. A rule that exists only in a conversation is not in force.
+
 ## Open questions
 
 | # | Question | Status |
