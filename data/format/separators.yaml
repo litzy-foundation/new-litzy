@@ -191,6 +191,7 @@ fixtures:
   port_marker: '__PORT__'
 
 test:
+  thread_dummy_prefix: '*'
   mailbox_action_prefix_move: 'move'
   mailbox_action_prefix_seen: 'seen'
   mailbox_action_prefix_expunge: 'expunge'

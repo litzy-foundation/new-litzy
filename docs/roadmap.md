@@ -514,6 +514,19 @@ source file. Record workstation runs where hosted CI cannot exercise a GUI.
 Status: implemented in this slice, tracked as P36. R66, R67, R68 and ADR-0035
 record the decision.
 
+## S25 — Version closeout and marker conventions
+
+Write the closeout procedure that compacts the documentation before a version,
+defines a changelog template and publishes the version entry as GitHub news.
+Wire `release.yml` to extract that entry instead of generating notes from
+commits. Forbid an asterisk as a wildcard or substitution marker in source and
+data, move the remaining synthetic-root marker into named versioned data, and
+add guards for both conventions. The procedure lives in the
+`litzy-version-closeout` skill. The compaction itself and the first released
+changelog entry remain open until a version is tagged, as recorded in P35.
+Status: procedure implemented in this slice, tracked as P37. R69, R70, R71,
+ADR-0036 and ADR-0037 record the decisions.
+
 ## Later work
 
 Maildir and mbox import, full-text search polish, remaining platform

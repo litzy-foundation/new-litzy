@@ -15,6 +15,7 @@ skill is part of the change that updates the convention.
 | `litzy-data-separation` | Adding data or deciding where a kind of data belongs |
 | `litzy-multiplatform` | User interface or packaging work across the five targets |
 | `litzy-l10n` | User-visible text, Fluent resources or the l10n package |
+| `litzy-version-closeout` | Tagging a version, writing release news or adding a marker |
 
 The skill files are part of the documentation and follow the pure-prose
 style of R28. They are deliberately short: they state a binding procedure

@@ -29,12 +29,15 @@ jobs:
       - name: Archive the Linux release binary
         run: tar -czf "${GITHUB_REF_NAME}-linux-x64.tar.gz" -C packages/app/build/linux/x64/release bundle
 
+      - name: Prepare the release news
+        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+
       - name: Publish the Linux artifact
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ github.ref_name }}-linux-x64.tar.gz
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: release-news.md
 
   macos:
     name: macOS release artifact
@@ -50,12 +53,15 @@ jobs:
       - name: Archive the macOS release binary
         run: ditto -c -k --keepParent packages/app/build/macos/Build/Products/Release/app.app "${GITHUB_REF_NAME}-macos.app.zip"
 
+      - name: Prepare the release news
+        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+
       - name: Publish the macOS artifact
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ github.ref_name }}-macos.app.zip
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: release-news.md
 
   windows:
     name: Windows release artifact
@@ -72,12 +78,15 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path packages/app/build/windows/x64/runner/Release/* -DestinationPath "${env:GITHUB_REF_NAME}-windows-x64.zip"
 
+      - name: Prepare the release news
+        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+
       - name: Publish the Windows artifact
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ github.ref_name }}-windows-x64.zip
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: release-news.md
 
   android:
     name: Android release artifacts
@@ -97,6 +106,9 @@ jobs:
           mise exec -- flutter pub run melos run build:apk:release
           mise exec -- flutter pub run melos run build:appbundle:release
 
+      - name: Prepare the release news
+        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+
       - name: Publish the Android artifacts
         uses: softprops/action-gh-release@v2
         with:
@@ -104,7 +116,7 @@ jobs:
             packages/app/build/app/outputs/flutter-apk/app-release.apk
             packages/app/build/app/outputs/bundle/release/app-release.aab
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: release-news.md
 
   ios:
     name: iOS release artifact
@@ -123,9 +135,12 @@ jobs:
           test -n "$app_path"
           ditto -c -k --keepParent "$app_path" "${GITHUB_REF_NAME}-ios-unsigned.app.zip"
 
+      - name: Prepare the release news
+        run: dart run tool/version_news.dart --version "$GITHUB_REF_NAME" > release-news.md
+
       - name: Publish the iOS artifact
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ github.ref_name }}-ios-unsigned.app.zip
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: release-news.md
