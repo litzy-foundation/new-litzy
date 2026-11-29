@@ -7,10 +7,10 @@ system keychain.
 
 ## Layout
 
-The `catalog` directory holds the YAML list catalogue for Mode C. Each entry
-names a list, its protocol, its list identifier and the endpoints that can
-serve it. The `default.yaml` file names the catalogue and source used when a
-front-end omits those flags. The `rulesets` directory holds classification
+The `catalog` directory holds the empty catalogue shape for Mode C; concrete
+lists belong in tests under `fixtures` and are added by the user in the app as
+required by R60. Each fixture entry names a list, its protocol, its list
+identifier and the endpoints that can serve it. The `rulesets` directory holds classification
 rules, including the newsletter defaults. The `fixtures` directory holds named
 fixtures used by tests. The `quality` directory holds the detection patterns
 read by the SQL resource guard and the control escape guard, so each guard

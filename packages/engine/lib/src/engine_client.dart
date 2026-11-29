@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:protocol/protocol.dart';
 
 import 'engine_isolate.dart';
+import 'storage/sql_resource_set.dart';
 
 /// Starts the engine isolate and exposes the typed bus to a front-end.
 final class EngineClient implements LmlpEngine {
@@ -14,9 +15,20 @@ final class EngineClient implements LmlpEngine {
   final Isolate _isolate;
 
   /// Spawns a real engine isolate and waits for its ready event.
-  static Future<EngineClient> start() async {
+  ///
+  /// A packaged client passes [sqlResources] and [separatorSource] so the
+  /// isolate reads the same standalone texts that the front-end loaded from
+  /// its assets.
+  static Future<EngineClient> start({
+    SqlResourceSet? sqlResources,
+    String? separatorSource,
+  }) async {
     final readyPort = ReceivePort();
-    final isolate = await Isolate.spawn(engineIsolateEntry, readyPort.sendPort);
+    final isolate = await Isolate.spawn(engineIsolateEntry, (
+      uiPort: readyPort.sendPort,
+      sqlResources: sqlResources,
+      separatorSource: separatorSource,
+    ));
     final transport = InProcessLmlpTransport(
       sendPort: readyPort.sendPort,
       receivePort: readyPort,

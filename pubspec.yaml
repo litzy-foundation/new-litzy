@@ -26,6 +26,7 @@ melos:
       description: Analyze every package.
       steps:
         - analyze:dart
+        - prepare:app_assets
         - analyze:flutter
     analyze:dart:
       description: Analyze the Dart packages.
@@ -47,15 +48,22 @@ melos:
     format:
       description: Format every package.
       exec: dart format .
+    prepare:app_assets:
+      description: Copy the engine SQL resources into the client asset bundle.
+      exec: dart run tool/prepare_assets.dart
+      packageFilters:
+        scope:
+          - app
     test:
       description: Run the Dart packages and the Flutter client tests.
       steps:
+        - prepare:app_assets
         - test:dart
         - test:flutter
         - test:binary
     test:dart:
       description: Run tests that use the Dart test runner.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - core
@@ -66,73 +74,216 @@ melos:
           - cli
     test:flutter:
       description: Run the Flutter widget tests of the GUI package.
+      steps:
+        - prepare:app_assets
+        - test:flutter:app
+    test:flutter:app:
+      description: Run the prepared Flutter widget tests.
       exec: flutter test
       packageFilters:
         scope:
           - app
     test:core:
       description: Run the core package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - core
     test:protocol:
       description: Run the protocol package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - protocol
     test:engine:
       description: Run the engine package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - engine
     test:cli:
       description: Run the CLI package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - cli
     test:security:
       description: Run the security package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - security
     test:l10n:
       description: Run the localisation package tests.
-      exec: dart test
+      exec: dart test --concurrency=1
       packageFilters:
         scope:
           - l10n
     test:app:
       description: Run the Flutter client widget tests.
-      exec: flutter test
-      packageFilters:
-        scope:
-          - app
+      steps:
+        - prepare:app_assets
+        - test:flutter:app
     test:binary:
       description: Build and launch the shipped CLI and GUI binaries.
       steps:
         - build:gui-linux
         - test:binary:cli
+        - test:binary:cli:access
         - test:binary:gui
+    build:cli:
+      description: Build the terminal binary used by acceptance.
+      exec: dart build cli -t bin/litzy.dart --root-package cli
+      packageFilters:
+        scope:
+          - cli
     build:gui-linux:
       description: Build the Linux GUI binary used by acceptance.
+      steps:
+        - prepare:app_assets
+        - build:gui-linux:app
+    build:gui-linux:app:
+      description: Compile the prepared Linux GUI binary.
       exec: PATH="${PWD}/tool/linux_toolchain:${PATH}" flutter build linux --debug
+      packageFilters:
+        scope:
+          - app
+    build:gui-macos:
+      description: Build the macOS GUI binary used by acceptance.
+      steps:
+        - prepare:app_assets
+        - build:gui-macos:app
+    build:gui-macos:app:
+      description: Compile the prepared macOS GUI binary.
+      exec: flutter build macos --debug
+      packageFilters:
+        scope:
+          - app
+    build:gui-windows:
+      description: Build the Windows GUI binary used by acceptance.
+      steps:
+        - prepare:app_assets
+        - build:gui-windows:app
+    build:gui-windows:app:
+      description: Compile the prepared Windows GUI binary.
+      exec: flutter build windows --debug
+      packageFilters:
+        scope:
+          - app
+    build:apk:
+      description: Build the Android application used by acceptance.
+      steps:
+        - prepare:app_assets
+        - build:apk:app
+    build:apk:app:
+      description: Compile the prepared Android application.
+      exec: flutter build apk --debug
+      packageFilters:
+        scope:
+          - app
+    build:ios:
+      description: Build the iOS simulator application used by acceptance.
+      steps:
+        - prepare:app_assets
+        - build:ios:app
+    build:ios:app:
+      description: Compile the prepared iOS simulator application.
+      exec: flutter build ios --simulator --debug
+      packageFilters:
+        scope:
+          - app
+    build:gui-linux:release:
+      description: Build the distributable Linux GUI binary.
+      steps:
+        - prepare:app_assets
+        - build:gui-linux:release:app
+    build:gui-linux:release:app:
+      description: Compile the prepared Linux release binary.
+      exec: PATH="${PWD}/tool/linux_toolchain:${PATH}" flutter build linux --release
+      packageFilters:
+        scope:
+          - app
+    build:gui-macos:release:
+      description: Build the distributable macOS GUI binary.
+      steps:
+        - prepare:app_assets
+        - build:gui-macos:release:app
+    build:gui-macos:release:app:
+      description: Compile the prepared macOS release binary.
+      exec: flutter build macos --release
+      packageFilters:
+        scope:
+          - app
+    build:gui-windows:release:
+      description: Build the distributable Windows GUI binary.
+      steps:
+        - prepare:app_assets
+        - build:gui-windows:release:app
+    build:gui-windows:release:app:
+      description: Compile the prepared Windows release binary.
+      exec: flutter build windows --release
+      packageFilters:
+        scope:
+          - app
+    build:apk:release:
+      description: Build the distributable Android package.
+      steps:
+        - prepare:app_assets
+        - build:apk:release:app
+    build:apk:release:app:
+      description: Compile the prepared Android release package.
+      exec: flutter build apk --release
+      packageFilters:
+        scope:
+          - app
+    build:appbundle:release:
+      description: Build the distributable Android app bundle.
+      steps:
+        - prepare:app_assets
+        - build:appbundle:release:app
+    build:appbundle:release:app:
+      description: Compile the prepared Android app bundle.
+      exec: flutter build appbundle --release
+      packageFilters:
+        scope:
+          - app
+    build:ios:release:
+      description: Build the distributable iOS application without signing.
+      steps:
+        - prepare:app_assets
+        - build:ios:release:app
+    build:ios:release:app:
+      description: Compile the prepared unsigned iOS release application.
+      exec: flutter build ios --release --no-codesign
       packageFilters:
         scope:
           - app
     test:binary:cli:
       description: Launch the compiled CLI binary against a real profile.
-      exec: dart test binary_test/compiled_binary_test.dart --timeout 3m
+      exec: dart test --concurrency=1 binary_test/compiled_binary_test.dart --timeout 3m
+      packageFilters:
+        scope:
+          - cli
+    test:binary:cli:access:
+      description: Launch the compiled CLI access flow with a session keyring.
+      exec: dart test --concurrency=1 binary_test/compiled_binary_access_test.dart --timeout 3m
       packageFilters:
         scope:
           - cli
     test:binary:gui:
       description: Launch the compiled GUI binary against a real profile.
       exec: flutter test binary_test/gui_binary_test.dart --timeout 3m
+      packageFilters:
+        scope:
+          - app
+    test:binary:mobile:
+      description: Drive the compiled mobile client on an emulator or simulator.
+      steps:
+        - prepare:app_assets
+        - test:binary:mobile:app
+    test:binary:mobile:app:
+      description: Run the prepared mobile acceptance test.
+      exec: flutter test integration_test/app_acceptance_test.dart --timeout 5m
       packageFilters:
         scope:
           - app

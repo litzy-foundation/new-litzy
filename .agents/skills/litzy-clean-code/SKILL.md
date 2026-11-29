@@ -13,7 +13,8 @@ request for two files.
 The only comments allowed are doc comments on public declarations, a
 library-level doc comment explaining the role of the file and the driving
 requirement, and rare inline comments that explain a why which code cannot
-express. Comments are English complete sentences. Every public symbol has a
+express. R61 adds that every new source file carries the verbatim copyright
+notice and the library-level doc comment before any import. Comments are English complete sentences. Every public symbol has a
 doc comment a newcomer understands.
 
 Committed code contains no stub, no `UnimplementedError`, no `TODO`, no
@@ -30,6 +31,10 @@ Newline, tab, carriage return, null and similar control characters are never
 written as raw escapes. Use `TextTokens` from `packages/core` for named
 characters and named protocol line endings, and its validation function when
 untrusted text must be checked. A guard rejects a raw escape that returns.
+Structural separators and markers for joining, splitting, formatting, delimiting
+or substituting values also live in YAML under `data/`, as required by R57 and
+ADR-0028. Code uses a named key and a typed loader, never a bare delimiter
+literal. A guard rejects a new structural literal in Dart source.
 A valid focused patch is accepted on its merits without ceremony beyond the
 permanent pull request rules.
 

@@ -19,6 +19,21 @@ final class _Article {
 }
 
 Future<ServerSocket> _startNntp(List<_Article> articles) async {
+  final resources = SeparatorResources.current;
+  final space = resources.text(SeparatorKeys.textSpace);
+  final group = resources
+      .text(SeparatorKeys.nntpCommandGroup)
+      .split(space)
+      .first;
+  final overview = resources
+      .text(SeparatorKeys.nntpCommandOverview)
+      .split(space)
+      .first;
+  final article = resources
+      .text(SeparatorKeys.nntpCommandArticle)
+      .split(space)
+      .first;
+  final terminator = resources.text(SeparatorKeys.nntpTerminator);
   final server = await ServerSocket.bind('127.0.0.1', 0);
   server.listen((socket) {
     void send(String line) =>
@@ -31,11 +46,21 @@ Future<ServerSocket> _startNntp(List<_Article> articles) async {
         final index = buffer.indexOf(TextTokens.lineFeed);
         final line = buffer.substring(0, index).trim();
         buffer = buffer.substring(index + 1);
-        if (line.startsWith('GROUP')) {
+        if (line.startsWith(group)) {
           send('211 ${articles.length} 1 ${articles.length} lore.git');
-        } else if (line.startsWith('XOVER')) {
-          final parts = line.split(RegExp(r'\s+'));
-          final lower = int.tryParse(parts[1].split('-').first) ?? 1;
+        } else if (line.startsWith(overview)) {
+          final parts = line.split(
+            resources.pattern(SeparatorKeys.regexWhitespace),
+          );
+          final lower =
+              int.tryParse(
+                parts[1]
+                    .split(
+                      SeparatorResources.current.text(SeparatorKeys.textHyphen),
+                    )
+                    .first,
+              ) ??
+              1;
           send('224 overview information follows');
           for (final article in articles.where(
             (item) => item.number >= lower,
@@ -45,9 +70,16 @@ Future<ServerSocket> _startNntp(List<_Article> articles) async {
               '<${article.id}>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
             );
           }
-          send('.');
-        } else if (line.startsWith('ARTICLE')) {
-          final id = line.substring(8).replaceAll(RegExp(r'[<>]'), '');
+          send(terminator);
+        } else if (line.startsWith(article)) {
+          final id = line
+              .substring(8)
+              .replaceAll(
+                SeparatorResources.current.pattern(
+                  SeparatorKeys.regexMessageIdStrip,
+                ),
+                '',
+              );
           _Article? found;
           for (final article in articles) {
             if (article.id == id) found = article;
@@ -61,9 +93,9 @@ Future<ServerSocket> _startNntp(List<_Article> articles) async {
           send('List-Id: <${found.listId}>');
           send('Subject: subject ${found.id}');
           send('From: Author <author@example.invalid>');
-          send('');
+          send(resources.text(SeparatorKeys.nntpHeaderBodySeparator));
           send(found.body);
-          send('.');
+          send(terminator);
         } else {
           send('500 unknown command');
         }
@@ -98,7 +130,9 @@ Future<HttpServer> _startInbox(
         '<feed xmlns="http://www.w3.org/2005/Atom">$entries</feed>',
       );
     } else {
-      final id = request.uri.path.split('/')[1];
+      final id = request.uri.path.split(
+        SeparatorResources.current.text(SeparatorKeys.uriPathSeparator),
+      )[1];
       final body = bodies[id];
       if (body == null) {
         request.response.statusCode = HttpStatus.notFound;

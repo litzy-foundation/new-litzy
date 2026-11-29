@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
+import 'package:core/core.dart';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -59,11 +60,15 @@ final class PublicInboxClient {
   final Duration timeout;
 
   /// Returns the thread identifiers listed in the recent atom feed.
-  Future<List<String>> recentThreadIds(
-    Uri base, {
-    String atomPath = 'new.atom',
-  }) async {
-    final response = await _get(base.resolve(atomPath));
+  ///
+  /// The declarative atom path is used when [atomPath] is omitted.
+  Future<List<String>> recentThreadIds(Uri base, {String? atomPath}) async {
+    final path =
+        atomPath ??
+        SeparatorResources.current.text(
+          SeparatorKeys.publicInboxDefaultAtomPath,
+        );
+    final response = await _get(base.resolve(path));
     if (response.statusCode != 200) {
       throw PublicInboxException(
         response.statusCode,
@@ -83,18 +88,23 @@ final class PublicInboxClient {
   }
 
   /// Returns the messages of one thread from its compressed mbox archive.
+  ///
+  /// The declarative thread suffix is used when [suffix] is omitted.
   Future<List<RawMessage>> threadMessages(
     Uri base,
     String threadId, {
-    String suffix = '/t.mbox.gz',
+    String? suffix,
   }) async {
-    if (threadId.contains('/') ||
-        threadId.contains('..') ||
+    final resources = SeparatorResources.current;
+    final pathSuffix =
+        suffix ?? resources.text(SeparatorKeys.publicInboxThreadPathSuffix);
+    if (threadId.contains(resources.text(SeparatorKeys.uriPathSeparator)) ||
+        threadId.contains(resources.text(SeparatorKeys.uriParentPathMarker)) ||
         threadId.trim() != threadId ||
         threadId.isEmpty) {
       throw const PublicInboxException(0, 'unsafe thread identifier');
     }
-    final response = await _get(base.resolve('$threadId$suffix'));
+    final response = await _get(base.resolve('$threadId$pathSuffix'));
     if (response.statusCode != 200) {
       throw PublicInboxException(
         response.statusCode,

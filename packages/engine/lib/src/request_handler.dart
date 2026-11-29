@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
 import 'access/access_policy.dart';
@@ -62,12 +63,20 @@ final class EngineRequestHandler {
         return _open(request);
       case SyncRequest():
         return _sync(request);
+      case AddSourceRequest():
+        return _addSource(request);
+      case ListSourcesRequest():
+        return _listSources(request);
+      case RemoveSourceRequest():
+        return _removeSource(request);
       case ImapSyncRequest():
         return _syncImap(request);
       case DiscoverAccountRequest():
         return _discover(request);
       case ConnectAccountRequest():
         return _connect(request);
+      case ListAccountsRequest():
+        return _accounts(request);
       case IngestRequest():
         return _ingest(request);
       case SearchRequest():
@@ -106,7 +115,8 @@ final class EngineRequestHandler {
       final blobsDirectory =
           request.blobsDirectory ??
           '${File(request.databasePath).parent.path}'
-              '${Platform.pathSeparator}blobs';
+              '${Platform.pathSeparator}'
+              '${SeparatorResources.current.text(SeparatorKeys.profileDefaultBlobsFolder)}';
       final database = LocalDatabase.open(request.databasePath);
       final blobs = LocalBlobStore(Directory(blobsDirectory));
       LegacyBlobMigrator(database, blobs).migrate();
@@ -139,6 +149,58 @@ final class EngineRequestHandler {
         'the channel could not be refreshed: $error',
       );
     }
+  }
+
+  LmlpResponse _addSource(AddSourceRequest request) {
+    final database = _database;
+    if (database == null) return _notOpen(request.id);
+    final source = request.definition;
+    if (source.id.trim().isEmpty ||
+        source.label.trim().isEmpty ||
+        source.listId.trim().isEmpty) {
+      return ErrorResponse(
+        request.id,
+        'invalid_source',
+        'a source needs an identifier, a label and a list identifier',
+      );
+    }
+    final hasNntp = source.nntpHost.isNotEmpty && source.newsgroup.isNotEmpty;
+    if (!hasNntp && source.inboxBaseUrl.isEmpty) {
+      return ErrorResponse(
+        request.id,
+        'invalid_source',
+        'a source needs an NNTP newsgroup or a public-inbox address',
+      );
+    }
+    database.upsertUserSource(source);
+    return AckResponse(request.id);
+  }
+
+  LmlpResponse _listSources(ListSourcesRequest request) {
+    final database = _database;
+    if (database == null) return _notOpen(request.id);
+    return SourceListResponse(request.id, database.userSources);
+  }
+
+  LmlpResponse _removeSource(RemoveSourceRequest request) {
+    final database = _database;
+    if (database == null) return _notOpen(request.id);
+    if (request.sourceId.trim().isEmpty) {
+      return ErrorResponse(
+        request.id,
+        'invalid_source',
+        'a source identifier is needed',
+      );
+    }
+    if (database.userSourceOf(request.sourceId) == null) {
+      return ErrorResponse(
+        request.id,
+        'unknown_source',
+        'source ${request.sourceId} is not in the profile',
+      );
+    }
+    database.removeUserSource(request.sourceId);
+    return AckResponse(request.id);
   }
 
   Future<LmlpResponse> _syncImap(ImapSyncRequest request) async {
@@ -195,10 +257,16 @@ final class EngineRequestHandler {
     final database = _database;
     if (database == null) return _notOpen(request.id);
     try {
+      final policy = _policy ?? AccessPolicyFile.read();
       final service = AccountSetupService(
         database: database,
-        verifier: _loginCheck ?? const ImapLoginVerifier(),
-        policy: _policy ?? AccessPolicyFile.read(),
+        verifier:
+            _loginCheck ??
+            ImapLoginVerifier(
+              allowLoopbackPlaintextFixtures:
+                  policy.allowLoopbackPlaintextFixtures,
+            ),
+        policy: policy,
       );
       final record = await service.connect(request);
       return ConnectAccountResponse(
@@ -214,6 +282,38 @@ final class EngineRequestHandler {
         request.id,
         'connect_failed',
         'the account could not be connected',
+      );
+    }
+  }
+
+  LmlpResponse _accounts(ListAccountsRequest request) {
+    final database = _database;
+    if (database == null) return _notOpen(request.id);
+    try {
+      return AccountListResponse(
+        request.id,
+        database
+            .accounts()
+            .map(
+              (account) => (
+                id: account.id,
+                email: account.email,
+                imapHost: account.imapHost,
+                imapPort: account.imapPort,
+                smtpHost: account.smtpHost,
+                smtpPort: account.smtpPort,
+                authentication: account.authentication,
+                listId: account.listId,
+                createdAt: account.createdAt,
+              ),
+            )
+            .toList(growable: false),
+      );
+    } catch (_) {
+      return ErrorResponse(
+        request.id,
+        'account_list_failed',
+        'the accounts could not be listed',
       );
     }
   }

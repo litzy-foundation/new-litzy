@@ -4,8 +4,18 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/app.dart';
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'binary_test_environment.dart';
+
+String _keyValue(String key, Object value) {
+  final separator = SeparatorResources.current.text(
+    SeparatorKeys.formatKeyValueSeparator,
+  );
+  return '$key$separator$value';
+}
 
 Directory _litzyRoot() {
   var directory = Directory.current;
@@ -34,9 +44,12 @@ String _fixture(Directory root, String name) => File(
   Directory directory,
   Directory root,
 ) {
-  final defaults = DefaultCatalogue.resolve();
-  final source = CatalogLoader.load(defaults.cataloguePath)
-      .singleWhere((candidate) => candidate.id == defaults.sourceId);
+  final catalogue = File(
+    '${root.path}${Platform.pathSeparator}data${Platform.pathSeparator}'
+    'fixtures${Platform.pathSeparator}catalog.yaml',
+  ).path;
+  final source = CatalogLoader.load(catalogue)
+      .singleWhere((candidate) => candidate.id == 'git');
   final channel = ChannelMapper.fromSource(source);
   final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
   final database = LocalDatabase.open(databasePath);
@@ -54,66 +67,147 @@ String _fixture(Directory root, String name) => File(
   return (channelId: channel.id, topicCount: topicCount);
 }
 
+void _createEmptyProfile(Directory directory) {
+  final database = LocalDatabase.open(
+    '${directory.path}${Platform.pathSeparator}litzy.db',
+  );
+  database.close();
+}
+
+Future<Process> _launchBinary(Directory root, Directory directory) async {
+  final injected = Platform.environment[BinaryTestEnvironment.guiBinaryPath];
+  final binary = injected == null
+      ? File(
+          '${root.path}${Platform.pathSeparator}packages${Platform.pathSeparator}'
+          'app${Platform.pathSeparator}build${Platform.pathSeparator}'
+          'linux${Platform.pathSeparator}x64${Platform.pathSeparator}debug'
+          '${Platform.pathSeparator}bundle${Platform.pathSeparator}litzy_gui',
+        )
+      : File(injected);
+  if (!binary.existsSync()) {
+    fail('build the GUI binary before running binary acceptance');
+  }
+  final environment = Map<String, String>.from(Platform.environment);
+  environment[AppEnvironmentKeys.profilePath] =
+      '${directory.path}${Platform.pathSeparator}litzy.db';
+  environment[AppEnvironmentKeys.acceptance] = AppEnvironmentKeys.enabled;
+  return Process.start(
+    binary.path,
+    const <String>[],
+    workingDirectory: root.path,
+    environment: environment,
+  );
+}
+
+Future<void> _stopProcess(Process process) async {
+  process.kill();
+  try {
+    await process.exitCode.timeout(const Duration(seconds: 10));
+  } on TimeoutException {
+    return;
+  }
+}
+
+Future<void> _deleteDirectory(Directory directory) async {
+  const delays = <Duration>[
+    Duration.zero,
+    Duration(milliseconds: 100),
+    Duration(milliseconds: 250),
+    Duration(milliseconds: 500),
+  ];
+  for (final delay in delays) {
+    try {
+      directory.deleteSync(recursive: true);
+      return;
+    } on PathAccessException {
+      await Future<void>.delayed(delay);
+    }
+  }
+  directory.deleteSync(recursive: true);
+}
+
 void main() {
   test('the compiled GUI binary loads a real Git profile', () async {
     final root = _litzyRoot();
-    final binary = File(
-      '${root.path}${Platform.pathSeparator}packages${Platform.pathSeparator}'
-      'app${Platform.pathSeparator}build${Platform.pathSeparator}'
-      'linux${Platform.pathSeparator}x64${Platform.pathSeparator}debug'
-      '${Platform.pathSeparator}bundle${Platform.pathSeparator}litzy_gui',
-    );
-    if (!binary.existsSync()) {
-      fail('build the Linux GUI binary before running binary acceptance');
-    }
     final directory = Directory.systemTemp.createTempSync('litzy-gui-binary');
-    addTearDown(() => directory.deleteSync(recursive: true));
+    addTearDown(() => _deleteDirectory(directory));
     final profile = _seedProfile(directory, root);
-
-    final environment = Map<String, String>.from(Platform.environment);
-    environment[AppEnvironmentKeys.profilePath] =
-        '${directory.path}${Platform.pathSeparator}litzy.db';
-    environment[AppEnvironmentKeys.acceptance] = AppEnvironmentKeys.enabled;
-    final process = await Process.start(
-      binary.path,
-      const <String>[],
-      workingDirectory: root.path,
-      environment: environment,
-    );
+    final process = await _launchBinary(root, directory);
+    final lines = <String>[];
+    final reported = Completer<void>();
     final stderr = StringBuffer();
     process.stderr.transform(utf8.decoder).listen(stderr.write);
-
+    final subscription = process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          lines.add(line);
+          if (!reported.isCompleted &&
+              line.startsWith(_keyValue(AppRequestKeys.topics, ''))) {
+            reported.complete();
+          }
+        });
     try {
-      final output = <String>[];
-      final reported = Completer<void>();
-      final subscription = process.stdout
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .listen((line) {
-            output.add(line);
-            if (line.startsWith('${AppRequestKeys.topics}=') &&
-                !reported.isCompleted) {
-              reported.complete();
-            }
-          });
       await reported.future.timeout(
         const Duration(seconds: 30),
         onTimeout: () =>
             fail('the GUI binary did not report a loaded profile: $stderr'),
       );
-      await subscription.cancel();
-
-      expect(output, contains(AppRequestKeys.ready));
+      expect(lines, contains(AppRequestKeys.ready));
       expect(
-        output,
-        contains('${AppRequestKeys.channel}=${profile.channelId}'),
+        lines,
+        contains(_keyValue(AppRequestKeys.channel, profile.channelId)),
       );
       expect(
-        output,
-        contains('${AppRequestKeys.topics}=${profile.topicCount}'),
+        lines,
+        contains(_keyValue(AppRequestKeys.topics, profile.topicCount)),
       );
     } finally {
+      await subscription.cancel();
       process.kill();
     }
   });
+
+  test(
+    'the compiled GUI binary opens account setup without an account',
+    () async {
+      final root = _litzyRoot();
+      final directory = Directory.systemTemp.createTempSync('litzy-gui-setup');
+      addTearDown(() => _deleteDirectory(directory));
+      _createEmptyProfile(directory);
+      final process = await _launchBinary(root, directory);
+      final lines = <String>[];
+      final reported = Completer<void>();
+      final stderr = StringBuffer();
+      process.stderr.transform(utf8.decoder).listen(stderr.write);
+      final subscription = process.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen((line) {
+            lines.add(line);
+            if (!reported.isCompleted &&
+                lines.contains(AppRequestKeys.ready) &&
+                lines.contains(AppRequestKeys.setupRequired)) {
+              reported.complete();
+            }
+          });
+      try {
+        await reported.future.timeout(
+          const Duration(seconds: 30),
+          onTimeout: () => fail('the GUI binary did not open setup: $stderr'),
+        );
+        expect(lines, contains(AppRequestKeys.ready));
+        expect(lines, contains(AppRequestKeys.setupRequired));
+        expect(
+          lines.where(
+            (line) => line.startsWith(_keyValue(AppRequestKeys.failure, '')),
+          ),
+          isEmpty,
+        );
+      } finally {
+        await subscription.cancel();
+        await _stopProcess(process);
+      }
+    },
+  );
 }

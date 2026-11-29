@@ -62,7 +62,7 @@ final class NntpArticle {
   RawMessage toRawMessage() {
     final headerMap = <String, String>{};
     for (final line in headers) {
-      final colon = line.indexOf(':');
+      final colon = line.indexOf(TextTokens.colon);
       if (colon > 0) {
         headerMap[line.substring(0, colon).toLowerCase()] = line
             .substring(colon + 1)
@@ -115,14 +115,22 @@ final class NntpClient {
         }
       },
     );
-    await _send('');
+    await _send(
+      SeparatorResources.current.text(SeparatorKeys.nntpEmptyCommand),
+    );
   }
 
   /// Selects a newsgroup and returns the reported article count.
   Future<int> group(String name) async {
-    final response = await _send('GROUP $name');
+    final response = await _send(
+      SeparatorResources.current.template(SeparatorKeys.nntpCommandGroup, {
+        'name': name,
+      }),
+    );
     _expect(response, 211);
-    final fields = response.lines.last.split(RegExp(r'\s+'));
+    final fields = response.lines.last.split(
+      SeparatorResources.current.pattern(SeparatorKeys.regexWhitespace),
+    );
     if (fields.length < 2) {
       throw NntpException(response.code, 'malformed group response');
     }
@@ -135,16 +143,26 @@ final class NntpClient {
 
   /// Fetches overview rows in the inclusive range `from-to`.
   Future<List<NntpOverview>> overview(String range) async {
-    final response = await _send('XOVER $range');
+    final response = await _send(
+      SeparatorResources.current.template(SeparatorKeys.nntpCommandOverview, {
+        'range': range,
+      }),
+    );
     _expect(response, 224);
     return response.lines.skip(1).map(_parseOverview).toList();
   }
 
   /// Fetches a complete article by message identifier.
   Future<NntpArticle> article(String messageId) async {
-    final response = await _send('ARTICLE $messageId');
+    final response = await _send(
+      SeparatorResources.current.template(SeparatorKeys.nntpCommandArticle, {
+        'message_id': messageId,
+      }),
+    );
     _expect(response, 220);
-    final separator = response.lines.indexOf('');
+    final separator = response.lines.indexOf(
+      SeparatorResources.current.text(SeparatorKeys.nntpHeaderBodySeparator),
+    );
     if (separator < 0) {
       throw NntpException(response.code, 'article $messageId has no separator');
     }
@@ -194,7 +212,9 @@ final class NntpClient {
         _consumeLine(line);
       }
     }
-    if (command.isNotEmpty && !completer.isCompleted) {
+    if (command !=
+            SeparatorResources.current.text(SeparatorKeys.nntpEmptyCommand) &&
+        !completer.isCompleted) {
       _socket!.writeln(command);
     }
     return completer.future.timeout(
@@ -243,14 +263,18 @@ final class NntpClient {
       active.complete(_Response(code, <String>[line]));
       return;
     }
-    if (line == '.') {
+    final resources = SeparatorResources.current;
+    if (line == resources.text(SeparatorKeys.nntpTerminator)) {
       _multiline = false;
       _active = null;
       final code = int.parse(_responseLines.first.substring(0, 3));
       active.complete(_Response(code, _responseLines));
       return;
     }
-    _responseLines.add(line.startsWith('..') ? line.substring(1) : line);
+    final stuffing = resources.text(SeparatorKeys.nntpDotStuffingPrefix);
+    _responseLines.add(
+      line.startsWith(stuffing) ? line.substring(stuffing.length) : line,
+    );
   }
 
   List<String> _responseLines = <String>[];

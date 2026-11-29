@@ -16,6 +16,7 @@ final class ReadingShell extends StatelessWidget {
     super.key,
     required this.controller,
     required this.bundle,
+    this.onManageSources,
   });
 
   /// Controller that publishes reading state and handles navigation.
@@ -24,9 +25,22 @@ final class ReadingShell extends StatelessWidget {
   /// Declarative resources used by the reading panes.
   final AppBundle bundle;
 
+  /// Called with the shell context when the user opens list management.
+  final void Function(BuildContext context)? onManageSources;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: onManageSources == null
+          ? null
+          : FloatingActionButton(
+              key: const Key('open.sources'),
+              onPressed: onManageSources == null
+                  ? null
+                  : () => onManageSources!(context),
+              tooltip: bundle.messages.sourcesOpenAction,
+              child: const Icon(Icons.list_alt),
+            ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {

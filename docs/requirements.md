@@ -389,9 +389,10 @@ client". Mode A, the inbound SMTP listener, is permanently removed and cannot
 return as a plugin without a new explicit decision. This closes Q6. The first
 reading experience comes from NNTP or public-inbox mirrors such as
 `nntp.lore.kernel.org` and `lore.kernel.org`, so `git@vger.kernel.org` can be
-read without an email account, a domain or credentials. IMAP remains an
-optional Mode B source for people who want their own mailbox. The decision is
-in ADR-0018.
+read without an email account, a domain or credentials once the user has added
+that list in the app. No list is shipped as a default, as R60 supersedes the
+implicit source in this requirement. IMAP remains an optional Mode B source for
+people who want their own mailbox. The decision is in ADR-0018.
 
 ## R42 — Raw messages live on the filesystem
 
@@ -431,7 +432,8 @@ credenziali". The next vertical slice reads that public list through the CLI
 and the GUI using public data only. Tests use local fixtures and recorded
 public messages, never an account, password or OAuth token. Reading is
 separated from sending, so the slice does not depend on SMTP or on a platform
-keychain adapter. The decision is tracked in the roadmap.
+keychain adapter. R60 supersedes the implicit Git source: the user adds the
+list in the app before reading it. The decision is tracked in the roadmap.
 
 ## R46 — Slack-like reading, Zulip-like thread depth
 
@@ -486,7 +488,11 @@ for technical lists. The description and the topics are defined in
 `data/metadata/discoverability.yaml` and mirrored in the README. They are
 then applied to the GitHub repository description and topics, which closes
 Q11 and is tracked in S13. Claims must match implemented behaviour; a
-planned feature is never advertised as present.
+planned feature is never advertised as present. The maintainer restated the
+requirement as "con gh aggiungi i topics e la descrizione in inglese, fatta
+bene, per ottenere tanti like": the published description and topics are in
+English, written with care and applied with the GitHub CLI. Under R60 the
+metadata describes lists the user adds, never a shipped default list.
 
 ## R50 — The agent tests every binary
 
@@ -506,8 +512,10 @@ The maintainer restated: "sql va in file sql autonomo , non nel codice". All
 SQL statements and schema definitions live in standalone `.sql` resources
 that the code loads by a named key. No SQL text is embedded in Dart source.
 This sharpens R47 without weakening its other conventions, and it applies to
-schema, queries, pragmas and reusable fragments alike. ADR-0024 records the
-loading boundary, S14 tracks the audit and any extraction, and P15 remains
+schema, queries, pragmas and reusable fragments alike. On a packaged client the
+same `.sql` resources are bundled as assets and injected into the engine as
+text, so the loader never guesses a developer workspace path. ADR-0024 records
+the loading boundary, S14 tracks the audit and any extraction, and P15 remains
 open until the audit has evidence of closure.
 
 ## R52 — Control characters use named representations
@@ -557,25 +565,157 @@ secure credential lifecycle, local data lifecycle and no telemetry. ADR-0026
 records the choice, S16 tracks the work and P22 stays in the problem register
 until the baseline is implemented and verified.
 
+## R55 — Password access first and provider-agnostic OAuth later
+
+When asked how to handle providers that advertise only OAuth 2.0 without
+breaking R10, the maintainer chose "Password ora, OAuth tracciato". The first
+user-facing access slice therefore supports a password entered through an
+obscured form or a non-echoing terminal prompt, with the secret held by the
+operating system keychain for every RFC-compliant provider. A generic OAuth
+client cannot work without a registered client identifier, and a table of
+provider identifiers would reintroduce the exceptions that R10 forbids. OAuth
+is deferred rather than abandoned: when it is implemented it must discover its
+configuration from the provider and keep no provider table. P24 records the
+providers that cannot be connected until that work exists. R53 remains in
+force, including the ban on plaintext credentials in arguments, files,
+fixtures, logs and environment variables.
+
+## R56 — Continuous integration on every target
+
+The maintainer asked to "aggiungi i ci e i test e2e in ci" and then specified
+"per tutte le piattaforme". Every pull request runs a GitHub Actions workflow
+that checks formatting, analysis and the full test suite, and then builds and
+exercises real client binaries on Linux, macOS, Windows, Android and iOS. The
+web remains out of scope under R1. This does not weaken the required
+`pr-guard` check of R38: the CI checks add build and acceptance evidence while
+the guard keeps ownership of the pull request rules.
+
+Acceptance in CI never reads a `.env` file and never places a credential in an
+argument, an environment value, a versioned file, a fixture or a log. A
+password used by an acceptance run is generated at run time and removed from
+the keychain when the run ends. A runner that cannot build or launch a target
+reports that target as unverified instead of claiming coverage. ADR-0027
+records the workflow shape and S17 tracks the work.
+
+## R57 — Separators and markers are declarative keys
+
+The maintainer stated: "tutti i separatori e marcatori devono essere chiavi, non
+valori , devono finire in yml o similari, non nel codice". A separator or marker
+that code uses to join, split, format, delimit or substitute values is stored
+as declarative data under `data/` or in another versioned resource of the same
+kind. Dart source holds a named key and obtains the value through a typed
+loader. This extends R47 and R52 from control characters and user-visible text
+to every structural delimiter, including path prefixes, statement separators,
+substitution markers and quote wrappers. Ordinary punctuation inside English
+text is not a separator or marker. ADR-0028 records the boundary, S18 tracks
+the repository audit and P27 stays open until the audit has evidence of
+closure.
+
+## R58 — Release workflow for every target
+
+The maintainer stated: "inoltre dobbiamo fornire release.yml per tutte le
+versioni possibili" and then chose "All five targets". A `release.yml` GitHub
+Actions workflow builds distributable artifacts for Linux, macOS, Windows,
+Android and iOS from a version tag. It follows the same target matrix as R56
+and publishes artifacts without placing credentials in arguments, environment
+values, files or logs. The workflow is additional evidence and does not relax
+`pr-guard` or the pull request rules of R31 and R38. ADR-0029 records the
+release shape, S19 tracks the work and P28 stays open until a release run has
+produced all five artifact sets.
+
+## R59 — Retire the former repository at release
+
+The maintainer asked "poi possiamo eliminare il vecchio litzy?", clarified that
+the target is "vecchio repository /litzy", and chose "Elimina alla release".
+The old public repository `litzy-foundation/litzy` is deleted only after
+`litzy-foundation/new-litzy` has green continuous acceptance, distributable
+1.0.0 artifacts for all five targets and documentation that points to the new
+repository. No remote repository or local data is removed as a side effect of
+ordinary work, and the deletion is a deliberate release closeout action. ADR-
+0030 records the transition, S20 tracks it and P29 stays open until the old
+repository has been removed.
+
+## R60 — No default mailing list
+
+The maintainer stated: "non settare nessuna mailing list di default, devo metterle
+io, si parte da 0 le mette l'utente". When asked where the user adds them, the
+maintainer chose "Nell'app" and confirmed that concrete lists may remain "Solo
+fixture" in tests. A shipped profile therefore contains zero mailing lists and
+zero selected sources. Every list is added, renamed and removed by the user
+through the same typed engine used by the CLI and the GUI, and the user's list
+definitions are local data rather than versioned defaults. A sync request names
+the source explicitly; no front-end resolves an implicit Git list or any other
+list. This supersedes only the automatic catalogue and source in R45 and
+ADR-0021, and refines R41: the public Git list remains a test fixture and a
+list the user can add, never a preconfigured one. ADR-0031 records the design,
+S21 tracks the work and P33 stays open until the first run starts empty and
+both front-ends can add a list.
+
+## R61 — Copyright and library documentation on every source file
+
+The maintainer stated: "anche il copyright e un fdoc comment". Every new source
+file carries the verbatim notice `Copyright (c) 2026 Alessio Attilio and the
+litzy contributors` and a library-level doc comment that explains the role of
+the file and the requirement it serves. Public declarations keep their own doc
+comments, so this requirement adds the file header to the existing convention
+in R12 and R47. The clean-code skill records the check, and no source file is
+committed without both elements.
+
+## R62 — Reviewable pull requests and green checks
+
+The maintainer stated: "12k modifiche le splitterei in più pr" and, about the
+previous pull request, "inoltre l'ultima pr ha job falliti da risolvere continua
+con il resto delle cose da fare". A change of this size is divided into several
+reviewable pull requests instead of one large submission, and a pull request
+whose checks fail is corrected or explicitly superseded before further work is
+presented as complete. The maintainer values small, coherent slices over a
+single large diff. R31 and R38 continue to govern the flow: every pull request
+targets `main`, carries exactly one Conventional Commit, has no agent
+co-author, and satisfies `pr-guard`. Because `pr-guard` rejects a base other
+than `main`, stacked pull requests are not permitted under the current rule;
+each split slice is therefore an independent branch from `main` that includes
+the code and tests it needs to pass on its own. When a slice cannot be made
+independent without duplicating a large amount of work, the boundary is
+recorded in the roadmap and raised with the maintainer instead of silently
+breaking the guard. This no-stacking clause is superseded by R63, which the
+maintainer chose after the constraint was explained. ADR-0032 records the
+splitting model and S22 tracks the work.
+
+## R63 — Stacked pull requests under a revised guard
+
+After the no-stacking constraint of R62 was explained, the maintainer chose
+"Guard rivisto, PR impilate": `pr-guard` is revised so that a pull request may
+target either `main` or another branch named `pr/<number>-<slug>`, while every
+pull request still carries one Conventional Commit, keeps the required naming
+for its own number, and rejects any agent co-author. The single-commit rule is
+evaluated against the chosen base, so each slice in a stack contributes exactly
+one commit. The maintainer approves this change to the enforcement rule; branch
+protection keeps requiring the `pr-guard` check and does not need another
+change because the check name is unchanged. ADR-0032 records the decision, S22
+tracks the split, and R31 and R38 remain in force for every other rule.
+
 ## Open questions
 
 | # | Question | Status |
 | :-- | :--- | :--- |
 | Q1 | Should the Flutter GUI also target the web? The maintainer's phrase was desktop and mobile of every kind, which excludes the web. | Open, needs an explicit decision |
-| Q2 | iOS builds need macOS tooling. Should CI use a macOS runner or should builds stay manual? | Open |
+| Q2 | iOS builds need macOS tooling. Should CI use a macOS runner or should builds stay manual? | Closed by R56: CI uses a macOS runner for macOS and iOS, a Windows runner for Windows, and an Ubuntu runner for Linux and Android |
 | Q3 | Should client-side rulesets be available offline? | Open |
 | Q4 | Which SPDX license applies to the contributors named in the copyright notice? | Open |
 | Q5 | Should the GUI and CLI share the engine in-process or over local IPC? | Closed by R32 and refined by R40: one local Dart isolate, no wire protocol |
 | Q6 | Can the former inbound SMTP listener return as a plugin? | Closed by R41: permanently removed until a new maintainer decision |
 | Q7 | Should cloud archiving ever be enabled, and who would operate it? | Parked by R20 |
-| Q8 | Which literals must be moved out of source besides user-visible text, especially protocol delimiters and control characters? | Closed by R52: named representations and a validation function replace raw control escapes, and P23 tracks the remaining migration |
+| Q8 | Which literals must be moved out of source besides user-visible text, especially protocol delimiters and control characters? | Closed by R52 and broadened by R57: named representations replace raw control escapes, and declarative keys replace separators and markers, with P23 and P27 tracking the migrations |
 | Q9 | Should the Flutter GUI package be created now, or should the first credential-free slice prove the CLI against real Git list data? | Closed by the maintainer's explicit request for both: CLI first in S10, GUI next in S11, as recorded in R45 |
 | Q10 | Which formats and triggers do import, export, autoimport and autoexport use in the first slice? | Closed by R48: mbox and Maildir import, mbox export, YAML rules triggered after sync |
 | Q11 | Where are the public description and discoverability tags published? | Closed by R49: versioned YAML, README and GitHub repository metadata in S13 |
 | Q12 | Is WAL with a five second busy timeout enough, or is a shared write lock needed from the first two-front-end test? | Closed by S9: two real processes write to one profile with WAL and a five second busy timeout, so no shared lock is added |
 | Q13 | Should the thread builder and quote or diff analyzer be restored from the preserved backup or reimplemented against the current engine contract? | Closed: restore and adapt the preserved algorithms in S11, because their tests cover hostile reference chains and real patch bodies |
+| Q14 | What happens to the former `litzy-foundation/litzy` repository after the rebuild? | Closed by R59: delete it at release, after `new-litzy` has green CI and published 1.0.0 artifacts |
 
 Decisions recorded in this cycle close the questions about front-end order,
 transfer formats, publication place, algorithm provenance, SQLite contention
-and control-character literals. No open question remains about the literal
-convention, but P23 tracks the migration work that the decision implies.
+and control-character literals. R57 broadens the literal convention to all
+separators and markers, and P23 and P27 track the remaining migrations. R59
+closes the future of the old repository and keeps its deletion tied to a
+successful release.

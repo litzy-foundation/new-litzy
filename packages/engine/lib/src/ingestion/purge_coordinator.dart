@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:convert';
 
+import 'package:core/core.dart';
 import 'package:crypto/crypto.dart';
 
 import '../storage/blob_store.dart';
@@ -194,7 +195,11 @@ final class PurgeCoordinator {
           (candidate) =>
               '${candidate.messageId}:${candidate.uid}:${candidate.checksum}',
         )
-        .join('|');
+        .join(
+          SeparatorResources.current.text(
+            SeparatorKeys.purgeDigestRecordSeparator,
+          ),
+        );
     return sha256.convert(utf8.encode(canonical)).toString();
   }
 }

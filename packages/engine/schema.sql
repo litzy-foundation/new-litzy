@@ -68,3 +68,14 @@ CREATE TABLE IF NOT EXISTS accounts (
   list_id TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS user_sources (
+  id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  list_id TEXT NOT NULL,
+  nntp_host TEXT NOT NULL,
+  nntp_port INTEGER NOT NULL,
+  newsgroup TEXT NOT NULL,
+  inbox_base_url TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);

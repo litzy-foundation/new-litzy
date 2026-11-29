@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
+import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:yaml/yaml.dart';
 
@@ -73,7 +74,13 @@ final class ThemeConfig {
 
   static Color _color(YamlMap document, String key) {
     final value = _string(document, key);
-    final parsed = int.tryParse(value.replaceFirst('#', '0x'));
+    final resources = SeparatorResources.current;
+    final parsed = int.tryParse(
+      value.replaceFirst(
+        resources.text(SeparatorKeys.themeColorPrefix),
+        resources.text(SeparatorKeys.themeHexPrefix),
+      ),
+    );
     if (parsed == null) {
       throw ConfigurationException(key, 'must be an ARGB hex colour');
     }

@@ -3,6 +3,8 @@
 ## Status
 
 Accepted on 2026-11-28. This decision implements R45 and refines R13 and R24.
+The default catalogue and source below are superseded by R60 and ADR-0031; the
+typed reading verbs remain in force.
 
 ## Context
 
@@ -16,10 +18,10 @@ would contradict R2.
 
 ## Decision
 
-The engine resolves a default catalogue and source from versioned YAML under
-`data/catalog`. The `sync` verb accepts explicit overrides but can be sent with
-both paths omitted, so the terminal can refresh the Git list from public data
-without a credential prompt. The CLI adds `channels` to list persisted
+The original slice resolved a default catalogue and source from versioned YAML
+under `data/catalog`, so `sync` could omit both paths. R60 removes that
+behaviour: the user now adds a list in the app and the sync names its source
+explicitly. The CLI adds `channels` to list persisted
 channels, `list` to summarise topics in one channel or across channels, and
 `show` to reconstruct one thread with its parent links. These commands send
 typed requests through the existing in-process engine contract and print
@@ -35,8 +37,9 @@ a second reading path.
 
 ## Consequences
 
-A user can follow the Git list immediately after opening a profile, while an
-explicit catalogue still supports another mirror or a test fixture. The engine
+The original slice let a user follow the Git list immediately after opening a
+profile. Under R60 that list is no longer present until the user adds it, while
+an explicit catalogue still supports another mirror or a test fixture. The engine
 remains the only owner of catalogue resolution and trust checks, so the CLI and
 GUI stay thin front-ends. Because the read path has no credential dependency,
 its tests remain deterministic and the GUI can be built on the same verbs

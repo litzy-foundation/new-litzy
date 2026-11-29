@@ -1,42 +1,8 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:io';
 
+import 'package:protocol/protocol.dart';
 import 'package:yaml/yaml.dart';
-
-/// One public list reachable without an email account.
-final class ListSource {
-  /// Creates a catalogue entry.
-  const ListSource({
-    required this.id,
-    required this.label,
-    required this.listId,
-    required this.nntpHost,
-    required this.nntpPort,
-    required this.newsgroup,
-    required this.inboxBaseUrl,
-  });
-
-  /// Stable local identifier of the list.
-  final String id;
-
-  /// Human-readable label.
-  final String label;
-
-  /// RFC 2369 list identifier used by the trust chain.
-  final String listId;
-
-  /// NNTP host, or an empty string when only public-inbox is available.
-  final String nntpHost;
-
-  /// NNTP port.
-  final int nntpPort;
-
-  /// Newsgroup mapped to this list, or empty when unavailable.
-  final String newsgroup;
-
-  /// Base URL of the public-inbox mirror, or empty when unavailable.
-  final String inboxBaseUrl;
-}
 
 /// Reports a catalogue that does not match the required schema.
 final class CatalogException implements Exception {
@@ -53,7 +19,7 @@ final class CatalogException implements Exception {
 /// Loads the declarative source catalogue from YAML under `data/`.
 final class CatalogLoader {
   /// Reads and validates the catalogue at [path].
-  static List<ListSource> load(String path) {
+  static List<SourceDefinition> load(String path) {
     final file = File(path);
     if (!file.existsSync()) {
       throw CatalogException('source catalogue not found at $path');
@@ -69,7 +35,7 @@ final class CatalogLoader {
     return sources.map(_parse).toList();
   }
 
-  static ListSource _parse(Object? value) {
+  static SourceDefinition _parse(Object? value) {
     if (value is! YamlMap) {
       throw const CatalogException('invalid source entry');
     }
@@ -81,7 +47,7 @@ final class CatalogLoader {
     }
     final nntp = protocols['nntp'];
     final inbox = protocols['public_inbox'];
-    return ListSource(
+    return SourceDefinition(
       id: id,
       label: value['label'] as String? ?? id,
       listId: listId,

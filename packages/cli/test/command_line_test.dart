@@ -184,15 +184,14 @@ void main() {
     );
   });
 
-  test('sync can use the default catalogue and source', () {
-    final parsed = parseCommandLine(['--database', 'p.db', 'sync']);
-    final command = parsed.command as SyncCommand;
-
-    expect(command.cataloguePath, isNull);
-    expect(command.sourceId, isNull);
+  test('sync requires an explicit source', () {
+    expect(
+      () => parseCommandLine(['--database', 'p.db', 'sync']),
+      throwsA(isA<CliUsageException>()),
+    );
   });
 
-  test('sync accepts an explicit source with the default catalogue', () {
+  test('sync accepts an explicit source from the profile', () {
     final parsed = parseCommandLine([
       '--database',
       'p.db',
@@ -224,6 +223,108 @@ void main() {
   test('show needs a thread root', () {
     expect(
       () => parseCommandLine(['--database', 'p.db', 'show']),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
+  test('discover needs only an email address', () {
+    final parsed = parseCommandLine(['discover', 'user@example.com']);
+
+    expect(parsed.databasePath, isNull);
+    expect(
+      (parsed.command as DiscoverCommand).emailAddress,
+      'user@example.com',
+    );
+  });
+
+  test('connect needs an email address and accepts a database', () {
+    final parsed = parseCommandLine([
+      '--database',
+      'p.db',
+      'connect',
+      'user@example.com',
+    ]);
+
+    expect(parsed.databasePath, 'p.db');
+    expect((parsed.command as ConnectCommand).emailAddress, 'user@example.com');
+  });
+
+  test('the connect command never accepts a password option', () {
+    expect(
+      () => parseCommandLine([
+        '--database',
+        'p.db',
+        'connect',
+        'user@example.com',
+        '--password',
+        'secret',
+      ]),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
+  test('sources and remove-source manage the lists of a profile', () {
+    final listed = parseCommandLine(['--database', 'p.db', 'sources']);
+    final removed = parseCommandLine([
+      '--database',
+      'p.db',
+      'remove-source',
+      'git',
+    ]);
+
+    expect(listed.command, isA<ListSourcesCommand>());
+    expect((removed.command as RemoveSourceCommand).sourceId, 'git');
+    expect(
+      () => parseCommandLine(['--database', 'p.db', 'remove-source']),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
+  test('add-source collects a user-owned public list', () {
+    final parsed = parseCommandLine([
+      '--database',
+      'p.db',
+      'add-source',
+      '--id',
+      'git',
+      '--label',
+      'Git',
+      '--list-id',
+      'git@vger.kernel.org',
+      '--inbox-url',
+      'https://mirror.example.invalid/git/',
+    ]);
+
+    final source = (parsed.command as AddSourceCommand).definition;
+    expect(source.id, 'git');
+    expect(source.label, 'Git');
+    expect(source.listId, 'git@vger.kernel.org');
+    expect(source.inboxBaseUrl, 'https://mirror.example.invalid/git/');
+    expect(source.nntpPort, 119);
+  });
+
+  test('add-source rejects a definition without a usable endpoint', () {
+    expect(
+      () => parseCommandLine([
+        '--database',
+        'p.db',
+        'add-source',
+        '--id',
+        'git',
+        '--label',
+        'Git',
+        '--list-id',
+        'git@vger.kernel.org',
+      ]),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
+  test('accounts takes no argument', () {
+    final parsed = parseCommandLine(['--database', 'p.db', 'accounts']);
+    expect(parsed.command, isA<AccountsCommand>());
+    expect(
+      () => parseCommandLine(['--database', 'p.db', 'accounts', 'extra']),
       throwsA(isA<CliUsageException>()),
     );
   });

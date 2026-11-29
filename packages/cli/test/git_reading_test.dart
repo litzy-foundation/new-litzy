@@ -2,16 +2,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:test/test.dart';
 
 Directory _litzyRoot() {
+  final resources = SeparatorResources.current;
+  final manifestName = resources.text(SeparatorKeys.resourceWorkspaceManifest);
+  final cliMarker = resources.text(SeparatorKeys.resourceWorkspaceCliMarker);
   var directory = Directory.current;
   while (true) {
     final manifest = File(
-      '${directory.path}${Platform.pathSeparator}pubspec.yaml',
+      '${directory.path}${Platform.pathSeparator}$manifestName',
     );
     if (manifest.existsSync() &&
-        manifest.readAsStringSync().contains('- packages/cli')) {
+        manifest.readAsStringSync().contains(cliMarker)) {
       return directory;
     }
     final parent = directory.parent;
@@ -27,9 +31,12 @@ String _fixture(String name) => File(
 ).readAsStringSync();
 
 File _catalogue(Directory directory, String name, int port) {
+  final portMarker = SeparatorResources.current.text(
+    SeparatorKeys.fixturesPortMarker,
+  );
   final target = File('${directory.path}${Platform.pathSeparator}$name');
   target.writeAsStringSync(
-    _fixture(name).replaceAll('__PORT__', port.toString()),
+    _fixture(name).replaceAll(portMarker, port.toString()),
   );
   return target;
 }
@@ -48,20 +55,42 @@ List<Object?> _jsonList(Object? text, String key) =>
     _jsonObject(text)[key] as List<Object?>;
 
 Future<ServerSocket> _startNntpFixture() async {
+  final resources = SeparatorResources.current;
+  final headerSeparator = resources.text(SeparatorKeys.textColon);
+  final terminator = resources.text(SeparatorKeys.nntpTerminator);
+  final groupCommand = resources
+      .template(SeparatorKeys.nntpCommandGroup, <String, Object>{'name': ''})
+      .trim()
+      .split(TextTokens.space)
+      .first;
+  final overviewCommand = resources
+      .template(SeparatorKeys.nntpCommandOverview, <String, Object>{
+        'range': '',
+      })
+      .trim()
+      .split(TextTokens.space)
+      .first;
+  final articleCommand = resources
+      .template(SeparatorKeys.nntpCommandArticle, <String, Object>{
+        'message_id': '',
+      })
+      .trim()
+      .split(TextTokens.space)
+      .first;
   final lines = const LineSplitter().convert(_fixture('git_nntp_article.eml'));
   final messageId = lines
       .firstWhere((line) => line.startsWith('Message-ID:'))
-      .split(':')
+      .split(headerSeparator)
       .last
       .trim();
   final subject = lines
       .firstWhere((line) => line.startsWith('Subject:'))
-      .split(':')
+      .split(headerSeparator)
       .last
       .trim();
   final from = lines
       .firstWhere((line) => line.startsWith('From:'))
-      .split(':')
+      .split(headerSeparator)
       .last
       .trim();
   final fieldSeparator = String.fromCharCode(9);
@@ -86,9 +115,9 @@ Future<ServerSocket> _startNntpFixture() async {
             ? rawLine.substring(0, rawLine.length - 1)
             : rawLine;
         if (line.isEmpty) continue;
-        if (line.startsWith('GROUP')) {
+        if (line.startsWith(groupCommand)) {
           send('211 1 1 1 lore.git');
-        } else if (line.startsWith('XOVER')) {
+        } else if (line.startsWith(overviewCommand)) {
           send('224 overview information follows');
           send(
             [
@@ -101,13 +130,13 @@ Future<ServerSocket> _startNntpFixture() async {
               '',
             ].join(fieldSeparator),
           );
-          send('.');
-        } else if (line.startsWith('ARTICLE')) {
+          send(terminator);
+        } else if (line.startsWith(articleCommand)) {
           send('220 article follows');
           for (final articleLine in lines) {
             send(articleLine);
           }
-          send('.');
+          send(terminator);
         } else {
           send('500 unknown command');
         }
@@ -208,7 +237,13 @@ void main() {
       server.port,
     );
 
-    final synced = await harness.run(['sync', '--catalogue', catalogue.path]);
+    final synced = await harness.run([
+      'sync',
+      '--catalogue',
+      catalogue.path,
+      '--source',
+      'git',
+    ]);
     final listed = await harness.run(['list']);
     final shown = await harness.run(['show', 'm1@example.invalid']);
 

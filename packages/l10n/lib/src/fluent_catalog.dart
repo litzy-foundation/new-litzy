@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
 import 'dart:convert';
 
+import 'package:core/core.dart';
+
 import 'fluent_parse_exception.dart';
 import 'missing_message_exception.dart';
 import 'missing_placeholder_exception.dart';
@@ -14,11 +16,15 @@ import 'missing_placeholder_exception.dart';
 final class FluentCatalog {
   FluentCatalog._(this._messages);
 
-  static final RegExp _entry = RegExp(r'^\s*([a-z][a-z0-9-]*)\s*=\s*(.*)$');
-  static final RegExp _placeholder = RegExp(
-    r'\{\s*\$\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}',
+  static final RegExp _entry = SeparatorResources.current.pattern(
+    SeparatorKeys.regexFluentEntry,
   );
-  static const String _commentPrefix = '#';
+  static final RegExp _placeholder = SeparatorResources.current.pattern(
+    SeparatorKeys.regexFluentPlaceholder,
+  );
+  static final String _commentPrefix = SeparatorResources.current.text(
+    SeparatorKeys.fluentCommentPrefix,
+  );
 
   final Map<String, String> _messages;
 

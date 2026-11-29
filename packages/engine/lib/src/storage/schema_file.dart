@@ -8,28 +8,45 @@ library;
 
 import 'dart:io';
 
+import 'package:core/core.dart';
+
 /// Reads the statements from `schema.sql` shipped with the engine package.
 final class SchemaFile {
   const SchemaFile._();
 
   /// File name of the schema beside the engine package sources.
-  static const String name = 'schema.sql';
+  static String get name =>
+      SeparatorResources.current.text(SeparatorKeys.sqlSchemaName);
 
   /// Package-relative location used from the workspace root.
-  static const String packageLocation = 'packages/engine/$name';
+  static String get packageLocation => SeparatorResources.current.template(
+    SeparatorKeys.sqlPackageLocationTemplate,
+    {'directory': name},
+  );
 
   /// Sibling package location used when another package owns the working
   /// directory.
-  static const String siblingLocation = '../engine/$name';
+  static String get siblingLocation => SeparatorResources.current.template(
+    SeparatorKeys.sqlSiblingLocationTemplate,
+    {'directory': name},
+  );
+
+  static String? _installedSchema;
+
+  /// Makes [schema] the source of schema text in this isolate.
+  static void install(String schema) => _installedSchema = schema;
+
+  /// Restores filesystem lookup of schema text in this isolate.
+  static void clear() => _installedSchema = null;
 
   /// Separator between statements in the schema file.
-  static const String statementSeparator = ';';
+  static String get statementSeparator =>
+      SeparatorResources.current.text(SeparatorKeys.sqlStatementSeparator);
 
   /// Returns the schema statements in file order.
   static List<String> statements() {
-    final file = _locate();
-    return file
-        .readAsStringSync()
+    final source = _installedSchema ?? _locate().readAsStringSync();
+    return source
         .split(statementSeparator)
         .map((statement) => statement.trim())
         .where((statement) => statement.isNotEmpty)
@@ -37,9 +54,12 @@ final class SchemaFile {
   }
 
   static File _locate() {
+    final parents = SeparatorResources.current.strings(
+      SeparatorKeys.resourceParents,
+    );
     final candidates = <File>[
-      File.fromUri(Platform.script.resolve(name)),
-      File.fromUri(Platform.script.resolve('../$name')),
+      for (final parent in parents.take(2))
+        File.fromUri(Platform.script.resolve('$parent$name')),
       File(name),
       File(packageLocation),
       File(siblingLocation),

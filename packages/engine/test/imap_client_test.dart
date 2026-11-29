@@ -6,6 +6,13 @@ import 'package:test/test.dart';
 
 import 'imap_fixture.dart';
 
+String _quoted(String value) {
+  final wrapper = SeparatorResources.current.text(
+    SeparatorKeys.imapQuoteWrapper,
+  );
+  return '$wrapper$value$wrapper';
+}
+
 const String _listMessage = '''
 Message-ID: <list@example.invalid>
 List-Id: <git@vger.kernel.org>
@@ -70,13 +77,19 @@ void main() {
     ]);
     expect(snapshot.first.listId, 'git@vger.kernel.org');
     expect(snapshot.last.listId, isNull);
+    final separators = SeparatorResources.current;
     expect(
       fixture.actions,
       containsAll([
-        'CAPABILITY',
-        'LOGIN "USER@EXAMPLE.INVALID" "CORRECT PASSWORD"',
-        'SELECT "INBOX"',
-        'UID SEARCH ALL',
+        separators.text(SeparatorKeys.imapCommandCapability),
+        separators.template(SeparatorKeys.imapCommandLogin, {
+          'username': _quoted('USER@EXAMPLE.INVALID'),
+          'password': _quoted('CORRECT PASSWORD'),
+        }),
+        separators.template(SeparatorKeys.imapCommandSelect, {
+          'mailbox': _quoted('INBOX'),
+        }),
+        separators.text(SeparatorKeys.imapCommandUidSearchAll),
       ]),
     );
   });
@@ -128,6 +141,43 @@ void main() {
       ),
     );
     expect(fixture.actions, isNot(contains('SELECT "INBOX"')));
+  });
+
+  test('a wrong password is rejected without being recorded', () async {
+    final fixture = ImapFixture(
+      messages: const [FixtureMessage('1', _listMessage)],
+      expectedPassword: 'correct password',
+    );
+    await fixture.start();
+    addTearDown(fixture.close);
+    final client = ImapClient(
+      host: '127.0.0.1',
+      port: fixture.port,
+      username: 'user@example.invalid',
+      password: 'wrong password',
+      security: ImapTransportSecurity.loopbackPlain,
+    );
+
+    await expectLater(
+      client.connect(),
+      throwsA(
+        isA<ImapException>().having(
+          (error) => error.code,
+          'code',
+          'authentication_failed',
+        ),
+      ),
+    );
+    expect(fixture.rejectedLogins, 1);
+    final separators = SeparatorResources.current;
+    expect(
+      fixture.actions,
+      contains(separators.text(SeparatorKeys.imapCommandLoginVerb)),
+    );
+    expect(
+      fixture.actions.join(separators.text(SeparatorKeys.imapCommandSeparator)),
+      isNot(contains('wrong password')),
+    );
   });
 
   test('mailbox actions use RFC commands and respect capabilities', () async {

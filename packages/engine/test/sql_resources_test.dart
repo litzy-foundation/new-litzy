@@ -81,7 +81,14 @@ void main() {
       )) {
         continue;
       }
-      final normalized = file.path.replaceAll(r'\', '/');
+      final normalized = file.path.replaceAll(
+        SeparatorResources.current.text(
+          SeparatorKeys.resourcePathWindowsSeparator,
+        ),
+        SeparatorResources.current.text(
+          SeparatorKeys.resourcePathPosixSeparator,
+        ),
+      );
       if (normalized.contains('/.dart_tool/') ||
           normalized.contains('/build/') ||
           normalized.contains('/ephemeral/') ||

@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
+import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
 import '../storage/channel_record.dart';
@@ -7,7 +8,6 @@ import '../storage/local_database.dart';
 import '../storage/sync_cursor.dart';
 import 'catalog.dart';
 import 'channel_mapper.dart';
-import 'default_catalogue.dart';
 import 'list_message_ingestor.dart';
 import 'nntp_client.dart';
 import 'public_inbox_client.dart';
@@ -29,37 +29,38 @@ final class ModeCSyncService {
   /// Folder that receives the raw message content.
   final BlobStore blobs;
 
-  /// Fetches new messages for [sourceId] from [cataloguePath] and persists them.
+  /// Fetches new messages for the explicit [sourceId] and persists them.
   ///
-  /// The stored cursor decides what is new. It advances only after the batch
-  /// commits, so a rejected message can be fetched again on the next sync.
+  /// A [cataloguePath] is accepted only for fixtures and import tests. A
+  /// production sync resolves the source the user added to the profile, as
+  /// required by R60. The stored cursor decides what is new and advances only
+  /// after the batch commits.
   Future<SyncResponse> sync(
     String id,
     String? cataloguePath,
     String? sourceId,
   ) async {
-    final String path;
-    final String selectedSource;
-    if (cataloguePath == null || sourceId == null) {
-      final defaults = DefaultCatalogue.resolve();
-      path = cataloguePath ?? defaults.cataloguePath;
-      selectedSource = sourceId ?? defaults.sourceId;
-    } else {
-      path = cataloguePath;
-      selectedSource = sourceId;
+    if (sourceId == null || sourceId.trim().isEmpty) {
+      throw const ListMessageIngestException(
+        'source_required',
+        'sync requires an explicit source',
+      );
     }
-    final sources = CatalogLoader.load(path);
-    ListSource? source;
-    for (final candidate in sources) {
-      if (candidate.id == selectedSource) {
-        source = candidate;
-        break;
+    SourceDefinition? source;
+    if (cataloguePath != null) {
+      for (final candidate in CatalogLoader.load(cataloguePath)) {
+        if (candidate.id == sourceId) {
+          source = candidate;
+          break;
+        }
       }
+    } else {
+      source = database.userSourceOf(sourceId);
     }
     if (source == null) {
       throw ListMessageIngestException(
         'unknown_source',
-        'source $selectedSource is not in the catalogue',
+        'source $sourceId is not available in the profile',
       );
     }
     final channel = ChannelMapper.fromSource(source);
@@ -81,13 +82,18 @@ final class ModeCSyncService {
     ChannelRecord channel,
     SyncCursor cursor,
   ) async {
-    final pieces = channel.endpoint.split('/');
-    final authority = pieces.first.split(':');
+    final pathSeparator = SeparatorResources.current.text(
+      SeparatorKeys.uriPathSeparator,
+    );
+    final pieces = channel.endpoint.split(pathSeparator);
+    final authority = pieces.first.split(
+      SeparatorResources.current.text(SeparatorKeys.uriAuthoritySeparator),
+    );
     final host = authority.first;
     final port = authority.length > 1
         ? int.tryParse(authority.last) ?? 119
         : 119;
-    final newsgroup = pieces.sublist(1).join('/');
+    final newsgroup = pieces.sublist(1).join(pathSeparator);
     final client = NntpClient(host, port);
     try {
       await client.connect();

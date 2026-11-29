@@ -1,0 +1,190 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Structural separators and markers. R57 and ADR-0028.
+
+version: 1
+
+control:
+  line_feed_code_unit: 10
+  carriage_return_code_unit: 13
+  horizontal_tab_code_unit: 9
+  null_code_unit: 0
+
+text:
+  space: ' '
+  quote_marker: '>'
+  angle_open: '<'
+  angle_close: '>'
+  at_sign: '@'
+  colon: ':'
+  hyphen: '-'
+  plus: '+'
+  comma: ','
+  missing_prefix: 'litzy-missing-'
+  group_identifier: 'litzy-thread-group'
+  localhost: 'localhost'
+
+format:
+  template_open: '{'
+  template_close: '}'
+  key_value_separator: '='
+
+resource:
+  file: 'data/format/separators.yaml'
+  parents: ['', '../', '../../', '../../../']
+  workspace_manifest: 'pubspec.yaml'
+  workspace_cli_marker: '- packages/cli'
+  path_windows_separator: '\'
+  path_posix_separator: '/'
+  asset_path_separator: '/'
+  package_directory_name: 'packages'
+  engine_package_name: 'engine'
+  app_asset_directory: 'assets'
+
+theme:
+  color_prefix: '#'
+  hex_prefix: '0x'
+
+cli:
+  option_prefix: '--'
+  option_prefix_length: 2
+  messages_path_template: '{parent}data/l10n/en.ftl'
+  add_source_command: 'add-source'
+  remove_source_command: 'remove-source'
+  source_options:
+    id: 'id'
+    label: 'label'
+    list_id: 'list-id'
+    nntp_host: 'nntp-host'
+    nntp_port: 'nntp-port'
+    newsgroup: 'newsgroup'
+    inbox_url: 'inbox-url'
+
+profile:
+  default_blobs_folder: 'blobs'
+  blob_file_extension: '.eml.gz'
+
+regex:
+  whitespace: '\s+'
+  hostname: '^[a-z0-9-]+(\.[a-z0-9-]+)+$'
+  numeric_uid: '^\d+$'
+  message_id_strip: '[<>\s]'
+  message_id: '<[^>]+>'
+  thread_reply_prefix: '^\s*(re|fwd|fw)(\[\d+\])?:\s*'
+  diff_hunk_header: '^@@ -\d+(,\d+)? \+\d+(,\d+)? @@'
+  diff_index_line: '^(diff --git|index [0-9a-f]+\.\.[0-9a-f]+|new file mode|deleted file mode|GIT binary patch)'
+  diff_file_header: '^(\-{3}|\+{3}) (\S+/\S+)'
+  imap_uid: '\bUID\s+(\d+)'
+  imap_capability: 'CAPABILITY\s+([^\]]+)'
+  imap_brackets: '[\[\]]'
+  imap_literal_length: '\{(\d+)\+?\}$'
+  fluent_entry: '^\s*([a-z][a-z0-9-]*)\s*=\s*(.*)$'
+  fluent_placeholder: '\{\s*\$\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}'
+
+uri:
+  path_separator: '/'
+  authority_separator: ':'
+  parent_path_marker: '..'
+  domain_label_separator: '.'
+
+mail:
+  header_body_separator: ''
+  mbox_from_prefix: 'From '
+  escaped_from_prefix: '>From '
+  maildir_cur: 'cur'
+  maildir_new: 'new'
+  hidden_file_prefix: '.'
+  reply_prefix: 'Re:'
+  reply_template: 'Re: {subject}'
+  attribution_template: 'On {sender} wrote:'
+  draft_id_prefix: 'draft:'
+
+nntp:
+  default_port: 119
+  empty_command: ''
+  command_group: 'GROUP {name}'
+  command_overview: 'XOVER {range}'
+  command_article: 'ARTICLE {message_id}'
+  header_body_separator: ''
+  terminator: '.'
+  dot_stuffing_prefix: '..'
+  endpoint_template: '{host}:{port}/{newsgroup}'
+
+imap:
+  greeting_ok: '* OK'
+  greeting_preauth: '* PREAUTH'
+  search_prefix: '* SEARCH'
+  untagged_prefix: '* '
+  status_ok: 'OK'
+  tag_prefix: 'L'
+  command_separator: ' '
+  uid_list_separator: ','
+  capability_move: 'MOVE'
+  capability_uidplus: 'UIDPLUS'
+  flag_deleted: '(\Deleted)'
+  flag_seen: '(\Seen)'
+  command_capability: 'CAPABILITY'
+  command_login_verb: 'LOGIN'
+  command_login: 'LOGIN {username} {password}'
+  command_uid_search_all: 'UID SEARCH ALL'
+  command_uid_fetch: 'UID FETCH {uids} (UID RFC822)'
+  command_create: 'CREATE {mailbox}'
+  command_uid_move: 'UID MOVE {uids} {mailbox}'
+  command_uid_copy: 'UID COPY {uids} {mailbox}'
+  command_uid_store_deleted: 'UID STORE {uids} +FLAGS (\Deleted)'
+  command_uid_store_seen: 'UID STORE {uids} +FLAGS (\Seen)'
+  command_uid_expunge: 'UID EXPUNGE {uids}'
+  command_select: 'SELECT {mailbox}'
+  command_logout: 'LOGOUT'
+  quote_wrapper: '"'
+  quote_escape_source: '\'
+  quote_escape_target: '\\'
+  quote_escaped_wrapper: '\"'
+  literal_suffix_bytes: [41, 13, 10]
+
+public_inbox:
+  default_atom_path: 'new.atom'
+  thread_path_suffix: '/t.mbox.gz'
+
+discovery:
+  doctype_marker: '<!doctype'
+  autoconfig_subdomain_template: 'autoconfig.{domain}'
+  autodiscover_subdomain_template: 'autodiscover.{domain}'
+  srv_imap_template: '_imaps._tcp.{domain}'
+  srv_smtp_template: '_submission._tcp.{domain}'
+  derived_imap_template: 'imap.{domain}'
+  derived_smtp_template: 'smtp.{domain}'
+  autoconfig_well_known_path: '/.well-known/autoconfig/mail/config-v1.1.xml'
+  autoconfig_mail_path: '/mail/config-v1.1.xml'
+  autodiscover_path: '/autodiscover/autodiscover.xml'
+
+dns:
+  system_config_path: '/etc/resolv.conf'
+  nameserver_marker: 'nameserver'
+  name_terminator_byte: 0
+
+purge:
+  digest_record_separator: '|'
+
+sql:
+  directory_name: 'sql'
+  extension: '.sql'
+  package_location_template: 'packages/engine/{directory}'
+  sibling_location_template: '../engine/{directory}'
+  schema_name: 'schema.sql'
+  destination_marker: '{{destination}}'
+  quote: "'"
+  escaped_quote: "''"
+  statement_separator: ';'
+  invalid_key_separators: ['/', '\']
+
+fluent:
+  comment_prefix: '#'
+
+fixtures:
+  port_marker: '__PORT__'
+
+test:
+  mailbox_action_prefix_move: 'move'
+  mailbox_action_prefix_seen: 'seen'
+  mailbox_action_prefix_expunge: 'expunge'
+  mailbox_action_field_separator: ':'

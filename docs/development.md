@@ -26,8 +26,24 @@ file for PostgreSQL, MinIO or other services is not part of this repository.
 | `dart run melos run test:protocol` | Run only the tests of `protocol` |
 | `dart run melos run test:engine` | Run only the tests of `engine` |
 | `dart run melos run test:binary` | Build and launch the CLI and Linux GUI binaries |
+| `dart run melos run prepare:app_assets` | Copy the standalone engine SQL files into the client bundle |
 | `dart run melos run build:gui-linux` | Build the Linux GUI binary used by acceptance |
+| `dart run melos run test:binary:gui` | Launch the compiled Linux GUI against a temporary profile |
+| `dart run melos run build:gui-linux:release` | Build the distributable Linux GUI binary |
 | `dart run melos run format` | Format all Dart sources |
+
+The `release` workflow builds distributables for Linux, macOS, Windows,
+Android and iOS from a version tag. It follows the target matrix of the `ci`
+workflow and never places a credential in an argument, environment value, file
+or log.
+
+To try the Linux client locally before running the full suite, build it and
+launch the compiled binary against a temporary real profile with the two
+commands above. The acceptance step reads the machine-readable markers from
+the real executable, so a successful run proves that the packaged client
+starts, loads its declarative assets and opens an engine-backed profile. A
+manual run can use the same binary with `LITZY_PROFILE_PATH` pointing at a
+local database.
 
 ## Test discipline
 
@@ -40,7 +56,16 @@ No test deletes local user data. Binary acceptance lives in `binary_test`
 directories so the normal Dart and Flutter suites do not launch a binary before
 it has been built. SQL statements live in standalone `.sql` resources under
 `packages/engine/sql`, and a guard reads its detection patterns from
-`data/quality/sql_guard.yaml`.
+`data/quality/sql_guard.yaml`. Structural separators and markers live in
+`data/format/separators.yaml`, and the guard in
+`data/quality/separator_guard.yaml` rejects a new structural literal in Dart
+source. Packaged clients load both resources as assets and inject their text
+into the engine isolate. The client asset preparation step copies the engine
+SQL files into an ignored directory under `packages/app/assets`, because a
+Flutter asset key with a parent path is copied outside the bundle. Every build
+and acceptance script runs that step first, and the analysis script runs it
+before Flutter reads the manifest, so the engine files remain the single source
+of truth.
 
 ## Code standards
 

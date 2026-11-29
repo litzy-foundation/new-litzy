@@ -1,12 +1,14 @@
 name: app
 description: Adaptive Flutter client that reads Litzy lists through the embedded engine.
 publish_to: none
+version: 1.0.0+1
 resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
   flutter:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
   core:
     path: ../core
   engine:
@@ -17,9 +19,13 @@ dependencies:
   path_provider: ^2.1.5
   protocol:
     path: ../protocol
+  security:
+    path: ../security
   yaml: ^3.1.4
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 flutter:
   uses-material-design: true
@@ -31,3 +37,8 @@ flutter:
     - data/app/profile.yaml
     - data/access/policy.yaml
     - data/quality/control_character_guard.yaml
+    - data/fixtures/git_public_inbox_thread.mbox
+    - data/fixtures/catalog.yaml
+    - data/format/separators.yaml
+    - assets/engine/
+    - assets/engine/sql/

@@ -26,7 +26,15 @@ parameters and the loader that reads a resource. No Dart string contains SQL
 text. The engine loads schema and statements by key at startup or before a
 query, and a test rejects SQL keywords embedded in Dart source. Dynamic query
 shapes use named fragments from `.sql` resources rather than assembled string
-literals.
+literals. A packaged client supplies the same texts through an injected
+resource set because a mobile bundle has no developer workspace path for the
+filesystem loader to search. A packaged client cannot declare the engine files
+directly: a Flutter asset key containing a parent path is copied outside the
+asset bundle and is then missing at runtime. The build prepares an ignored
+copy of the same standalone files under the application package, and the
+application loads those files by declared asset keys. The engine files remain
+the single source of truth, and a preparation step runs before every build and
+acceptance run.
 
 ## Consequences
 
@@ -36,4 +44,14 @@ single source of truth. The guard test turns the convention into a merge
 condition, so a regression fails analysis or tests rather than review alone.
 The audit in S14 found statements in the local database and in two engine
 tests; all now load from `packages/engine/sql`. The SQL part of P15 is closed,
-while the wider literal question Q8 stays open.
+while the wider literal question Q8 stays open. Mobile acceptance exposed the
+packaging gap: the simulator had no checkout for the filesystem candidates, so
+the front-end now loads the SQL assets and injects them into both the UI and
+engine isolates. The first rebuilt desktop binary repeated the failure because
+its manifest keys contained a parent path while the files were copied outside
+`flutter_assets`; the generated application assets remove that mismatch. The
+same packaged clients install the separator resource before deriving any asset
+key from it, because the keys themselves come from that resource. The analysis
+script also prepares the generated assets, so a clean checkout has the declared
+directories before Flutter reads the manifest. P26 tracks the packaging gap
+until Android and iOS CI are green.

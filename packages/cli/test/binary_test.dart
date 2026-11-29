@@ -7,14 +7,17 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 Directory _litzyRoot() {
+  final resources = SeparatorResources.current;
+  final manifestName = resources.text(SeparatorKeys.resourceWorkspaceManifest);
+  final cliMarker = resources.text(SeparatorKeys.resourceWorkspaceCliMarker);
   var directory = Directory.current;
   while (true) {
-    if (File('${directory.path}${Platform.pathSeparator}pubspec.yaml')
-        .existsSync()) {
-      final workspace = File(
-        '${directory.path}${Platform.pathSeparator}pubspec.yaml',
-      ).readAsStringSync();
-      if (workspace.contains('- packages/cli')) return directory;
+    final manifest = File(
+      '${directory.path}${Platform.pathSeparator}$manifestName',
+    );
+    if (manifest.existsSync()) {
+      final workspace = manifest.readAsStringSync();
+      if (workspace.contains(cliMarker)) return directory;
     }
     final parent = directory.parent;
     if (parent.path == directory.path) break;
@@ -34,6 +37,27 @@ Map<String, Object?> _jsonObject(Object? text) =>
     jsonDecode(text! as String) as Map<String, Object?>;
 
 Future<ServerSocket> _startNntpServer() async {
+  final resources = SeparatorResources.current;
+  final terminator = resources.text(SeparatorKeys.nntpTerminator);
+  final groupCommand = resources
+      .template(SeparatorKeys.nntpCommandGroup, <String, Object>{'name': ''})
+      .trim()
+      .split(TextTokens.space)
+      .first;
+  final overviewCommand = resources
+      .template(SeparatorKeys.nntpCommandOverview, <String, Object>{
+        'range': '',
+      })
+      .trim()
+      .split(TextTokens.space)
+      .first;
+  final articleCommand = resources
+      .template(SeparatorKeys.nntpCommandArticle, <String, Object>{
+        'message_id': '',
+      })
+      .trim()
+      .split(TextTokens.space)
+      .first;
   final server = await ServerSocket.bind('127.0.0.1', 0);
   server.listen((socket) {
     void send(String line) =>
@@ -47,15 +71,15 @@ Future<ServerSocket> _startNntpServer() async {
         final line = buffer.substring(0, index).trim();
         buffer = buffer.substring(index + 1);
         if (line.isEmpty) continue;
-        if (line.startsWith('GROUP')) {
+        if (line.startsWith(groupCommand)) {
           send('211 1 1 1 lore.git');
-        } else if (line.startsWith('XOVER')) {
+        } else if (line.startsWith(overviewCommand)) {
           send('224 overview information follows');
           send(
             '1${TextTokens.horizontalTab}subject${TextTokens.horizontalTab}author${TextTokens.horizontalTab}date${TextTokens.horizontalTab}<m1@example.invalid>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
           );
-          send('.');
-        } else if (line.startsWith('ARTICLE')) {
+          send(terminator);
+        } else if (line.startsWith(articleCommand)) {
           send('220 article follows');
           send('Message-ID: <m1@example.invalid>');
           send('List-Id: <git@vger.kernel.org>');
@@ -63,7 +87,7 @@ Future<ServerSocket> _startNntpServer() async {
           send('From: Author <author@example.invalid>');
           send('');
           send('first body line');
-          send('.');
+          send(terminator);
         } else {
           send('500 unknown command');
         }

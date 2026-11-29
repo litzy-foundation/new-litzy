@@ -159,4 +159,78 @@ final class SqlKeys {
 
   /// Reads one connected account by identifier.
   static const String selectAccount = 'select_account.sql';
+
+  /// Reads every connected account in stable order.
+  static const String selectAccounts = 'select_accounts.sql';
+
+  /// Stores or replaces one user-added list definition.
+  static const String upsertUserSource = 'upsert_user_source.sql';
+
+  /// Reads one user-added list definition by identifier.
+  static const String selectUserSource = 'select_user_source.sql';
+
+  /// Reads every user-added list definition in stable order.
+  static const String selectUserSources = 'select_user_sources.sql';
+
+  /// Removes one user-added list definition.
+  static const String deleteUserSource = 'delete_user_source.sql';
+
+  /// Every declared key in loading order.
+  static const List<String> values = <String>[
+    setJournalMode,
+    readJournalMode,
+    setBusyTimeout,
+    readBusyTimeout,
+    messagesTableInfo,
+    addQuarantinedColumn,
+    addIsReadColumn,
+    addStarredColumn,
+    beginImmediate,
+    commit,
+    rollback,
+    insertMessage,
+    insertMessageFts,
+    selectMessageIds,
+    upsertChannel,
+    selectChannelById,
+    selectChannels,
+    selectThreadSummaries,
+    selectMessageById,
+    upsertDraft,
+    selectDraft,
+    selectChecksum,
+    updateTriageRead,
+    updateTriageStarred,
+    updateTriageBoth,
+    selectTriage,
+    createLegacyBlobs,
+    insertLegacyBlob,
+    selectLegacyBlobs,
+    dropLegacyBlobs,
+    selectTableNames,
+    upsertSyncCursor,
+    selectSyncCursor,
+    writeInvalidCursor,
+    upsertListPolicy,
+    selectPolicyAction,
+    selectPolicyFolder,
+    insertPurgePreparation,
+    selectPreparationDigest,
+    selectPreparationConsumed,
+    consumePreparation,
+    quarantineMessage,
+    insertQuarantineEntry,
+    selectQuarantinedIds,
+    selectSubtree,
+    searchMessages,
+    countMessages,
+    vacuumInto,
+    upsertAccount,
+    selectAccount,
+    selectAccounts,
+    upsertUserSource,
+    selectUserSource,
+    selectUserSources,
+    deleteUserSource,
+  ];
 }

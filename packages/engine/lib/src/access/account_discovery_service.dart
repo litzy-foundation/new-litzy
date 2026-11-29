@@ -32,10 +32,14 @@ final class AccountDiscoveryService {
   /// Port that reads DNS service records.
   final DnsSrvResolver dns;
 
+  RegExp get _hostname =>
+      SeparatorResources.current.pattern(SeparatorKeys.regexHostname);
+
   /// Derives endpoints for [emailAddress] in the fixed order of trust.
   Future<DiscoveredAccount> discover(String emailAddress) async {
     final (:localPart, :domain) = _emailParts(emailAddress);
-    final address = '$localPart@$domain';
+    final address = '$localPart${TextTokens.atSign}$domain';
+    final resources = SeparatorResources.current;
 
     for (final source in const [
       AccountEndpointSource.autoconfigWellKnown,
@@ -43,11 +47,14 @@ final class AccountDiscoveryService {
     ]) {
       final host = source == AccountEndpointSource.autoconfigWellKnown
           ? domain
-          : 'autoconfig.$domain';
+          : resources.template(
+              SeparatorKeys.discoveryAutoconfigSubdomainTemplate,
+              {'domain': domain},
+            );
       final path = source == AccountEndpointSource.autoconfigWellKnown
-          ? '/.well-known/autoconfig/mail/config-v1.1.xml'
-          : '/mail/config-v1.1.xml';
-      final uri = Uri.https(host, path, {'emailaddress': address});
+          ? resources.text(SeparatorKeys.discoveryAutoconfigWellKnownPath)
+          : resources.text(SeparatorKeys.discoveryAutoconfigMailPath);
+      final uri = _documentUri(host, path, {'emailaddress': address});
       try {
         final document = await _read(uri, host);
         return _parseAutoconfig(document.body, address, source);
@@ -62,10 +69,13 @@ final class AccountDiscoveryService {
       if (_aborts(error)) rethrow;
     }
 
-    final autodiscoverHost = 'autodiscover.$domain';
-    final autodiscoverUri = Uri.https(
+    final autodiscoverHost = resources.template(
+      SeparatorKeys.discoveryAutodiscoverSubdomainTemplate,
+      {'domain': domain},
+    );
+    final autodiscoverUri = _documentUri(
       autodiscoverHost,
-      '/autodiscover/autodiscover.xml',
+      resources.text(SeparatorKeys.discoveryAutodiscoverPath),
       {'Email': address},
     );
     try {
@@ -92,7 +102,9 @@ final class AccountDiscoveryService {
       );
     }
     final finalUri = document.finalUri;
-    if (finalUri.scheme != 'https') {
+    if (finalUri.scheme != 'https' &&
+        !(policy.allowLoopbackPlaintextFixtures &&
+            _isLoopback(finalUri.host))) {
       throw const DiscoveryException(
         'insecure_transport',
         'the document was served over a plaintext transport',
@@ -109,14 +121,16 @@ final class AccountDiscoveryService {
 
   ({String localPart, String domain}) _emailParts(String input) {
     final email = input.trim();
-    final at = email.indexOf('@');
-    if (at <= 0 || at != email.lastIndexOf('@') || at == email.length - 1) {
+    final atSign = TextTokens.atSign;
+    final at = email.indexOf(atSign);
+    if (at <= 0 || at != email.lastIndexOf(atSign) || at == email.length - 1) {
       throw const DiscoveryException(
         'invalid_email',
         'enter one email address with a single at sign',
       );
     }
-    if (TextTokens.containsControlCharacter(email) || email.contains(' ')) {
+    if (TextTokens.containsControlCharacter(email) ||
+        email.contains(TextTokens.space)) {
       throw const DiscoveryException(
         'invalid_email',
         'the email address contains an unsafe character',
@@ -124,9 +138,10 @@ final class AccountDiscoveryService {
     }
     final domain = email.substring(at + 1).toLowerCase();
     final localPart = email.substring(0, at);
-    final labels = domain.split('.');
-    final hostname = RegExp(r'^[a-z0-9-]+(\.[a-z0-9-]+)+$');
-    if (labels.length < 2 || !hostname.hasMatch(domain)) {
+    final labels = domain.split(
+      SeparatorResources.current.text(SeparatorKeys.uriDomainLabelSeparator),
+    );
+    if (labels.length < 2 || !_hostname.hasMatch(domain)) {
       throw const DiscoveryException(
         'invalid_email',
         'the email address has no valid domain',
@@ -213,12 +228,17 @@ final class AccountDiscoveryService {
     String domain,
     String address,
   ) async {
+    final resources = SeparatorResources.current;
     final imapRecords = await dns.resolve(
-      '_imaps._tcp.$domain',
+      resources.template(SeparatorKeys.discoverySrvImapTemplate, {
+        'domain': domain,
+      }),
       timeout: policy.dnsTimeout,
     );
     final smtpRecords = await dns.resolve(
-      '_submission._tcp.$domain',
+      resources.template(SeparatorKeys.discoverySrvSmtpTemplate, {
+        'domain': domain,
+      }),
       timeout: policy.dnsTimeout,
     );
     if (imapRecords.isEmpty || smtpRecords.isEmpty) {
@@ -250,28 +270,34 @@ final class AccountDiscoveryService {
     return DiscoveredAccount(emailAddress: address, imap: imap, smtp: smtp);
   }
 
-  DiscoveredAccount _derived(String domain, String address) =>
-      DiscoveredAccount(
-        emailAddress: address,
-        imap: _endpoint(
-          host: 'imap.$domain',
-          port: 993,
-          transport: AccountTransport.imap,
-          socketType: 'ssl',
-          authentication: 'unspecified',
-          source: AccountEndpointSource.derived,
-          verified: false,
-        ),
-        smtp: _endpoint(
-          host: 'smtp.$domain',
-          port: 465,
-          transport: AccountTransport.smtp,
-          socketType: 'ssl',
-          authentication: 'unspecified',
-          source: AccountEndpointSource.derived,
-          verified: false,
-        ),
-      );
+  DiscoveredAccount _derived(String domain, String address) {
+    final resources = SeparatorResources.current;
+    return DiscoveredAccount(
+      emailAddress: address,
+      imap: _endpoint(
+        host: resources.template(SeparatorKeys.discoveryDerivedImapTemplate, {
+          'domain': domain,
+        }),
+        port: 993,
+        transport: AccountTransport.imap,
+        socketType: 'ssl',
+        authentication: 'unspecified',
+        source: AccountEndpointSource.derived,
+        verified: false,
+      ),
+      smtp: _endpoint(
+        host: resources.template(SeparatorKeys.discoveryDerivedSmtpTemplate, {
+          'domain': domain,
+        }),
+        port: 465,
+        transport: AccountTransport.smtp,
+        socketType: 'ssl',
+        authentication: 'unspecified',
+        source: AccountEndpointSource.derived,
+        verified: false,
+      ),
+    );
+  }
 
   AccountEndpoint _endpoint({
     required String host,
@@ -283,9 +309,15 @@ final class AccountDiscoveryService {
     required bool verified,
   }) {
     final normalizedHost = host.trim().toLowerCase();
-    if (normalizedHost.endsWith('.')) {
+    final labelSeparator = SeparatorResources.current.text(
+      SeparatorKeys.uriDomainLabelSeparator,
+    );
+    if (normalizedHost.endsWith(labelSeparator)) {
       return _endpoint(
-        host: normalizedHost.substring(0, normalizedHost.length - 1),
+        host: normalizedHost.substring(
+          0,
+          normalizedHost.length - labelSeparator.length,
+        ),
         port: port,
         transport: transport,
         socketType: socketType,
@@ -294,12 +326,11 @@ final class AccountDiscoveryService {
         verified: verified,
       );
     }
-    final hostname = RegExp(r'^[a-z0-9-]+(\.[a-z0-9-]+)+$');
     final allowed = switch (transport) {
       AccountTransport.imap => policy.allowsImapPort(port),
       AccountTransport.smtp => policy.allowsSmtpPort(port),
     };
-    if (!hostname.hasMatch(normalizedHost) || !allowed) {
+    if (!_hostname.hasMatch(normalizedHost) || !allowed) {
       throw const DiscoveryException(
         'untrusted_endpoint',
         'the document named an endpoint outside the access policy',
@@ -335,7 +366,9 @@ final class AccountDiscoveryService {
   }
 
   XmlDocument _secureXml(String body) {
-    if (body.toLowerCase().contains('<!doctype')) {
+    if (body.toLowerCase().contains(
+      SeparatorResources.current.text(SeparatorKeys.discoveryDoctypeMarker),
+    )) {
       throw const DiscoveryException(
         'unsafe_xml',
         'document type declarations are not accepted',
@@ -366,6 +399,22 @@ final class AccountDiscoveryService {
 
   int _childPort(XmlElement element, String name) =>
       int.tryParse(_childText(element, name)) ?? 0;
+
+  Uri _documentUri(String host, String path, Map<String, String> query) {
+    if (policy.allowLoopbackPlaintextFixtures &&
+        policy.loopbackFixtureHttpPort > 0 &&
+        _isLoopback(host)) {
+      return Uri.http('$host:${policy.loopbackFixtureHttpPort}', path, query);
+    }
+    return Uri.https(host, path, query);
+  }
+
+  bool _isLoopback(String host) {
+    final normalized = host.toLowerCase();
+    return normalized == 'localhost' ||
+        normalized == '127.0.0.1' ||
+        normalized == '::1';
+  }
 
   bool _aborts(DiscoveryException error) => switch (error.code) {
     'insecure_transport' ||

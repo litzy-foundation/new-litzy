@@ -1,0 +1,790 @@
+// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Named keys of the declarative separator and marker resource.
+///
+/// Each key is a path of YAML sections and leaves. Source code passes a key to
+/// [SeparatorResources], never the structural value itself, as required by R57
+/// and ADR-0028.
+library;
+
+/// Keys identifying one value in `data/format/separators.yaml`.
+final class SeparatorKeys {
+  const SeparatorKeys._();
+
+  /// Line feed code unit.
+  static const List<String> controlLineFeedCodeUnit = <String>[
+    'control',
+    'line_feed_code_unit',
+  ];
+
+  /// Carriage return code unit.
+  static const List<String> controlCarriageReturnCodeUnit = <String>[
+    'control',
+    'carriage_return_code_unit',
+  ];
+
+  /// Horizontal tab code unit.
+  static const List<String> controlHorizontalTabCodeUnit = <String>[
+    'control',
+    'horizontal_tab_code_unit',
+  ];
+
+  /// Null code unit.
+  static const List<String> controlNullCodeUnit = <String>[
+    'control',
+    'null_code_unit',
+  ];
+
+  /// Ordinary space.
+  static const List<String> textSpace = <String>['text', 'space'];
+
+  /// Citation marker used by email clients.
+  static const List<String> textQuoteMarker = <String>['text', 'quote_marker'];
+
+  /// Opening angle bracket of a message identifier.
+  static const List<String> textAngleOpen = <String>['text', 'angle_open'];
+
+  /// Closing angle bracket of a message identifier.
+  static const List<String> textAngleClose = <String>['text', 'angle_close'];
+
+  /// At sign used in addresses and identifiers.
+  static const List<String> textAtSign = <String>['text', 'at_sign'];
+
+  /// Colon used in header prefixes.
+  static const List<String> textColon = <String>['text', 'colon'];
+
+  /// Hyphen used in diff headers.
+  static const List<String> textHyphen = <String>['text', 'hyphen'];
+
+  /// Plus sign used in diff headers.
+  static const List<String> textPlus = <String>['text', 'plus'];
+
+  /// Comma used in diff ranges.
+  static const List<String> textComma = <String>['text', 'comma'];
+
+  /// Prefix of a synthetic identifier for a missing message.
+  static const List<String> textMissingPrefix = <String>[
+    'text',
+    'missing_prefix',
+  ];
+
+  /// Identifier of a synthetic grouping container.
+  static const List<String> textGroupIdentifier = <String>[
+    'text',
+    'group_identifier',
+  ];
+
+  /// Local host name used by loopback fixtures.
+  static const List<String> textLocalhost = <String>['text', 'localhost'];
+
+  /// Opening marker of a named template placeholder.
+  static const List<String> formatTemplateOpen = <String>[
+    'format',
+    'template_open',
+  ];
+
+  /// Closing marker of a named template placeholder.
+  static const List<String> formatTemplateClose = <String>[
+    'format',
+    'template_close',
+  ];
+
+  /// Separator between an acceptance key and its value.
+  static const List<String> formatKeyValueSeparator = <String>[
+    'format',
+    'key_value_separator',
+  ];
+
+  /// Location of the separator resource inside a checkout or asset bundle.
+  static const List<String> resourceFile = <String>['resource', 'file'];
+
+  /// Candidate parent prefixes used by workspace resource locators.
+  static const List<String> resourceParents = <String>['resource', 'parents'];
+
+  /// Name of the file that identifies the workspace root.
+  static const List<String> resourceWorkspaceManifest = <String>[
+    'resource',
+    'workspace_manifest',
+  ];
+
+  /// Text that identifies the CLI package in the workspace manifest.
+  static const List<String> resourceWorkspaceCliMarker = <String>[
+    'resource',
+    'workspace_cli_marker',
+  ];
+
+  /// Windows path separator used by tests that normalise paths.
+  static const List<String> resourcePathWindowsSeparator = <String>[
+    'resource',
+    'path_windows_separator',
+  ];
+
+  /// POSIX path separator used by asset locations.
+  static const List<String> resourcePathPosixSeparator = <String>[
+    'resource',
+    'path_posix_separator',
+  ];
+
+  /// Separator used inside asset keys.
+  static const List<String> resourceAssetPathSeparator = <String>[
+    'resource',
+    'asset_path_separator',
+  ];
+
+  /// Name of the workspace directory that holds all Dart packages.
+  static const List<String> resourcePackageDirectoryName = <String>[
+    'resource',
+    'package_directory_name',
+  ];
+
+  /// Name of the engine package that owns the standalone SQL resources.
+  static const List<String> resourceEnginePackageName = <String>[
+    'resource',
+    'engine_package_name',
+  ];
+
+  /// Directory inside the client package that holds generated bundle assets.
+  static const List<String> resourceAppAssetDirectory = <String>[
+    'resource',
+    'app_asset_directory',
+  ];
+
+  /// Prefix of an ARGB colour literal.
+  static const List<String> themeColorPrefix = <String>[
+    'theme',
+    'color_prefix',
+  ];
+
+  /// Prefix of a Dart hexadecimal literal.
+  static const List<String> themeHexPrefix = <String>['theme', 'hex_prefix'];
+
+  /// Prefix of a long command line option.
+  static const List<String> cliOptionPrefix = <String>['cli', 'option_prefix'];
+
+  /// Length of the long option prefix.
+  static const List<String> cliOptionPrefixLength = <String>[
+    'cli',
+    'option_prefix_length',
+  ];
+
+  /// Location template of the English Fluent catalogue.
+  static const List<String> cliMessagesPathTemplate = <String>[
+    'cli',
+    'messages_path_template',
+  ];
+
+  /// Name of the command that stores a user-owned list definition.
+  static const List<String> cliAddSourceCommand = <String>[
+    'cli',
+    'add_source_command',
+  ];
+
+  /// Name of the command that removes a user-owned list definition.
+  static const List<String> cliRemoveSourceCommand = <String>[
+    'cli',
+    'remove_source_command',
+  ];
+
+  /// Identifier option of an added list definition.
+  static const List<String> cliSourceOptionId = <String>[
+    'cli',
+    'source_options',
+    'id',
+  ];
+
+  /// Label option of an added list definition.
+  static const List<String> cliSourceOptionLabel = <String>[
+    'cli',
+    'source_options',
+    'label',
+  ];
+
+  /// List identifier option of an added list definition.
+  static const List<String> cliSourceOptionListId = <String>[
+    'cli',
+    'source_options',
+    'list_id',
+  ];
+
+  /// NNTP host option of an added list definition.
+  static const List<String> cliSourceOptionNntpHost = <String>[
+    'cli',
+    'source_options',
+    'nntp_host',
+  ];
+
+  /// NNTP port option of an added list definition.
+  static const List<String> cliSourceOptionNntpPort = <String>[
+    'cli',
+    'source_options',
+    'nntp_port',
+  ];
+
+  /// Newsgroup option of an added list definition.
+  static const List<String> cliSourceOptionNewsgroup = <String>[
+    'cli',
+    'source_options',
+    'newsgroup',
+  ];
+
+  /// Public-inbox option of an added list definition.
+  static const List<String> cliSourceOptionInboxUrl = <String>[
+    'cli',
+    'source_options',
+    'inbox_url',
+  ];
+
+  /// Default local blob folder of a profile.
+  static const List<String> profileDefaultBlobsFolder = <String>[
+    'profile',
+    'default_blobs_folder',
+  ];
+
+  /// Extension of a compressed local message blob.
+  static const List<String> profileBlobFileExtension = <String>[
+    'profile',
+    'blob_file_extension',
+  ];
+
+  /// Pattern matching runs of whitespace.
+  static const List<String> regexWhitespace = <String>['regex', 'whitespace'];
+
+  /// Pattern matching a DNS hostname.
+  static const List<String> regexHostname = <String>['regex', 'hostname'];
+
+  /// Pattern matching an unsigned integer.
+  static const List<String> regexNumericUid = <String>['regex', 'numeric_uid'];
+
+  /// Pattern matching characters stripped from a message identifier.
+  static const List<String> regexMessageIdStrip = <String>[
+    'regex',
+    'message_id_strip',
+  ];
+
+  /// Pattern matching a message identifier.
+  static const List<String> regexMessageId = <String>['regex', 'message_id'];
+
+  /// Pattern matching a reply or forward subject prefix.
+  static const List<String> regexThreadReplyPrefix = <String>[
+    'regex',
+    'thread_reply_prefix',
+  ];
+
+  /// Pattern matching a unified diff hunk header.
+  static const List<String> regexDiffHunkHeader = <String>[
+    'regex',
+    'diff_hunk_header',
+  ];
+
+  /// Pattern matching unified diff metadata.
+  static const List<String> regexDiffIndexLine = <String>[
+    'regex',
+    'diff_index_line',
+  ];
+
+  /// Pattern matching a unified diff file header.
+  static const List<String> regexDiffFileHeader = <String>[
+    'regex',
+    'diff_file_header',
+  ];
+
+  /// Pattern matching the UID marker in an IMAP response.
+  static const List<String> regexImapUid = <String>['regex', 'imap_uid'];
+
+  /// Pattern matching the IMAP capability response.
+  static const List<String> regexImapCapability = <String>[
+    'regex',
+    'imap_capability',
+  ];
+
+  /// Pattern matching square brackets in an IMAP response.
+  static const List<String> regexImapBrackets = <String>[
+    'regex',
+    'imap_brackets',
+  ];
+
+  /// Pattern matching an IMAP literal length suffix.
+  static const List<String> regexImapLiteralLength = <String>[
+    'regex',
+    'imap_literal_length',
+  ];
+
+  /// Pattern matching one Fluent entry.
+  static const List<String> regexFluentEntry = <String>[
+    'regex',
+    'fluent_entry',
+  ];
+
+  /// Pattern matching one Fluent variable placeholder.
+  static const List<String> regexFluentPlaceholder = <String>[
+    'regex',
+    'fluent_placeholder',
+  ];
+
+  /// Separator inside a URI path.
+  static const List<String> uriPathSeparator = <String>[
+    'uri',
+    'path_separator',
+  ];
+
+  /// Separator between an authority and its port.
+  static const List<String> uriAuthoritySeparator = <String>[
+    'uri',
+    'authority_separator',
+  ];
+
+  /// Marker for a parent path component.
+  static const List<String> uriParentPathMarker = <String>[
+    'uri',
+    'parent_path_marker',
+  ];
+
+  /// Separator between DNS domain labels.
+  static const List<String> uriDomainLabelSeparator = <String>[
+    'uri',
+    'domain_label_separator',
+  ];
+
+  /// Separator between mail headers and body.
+  static const List<String> mailHeaderBodySeparator = <String>[
+    'mail',
+    'header_body_separator',
+  ];
+
+  /// Envelope marker of an mbox message.
+  static const List<String> mailMboxFromPrefix = <String>[
+    'mail',
+    'mbox_from_prefix',
+  ];
+
+  /// Escaped envelope marker inside an mbox body.
+  static const List<String> mailEscapedFromPrefix = <String>[
+    'mail',
+    'escaped_from_prefix',
+  ];
+
+  /// Current-message folder of a Maildir mailbox.
+  static const List<String> mailMaildirCur = <String>['mail', 'maildir_cur'];
+
+  /// New-message folder of a Maildir mailbox.
+  static const List<String> mailMaildirNew = <String>['mail', 'maildir_new'];
+
+  /// Prefix of a hidden file.
+  static const List<String> mailHiddenFilePrefix = <String>[
+    'mail',
+    'hidden_file_prefix',
+  ];
+
+  /// Prefix of a reply subject.
+  static const List<String> mailReplyPrefix = <String>['mail', 'reply_prefix'];
+
+  /// Template of a generated reply subject.
+  static const List<String> mailReplyTemplate = <String>[
+    'mail',
+    'reply_template',
+  ];
+
+  /// Template of a quoted reply attribution.
+  static const List<String> mailAttributionTemplate = <String>[
+    'mail',
+    'attribution_template',
+  ];
+
+  /// Prefix of a local draft identifier.
+  static const List<String> mailDraftIdPrefix = <String>[
+    'mail',
+    'draft_id_prefix',
+  ];
+
+  /// Default port used when the user omits the NNTP port.
+  static const List<String> nntpDefaultPort = <String>['nntp', 'default_port'];
+
+  /// Empty command used to read an NNTP greeting.
+  static const List<String> nntpEmptyCommand = <String>[
+    'nntp',
+    'empty_command',
+  ];
+
+  /// NNTP group command template.
+  static const List<String> nntpCommandGroup = <String>[
+    'nntp',
+    'command_group',
+  ];
+
+  /// NNTP overview command template.
+  static const List<String> nntpCommandOverview = <String>[
+    'nntp',
+    'command_overview',
+  ];
+
+  /// NNTP article command template.
+  static const List<String> nntpCommandArticle = <String>[
+    'nntp',
+    'command_article',
+  ];
+
+  /// Separator between NNTP headers and body.
+  static const List<String> nntpHeaderBodySeparator = <String>[
+    'nntp',
+    'header_body_separator',
+  ];
+
+  /// Multiline terminator of an NNTP response.
+  static const List<String> nntpTerminator = <String>['nntp', 'terminator'];
+
+  /// Dot-stuffing prefix of an NNTP response.
+  static const List<String> nntpDotStuffingPrefix = <String>[
+    'nntp',
+    'dot_stuffing_prefix',
+  ];
+
+  /// Template of an NNTP endpoint identifier.
+  static const List<String> nntpEndpointTemplate = <String>[
+    'nntp',
+    'endpoint_template',
+  ];
+
+  /// OK greeting of an IMAP server.
+  static const List<String> imapGreetingOk = <String>['imap', 'greeting_ok'];
+
+  /// Pre-authenticated greeting of an IMAP server.
+  static const List<String> imapGreetingPreauth = <String>[
+    'imap',
+    'greeting_preauth',
+  ];
+
+  /// Prefix of an untagged IMAP search response.
+  static const List<String> imapSearchPrefix = <String>[
+    'imap',
+    'search_prefix',
+  ];
+
+  /// Prefix of every untagged IMAP response.
+  static const List<String> imapUntaggedPrefix = <String>[
+    'imap',
+    'untagged_prefix',
+  ];
+
+  /// OK status marker of an IMAP response.
+  static const List<String> imapStatusOk = <String>['imap', 'status_ok'];
+
+  /// Prefix of an IMAP command tag.
+  static const List<String> imapTagPrefix = <String>['imap', 'tag_prefix'];
+
+  /// Separator after an IMAP command tag.
+  static const List<String> imapCommandSeparator = <String>[
+    'imap',
+    'command_separator',
+  ];
+
+  /// Separator inside an IMAP UID list.
+  static const List<String> imapUidListSeparator = <String>[
+    'imap',
+    'uid_list_separator',
+  ];
+
+  /// IMAP MOVE capability marker.
+  static const List<String> imapCapabilityMove = <String>[
+    'imap',
+    'capability_move',
+  ];
+
+  /// IMAP UIDPLUS capability marker.
+  static const List<String> imapCapabilityUidplus = <String>[
+    'imap',
+    'capability_uidplus',
+  ];
+
+  /// IMAP deleted flag marker.
+  static const List<String> imapFlagDeleted = <String>['imap', 'flag_deleted'];
+
+  /// IMAP seen flag marker.
+  static const List<String> imapFlagSeen = <String>['imap', 'flag_seen'];
+
+  /// IMAP capability command template.
+  static const List<String> imapCommandCapability = <String>[
+    'imap',
+    'command_capability',
+  ];
+
+  /// IMAP login command verb.
+  static const List<String> imapCommandLoginVerb = <String>[
+    'imap',
+    'command_login_verb',
+  ];
+
+  /// IMAP login command template.
+  static const List<String> imapCommandLogin = <String>[
+    'imap',
+    'command_login',
+  ];
+
+  /// IMAP search command template.
+  static const List<String> imapCommandUidSearchAll = <String>[
+    'imap',
+    'command_uid_search_all',
+  ];
+
+  /// IMAP fetch command template.
+  static const List<String> imapCommandUidFetch = <String>[
+    'imap',
+    'command_uid_fetch',
+  ];
+
+  /// IMAP mailbox creation command template.
+  static const List<String> imapCommandCreate = <String>[
+    'imap',
+    'command_create',
+  ];
+
+  /// IMAP move command template.
+  static const List<String> imapCommandUidMove = <String>[
+    'imap',
+    'command_uid_move',
+  ];
+
+  /// IMAP copy command template.
+  static const List<String> imapCommandUidCopy = <String>[
+    'imap',
+    'command_uid_copy',
+  ];
+
+  /// IMAP delete flag command template.
+  static const List<String> imapCommandUidStoreDeleted = <String>[
+    'imap',
+    'command_uid_store_deleted',
+  ];
+
+  /// IMAP seen flag command template.
+  static const List<String> imapCommandUidStoreSeen = <String>[
+    'imap',
+    'command_uid_store_seen',
+  ];
+
+  /// IMAP expunge command template.
+  static const List<String> imapCommandUidExpunge = <String>[
+    'imap',
+    'command_uid_expunge',
+  ];
+
+  /// IMAP select command template.
+  static const List<String> imapCommandSelect = <String>[
+    'imap',
+    'command_select',
+  ];
+
+  /// IMAP logout command template.
+  static const List<String> imapCommandLogout = <String>[
+    'imap',
+    'command_logout',
+  ];
+
+  /// Wrapper of an IMAP quoted string.
+  static const List<String> imapQuoteWrapper = <String>[
+    'imap',
+    'quote_wrapper',
+  ];
+
+  /// Source escape marker of an IMAP quoted string.
+  static const List<String> imapQuoteEscapeSource = <String>[
+    'imap',
+    'quote_escape_source',
+  ];
+
+  /// Replacement escape marker of an IMAP quoted string.
+  static const List<String> imapQuoteEscapeTarget = <String>[
+    'imap',
+    'quote_escape_target',
+  ];
+
+  /// Escaped wrapper of an IMAP quoted string.
+  static const List<String> imapQuoteEscapedWrapper = <String>[
+    'imap',
+    'quote_escaped_wrapper',
+  ];
+
+  /// Byte suffix that terminates an IMAP literal.
+  static const List<String> imapLiteralSuffixBytes = <String>[
+    'imap',
+    'literal_suffix_bytes',
+  ];
+
+  /// Default atom feed path of a public-inbox list.
+  static const List<String> publicInboxDefaultAtomPath = <String>[
+    'public_inbox',
+    'default_atom_path',
+  ];
+
+  /// Suffix of a public-inbox thread archive.
+  static const List<String> publicInboxThreadPathSuffix = <String>[
+    'public_inbox',
+    'thread_path_suffix',
+  ];
+
+  /// Marker that makes an XML document unsafe to parse.
+  static const List<String> discoveryDoctypeMarker = <String>[
+    'discovery',
+    'doctype_marker',
+  ];
+
+  /// Autoconfiguration subdomain template.
+  static const List<String> discoveryAutoconfigSubdomainTemplate = <String>[
+    'discovery',
+    'autoconfig_subdomain_template',
+  ];
+
+  /// Autodiscover subdomain template.
+  static const List<String> discoveryAutodiscoverSubdomainTemplate = <String>[
+    'discovery',
+    'autodiscover_subdomain_template',
+  ];
+
+  /// IMAP SRV lookup template.
+  static const List<String> discoverySrvImapTemplate = <String>[
+    'discovery',
+    'srv_imap_template',
+  ];
+
+  /// SMTP SRV lookup template.
+  static const List<String> discoverySrvSmtpTemplate = <String>[
+    'discovery',
+    'srv_smtp_template',
+  ];
+
+  /// Derived IMAP host template.
+  static const List<String> discoveryDerivedImapTemplate = <String>[
+    'discovery',
+    'derived_imap_template',
+  ];
+
+  /// Derived SMTP host template.
+  static const List<String> discoveryDerivedSmtpTemplate = <String>[
+    'discovery',
+    'derived_smtp_template',
+  ];
+
+  /// Well-known autoconfiguration path.
+  static const List<String> discoveryAutoconfigWellKnownPath = <String>[
+    'discovery',
+    'autoconfig_well_known_path',
+  ];
+
+  /// Mail autoconfiguration path.
+  static const List<String> discoveryAutoconfigMailPath = <String>[
+    'discovery',
+    'autoconfig_mail_path',
+  ];
+
+  /// Autodiscover path.
+  static const List<String> discoveryAutodiscoverPath = <String>[
+    'discovery',
+    'autodiscover_path',
+  ];
+
+  /// System resolver configuration path.
+  static const List<String> dnsSystemConfigPath = <String>[
+    'dns',
+    'system_config_path',
+  ];
+
+  /// Marker of a nameserver line.
+  static const List<String> dnsNameserverMarker = <String>[
+    'dns',
+    'nameserver_marker',
+  ];
+
+  /// Terminating byte of a DNS name label.
+  static const List<String> dnsNameTerminatorByte = <String>[
+    'dns',
+    'name_terminator_byte',
+  ];
+
+  /// Separator between purge digest records.
+  static const List<String> purgeDigestRecordSeparator = <String>[
+    'purge',
+    'digest_record_separator',
+  ];
+
+  /// Folder holding standalone SQL statement resources.
+  static const List<String> sqlDirectoryName = <String>[
+    'sql',
+    'directory_name',
+  ];
+
+  /// Extension of a standalone SQL resource.
+  static const List<String> sqlExtension = <String>['sql', 'extension'];
+
+  /// Workspace location template of SQL statement resources.
+  static const List<String> sqlPackageLocationTemplate = <String>[
+    'sql',
+    'package_location_template',
+  ];
+
+  /// Sibling location template of SQL statement resources.
+  static const List<String> sqlSiblingLocationTemplate = <String>[
+    'sql',
+    'sibling_location_template',
+  ];
+
+  /// Name of the standalone schema resource.
+  static const List<String> sqlSchemaName = <String>['sql', 'schema_name'];
+
+  /// Marker replaced by a quoted backup path.
+  static const List<String> sqlDestinationMarker = <String>[
+    'sql',
+    'destination_marker',
+  ];
+
+  /// Quote used to wrap a backup path.
+  static const List<String> sqlQuote = <String>['sql', 'quote'];
+
+  /// Escaped quote used inside a backup path.
+  static const List<String> sqlEscapedQuote = <String>['sql', 'escaped_quote'];
+
+  /// Separator between schema statements.
+  static const List<String> sqlStatementSeparator = <String>[
+    'sql',
+    'statement_separator',
+  ];
+
+  /// Characters that make an SQL resource key invalid.
+  static const List<String> sqlInvalidKeySeparators = <String>[
+    'sql',
+    'invalid_key_separators',
+  ];
+
+  /// Prefix of a Fluent comment line.
+  static const List<String> fluentCommentPrefix = <String>[
+    'fluent',
+    'comment_prefix',
+  ];
+
+  /// Marker replaced by a port in a versioned fixture.
+  static const List<String> fixturesPortMarker = <String>[
+    'fixtures',
+    'port_marker',
+  ];
+
+  /// Prefix of a fake move action in tests.
+  static const List<String> testMailboxActionPrefixMove = <String>[
+    'test',
+    'mailbox_action_prefix_move',
+  ];
+
+  /// Prefix of a fake seen action in tests.
+  static const List<String> testMailboxActionPrefixSeen = <String>[
+    'test',
+    'mailbox_action_prefix_seen',
+  ];
+
+  /// Prefix of a fake expunge action in tests.
+  static const List<String> testMailboxActionPrefixExpunge = <String>[
+    'test',
+    'mailbox_action_prefix_expunge',
+  ];
+
+  /// Separator between fields of a fake mailbox action.
+  static const List<String> testMailboxActionFieldSeparator = <String>[
+    'test',
+    'mailbox_action_field_separator',
+  ];
+}

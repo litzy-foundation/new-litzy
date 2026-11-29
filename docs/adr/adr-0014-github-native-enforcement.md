@@ -20,10 +20,11 @@ Enforcement lives on GitHub. Branch protection on `main` requires a pull
 request, applies to administrators, and blocks force pushes and deletion of
 the branch. A GitHub Actions workflow named `pr-guard` runs on every pull
 request and publishes a required status check with the same name. The check
-requires the base to be `main`, the head branch to match
-`pr/<number>-<slug>` with the pull request number, exactly one commit in the
-pull request, a Conventional Commit subject, and no `Co-Authored-By` trailer
-naming an agent, a model, a harness or an automation account.
+requires the base to be `main` or, after R63, a previous
+`pr/<number>-<slug>` branch, the head branch to match `pr/<number>-<slug>`
+with the pull request number, exactly one commit relative to the base, a
+Conventional Commit subject, and no `Co-Authored-By` trailer naming an agent,
+a model, a harness or an automation account.
 
 No hook is versioned and no bare-mirror hook is installed. The local bare
 repository remains an offline mirror without server-side policy. The

@@ -188,9 +188,18 @@ void main() {
     final reopened = LocalDatabase.open(harness.databasePath);
     addTearDown(reopened.close);
     final store = harness.store;
+    final rows = reopened.legacyBlobs();
+    expect(rows, hasLength(1), reason: 'the legacy row was not persisted');
     final migrated = LegacyBlobMigrator(reopened, store).migrate();
 
-    expect(migrated, 1);
+    expect(
+      migrated,
+      1,
+      reason:
+          'codec=${rows.single.codec}, size=${rows.single.size}, '
+          'stored=${store.get(rows.single.digest)?.length}, '
+          'legacy=${reopened.hasLegacyBlobs()}',
+    );
     expect(
       store.get(fixture['digest'] as String),
       utf8.encode('legacy message body' * 12),

@@ -5,9 +5,15 @@
 /// same thread shape without duplicating parsing decisions.
 library;
 
+import 'package:core/core.dart';
+
 /// Extracts a message identifier from a header value.
 String headerIdentifier(String? value) =>
-    value?.replaceAll(RegExp(r'[<>\s]'), '') ?? '';
+    value?.replaceAll(
+      SeparatorResources.current.pattern(SeparatorKeys.regexMessageIdStrip),
+      '',
+    ) ??
+    '';
 
 /// Parses a date header into epoch seconds, or zero when it is unparseable.
 int headerEpoch(String? value) {
@@ -24,7 +30,10 @@ String headerThreadRoot({
 }) {
   final parent = headerIdentifier(inReplyTo);
   final firstReference = headerIdentifier(
-    RegExp(r'<[^>]+>').firstMatch(references)?.group(0),
+    SeparatorResources.current
+        .pattern(SeparatorKeys.regexMessageId)
+        .firstMatch(references)
+        ?.group(0),
   );
   if (firstReference.isNotEmpty) return firstReference;
   if (parent.isNotEmpty && roots.containsKey(parent)) return roots[parent]!;

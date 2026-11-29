@@ -1,8 +1,16 @@
 // Copyright (c) 2026 Alessio Attilio and the litzy contributors
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:test/test.dart';
 
 import 'l10n_paths.dart';
+
+String _fluentEntry(String key, String value) {
+  final separator = SeparatorResources.current.text(
+    SeparatorKeys.formatKeyValueSeparator,
+  );
+  return '$key$separator$value';
+}
 
 void main() {
   late AppMessages messages;
@@ -43,6 +51,22 @@ void main() {
       messages.errorUnexpectedFailure,
       messages.errorUnknown,
       messages.emptyView,
+      messages.passwordPrompt('user@example.com'),
+      messages.passwordRequired,
+      messages.accountUnsupportedAuth,
+      messages.setupTitle,
+      messages.setupDescription,
+      messages.setupEmailLabel,
+      messages.setupPasswordLabel,
+      messages.setupConnectAction,
+      messages.setupSkipAction,
+      messages.setupDiscovering,
+      messages.setupConnecting,
+      messages.setupConnected,
+      messages.setupInvalidAddress,
+      messages.setupError,
+      messages.setupEndpoints('imap.example.com', 'smtp.example.com'),
+      messages.setupClearAction,
     ];
 
     expect(rendered, everyElement(isNotEmpty));
@@ -70,7 +94,9 @@ void main() {
   });
 
   test('an absent placeholder raises a typed error', () {
-    final catalog = FluentCatalog.parse('greeting = Hello { \$name }.');
+    final catalog = FluentCatalog.parse(
+      _fluentEntry('greeting', 'Hello { \$name }.'),
+    );
 
     expect(
       () => catalog.message('greeting'),
@@ -80,7 +106,10 @@ void main() {
 
   test('a duplicate key is rejected during parsing', () {
     final lineFeed = String.fromCharCode(10);
-    final source = ['same = First', 'same = Second'].join(lineFeed);
+    final source = [
+      _fluentEntry('same', 'First'),
+      _fluentEntry('same', 'Second'),
+    ].join(lineFeed);
 
     expect(
       () => FluentCatalog.parse(source),

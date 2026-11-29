@@ -5,16 +5,21 @@ import 'dart:io';
 Directory litzyRoot() {
   var directory = Directory.current;
   while (true) {
-    final defaults =
+    final catalogue =
         '${directory.path}${Platform.pathSeparator}data'
-        '${Platform.pathSeparator}catalog${Platform.pathSeparator}default.yaml';
-    if (File(defaults).existsSync()) return directory;
+        '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml';
+    if (File(catalogue).existsSync()) return directory;
     final parent = directory.parent;
     if (parent.path == directory.path) break;
     directory = parent;
   }
   throw StateError('the Litzy root was not found');
 }
+
+/// Path of the concrete lists retained only as test fixtures.
+String fixtureCataloguePath() =>
+    '${litzyRoot().path}${Platform.pathSeparator}data'
+    '${Platform.pathSeparator}fixtures${Platform.pathSeparator}catalog.yaml';
 
 /// Reads a versioned fixture by its file name under `data/fixtures`.
 String fixtureText(String name) => File(

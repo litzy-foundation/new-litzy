@@ -7,6 +7,8 @@
 /// input so the engine and both front-ends can rely on deterministic output.
 library;
 
+import '../format/separator_keys.dart';
+import '../format/separator_resources.dart';
 import '../text_tokens.dart';
 import 'thread_node.dart';
 import 'threadable_input.dart';
@@ -90,7 +92,7 @@ final class JwzThreadBuilder {
   }
 
   static final RegExp _replyPrefix = RegExp(
-    r'^\s*(re|fwd|fw)(\[\d+\])?:\s*',
+    SeparatorResources.current.text(SeparatorKeys.regexThreadReplyPrefix),
     caseSensitive: false,
   );
 
