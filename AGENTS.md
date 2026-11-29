@@ -208,6 +208,12 @@ versioned file or a `.env` file.
     authorised the agent to push the version tag, verify five-target artifacts,
     delete the former repository and record the evidence; the pull request
     rule, single commit and no agent co-author still apply.
+69. Web out of scope (R77): the five supported targets remain Linux, macOS,
+    Windows, Android and iOS, with no web code, job or artifact.
+70. Offline rulesets (R78): bundled YAML rulesets are evaluated locally and an
+    update arrives through a release or an explicit, verified local import.
+71. MPL-2.0 license (R79): the canonical text is in `LICENSE` and the source
+    copyright notice remains verbatim.
 
 ## Fixed operational rules
 
