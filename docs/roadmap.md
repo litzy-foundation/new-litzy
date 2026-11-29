@@ -286,6 +286,15 @@ The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, p
 
 The maintainer stated: "e procedi tu con tutto". After the merge stack is green, the agent creates and pushes the 1.0.0 tag, verifies that the release workflow publishes artifacts for Linux, macOS, Windows, Android and iOS, deletes the former repository under R59, and records the closure evidence. Status: authorised for execution after the green stack; R75 records the directive and S23 tracks the release gate.
 
+## S31 — iOS acceptance timeout at the source
+
+The hosted iOS application acceptance step timed out after eight minutes while
+Xcode rebuilt the simulator app, and the retry timed out as well. The root cause
+was the step budget rather than a failed assertion. Status: implemented in this
+slice. Evidence: the acceptance step budget is fifteen minutes, the job budget
+is forty-five minutes, P41 records the failure and closure evidence, and R74
+records the root-cause rule.
+
 ## Later work
 
 Maildir and mbox import, full-text search polish, remaining platform packages
