@@ -13,6 +13,7 @@ const String _changelogOption = 'changelog';
 const String _defaultChangelog = 'CHANGELOG.md';
 const String _versionHeadingPrefix = '## Version ';
 const String _sectionHeadingPrefix = '## ';
+const String _tagPrefix = 'v';
 
 void main(List<String> arguments) {
   final options = _parse(arguments);
@@ -29,7 +30,10 @@ void main(List<String> arguments) {
 }
 
 String extractVersionNews(List<String> lines, String version) {
-  final heading = '$_versionHeadingPrefix$version ';
+  final normalized = version.startsWith(_tagPrefix)
+      ? version.substring(_tagPrefix.length)
+      : version;
+  final heading = '$_versionHeadingPrefix$normalized ';
   final start = lines.indexWhere((line) => line.startsWith(heading));
   if (start < 0) {
     throw FormatException('the changelog has no entry for $version');
