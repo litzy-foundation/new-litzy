@@ -79,3 +79,9 @@ CREATE TABLE IF NOT EXISTS user_sources (
   inbox_base_url TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS transfer_processed (
+  source_key TEXT PRIMARY KEY,
+  rule_id TEXT NOT NULL,
+  processed_at INTEGER NOT NULL
+);

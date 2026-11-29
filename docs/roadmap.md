@@ -273,9 +273,13 @@ R15. Tests cover round trips, malformed input and a rule that refuses a
 destructive mailbox action. The explicit side has landed: a typed
 `ExportRequest` writes verified mbox or patch output through the engine, and
 the CLI exposes `export --root --format --output`. The compiled CLI acceptance
-exports a real Git thread through that binary. The declarative rules, folder
-observer and GUI wiring remain open. Status: partially implemented, tracked as
-P16. R64 and ADR-0033 record the format and trigger decision.
+exports a real Git thread through that binary. Declarative rules now load from
+`data/rulesets/transfer.yaml`, observe mbox files or Maildir folders, export
+verified mbox or patch files, reject destructive actions and record each source
+so a repeated pass writes no duplicate. The CLI exposes `transfer --root
+--trigger`, with typed engine verbs and compiled binary acceptance. The GUI
+transfer surface remains open. Status: partially implemented, tracked as P16.
+R64 and ADR-0033 record the format and trigger decision.
 
 ## S13 — Discoverability metadata
 

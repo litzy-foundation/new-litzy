@@ -564,6 +564,21 @@ final class LocalDatabase {
     inboxBaseUrl: row['inbox_base_url'] as String,
   );
 
+  /// Records that one declarative transfer source was processed.
+  void markTransferProcessed(String sourceKey, String ruleId) {
+    _database.execute(SqlResources.statement(SqlKeys.markTransferProcessed), [
+      sourceKey,
+      ruleId,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    ]);
+  }
+
+  /// Reports whether one declarative transfer source was processed.
+  bool isTransferProcessed(String sourceKey) => _database.select(
+    SqlResources.statement(SqlKeys.selectTransferProcessed),
+    [sourceKey],
+  ).isNotEmpty;
+
   /// Writes a copy of the database to [destination] for a durable backup.
   void backupTo(File destination) {
     _database.execute(SqlResources.vacuumInto(destination.path));

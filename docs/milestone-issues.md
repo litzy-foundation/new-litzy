@@ -176,10 +176,13 @@ user-visible text and SQL.
 Automatic import or export rules are still absent, although the maintainer
 asked for them. Explicit export now exists: a typed engine verb writes verified
 mbox or patch output, the CLI exposes it, and the compiled CLI acceptance
-exports a real thread. Status: partially addressed in S12 and tracked in P35.
-Evidence: R48 records the requirement, Q10 records the format and trigger
-decision, R64 refines it with folder-triggered rules and patch export, and the
-engine and CLI export tests cover the explicit path.
+exports a real thread. Declarative rules now run from versioned YAML through
+typed engine verbs and a compiled CLI command, with tests for round trip,
+malformed input, a missing destination and a forbidden destructive action.
+Status: partially addressed in S12 and tracked in P35; the GUI transfer surface
+stays open. Evidence: R48 records the requirement, Q10 records the format and
+trigger decision, R64 refines it with folder-triggered rules and patch export,
+and ADR-0033 records the transfer design.
 
 ## P17 — Missing presentation algorithms and packages
 
