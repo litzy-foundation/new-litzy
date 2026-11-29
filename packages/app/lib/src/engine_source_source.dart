@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Engine-backed implementation of the GUI list management port.
 ///
 /// Each operation is one typed LMLP request over the in-process bus, as

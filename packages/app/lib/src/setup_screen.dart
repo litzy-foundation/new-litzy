@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Account setup surface of the Flutter client.
 ///
 /// The form collects an email address and an obscured password, shows only

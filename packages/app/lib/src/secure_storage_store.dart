@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// GUI keychain adapter backed by `flutter_secure_storage`.
 ///
 /// R35 and R55 require credentials in the operating system keychain on every

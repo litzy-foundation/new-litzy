@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Reads structural separators and markers from one versioned YAML resource.
 ///
 /// The loader keeps values outside Dart source, as required by R57. A packaged

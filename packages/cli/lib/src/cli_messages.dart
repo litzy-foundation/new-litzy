@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Locates the versioned Fluent resource for the terminal client.
 ///
 /// R11 requires user-visible text to come from a Fluent file. The locator

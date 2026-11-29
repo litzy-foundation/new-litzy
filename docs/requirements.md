@@ -716,6 +716,37 @@ OAuth-only provider gap in P24 stays outside 1.0.0 as a known limitation and
 does not block the tag. The former repository is deleted only after that
 release, under R59. ADR-0034 records the gate and S23 tracks the closeout.
 
+## R66 — Copyright as a Dart doc comment
+
+The maintainer stated: "anche il copyright è con '///'". Every Dart source
+file begins with `/// Copyright (c) 2026 Alessio Attilio and the litzy
+contributors`. This changes only the comment marker of R12 and R61; the notice
+text remains verbatim, and the library-level doc comment after it remains
+required. A file that has no library doc comment declares `library;` directly
+after the notice so the comment is not dangling, while a part file keeps `part
+of` there. A guard test checks the first line of every Dart source file.
+
+## R67 — Strict end-to-end verification jobs
+
+The maintainer stated: "aggiungi anche job rigidi per la verifica end2end ,
+almeno per la cli, se la gui non si può verificare su ci , test da workstation".
+A dedicated CLI end-to-end job builds the shipped binary and runs compiled
+acceptance against a real profile, and it blocks the pull request when any
+case fails. Windows, macOS and Linux keep their compiled GUI acceptance. Where
+a target cannot be exercised in continuous integration, the agent runs the
+acceptance on the workstation and records that evidence in the roadmap and the
+problem register instead of claiming hosted coverage.
+
+## R68 — At least thirty granular continuous-integration jobs
+
+The maintainer stated: "splitta anche le ci 20/30 ci almeno" and then
+"per coprire tutti i casi d'uso". The `ci` workflow is split into at least
+thirty separate jobs, each with a single reviewable purpose: formatting,
+per-package analysis, per-package tests, resource guards, strict CLI
+end-to-end cases, per-target binary acceptance and release-readiness checks.
+Every use case keeps its own failing signal, and the five supported targets
+stay covered. ADR-0035 records the design and S24 tracks the work.
+
 ## Open questions
 
 | # | Question | Status |

@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_bundle.dart';

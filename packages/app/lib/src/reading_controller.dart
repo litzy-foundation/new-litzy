@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 import 'package:flutter/foundation.dart';
 import 'package:l10n/l10n.dart';
 import 'package:protocol/protocol.dart';

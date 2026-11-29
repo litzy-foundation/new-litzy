@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Deterministic domain values shared by the engine and its front-ends.
 ///
 /// Failures are represented as values rather than exceptions across

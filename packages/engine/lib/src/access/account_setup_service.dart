@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Verifies a discovered account and stores its non-secret settings.
 ///
 /// Credentials stay in the front-end keychain; this service only compares an

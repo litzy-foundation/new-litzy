@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// An immutable snapshot of SQL resources supplied by a packaged client.
 ///
 /// A mobile bundle has no developer workspace for the filesystem loader to

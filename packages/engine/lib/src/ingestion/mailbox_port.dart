@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// A deterministic failure reported by a mailbox implementation.
 abstract interface class MailboxException implements Exception {
   /// Stable machine-readable failure code.

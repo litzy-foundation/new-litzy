@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Checks the typed loader that keeps structural values outside Dart source.
 ///
 /// R57 and ADR-0028 require code to read separators and markers by key, so the

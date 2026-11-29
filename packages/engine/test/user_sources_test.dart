@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Verifies that a fresh profile owns no lists and that Mode C sync resolves
 /// only sources the user added, as required by R60.
 library;

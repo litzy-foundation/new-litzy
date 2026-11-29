@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Selection in the channel pane of the reading interface.
 enum ReadingView {
   /// Topics from every persisted channel.

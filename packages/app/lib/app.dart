@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// The read-only Flutter client and its presentation state.
 ///
 /// Widgets depend on the `ReadingSource` port and never construct protocol

@@ -265,6 +265,15 @@ only OAuth remain open in P24, and macOS, Windows, Android and iOS keychain
 behaviour is unverified on this host. The new CI jobs are tracked in P25 and do
 not claim native keychain coverage on those targets.
 
+## P36 — Continuous verification was too coarse
+
+The maintainer asked for rigid end-to-end jobs, a split of the CI workflow
+into at least thirty jobs covering every use case, and a `///` copyright doc
+comment in Dart source. Status: addressed in S24. Evidence: R66, R67, R68 and
+ADR-0035 record the decision, `ci.yml` declares the separate jobs, and the
+copyright guard checks every Dart source file. This entry closes when the
+hosted run shows the split jobs and the strict CLI job green.
+
 ## P22 — App style and real-app baseline are incomplete
 
 The client has a reading interface and two colour tokens, but no declared

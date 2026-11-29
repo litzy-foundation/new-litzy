@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Injected settings used by compiled GUI binary acceptance.
 ///
 /// A CI job builds the binary for its own target and supplies the path through

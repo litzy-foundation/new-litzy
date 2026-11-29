@@ -270,6 +270,60 @@ melos:
       packageFilters:
         scope:
           - cli
+    test:binary:cli:read:
+      description: Read a real profile through the compiled CLI binary.
+      exec: dart test --concurrency=1 binary_test/compiled_binary_test.dart --plain-name 'reads a real Git profile' --timeout 3m
+      packageFilters:
+        scope:
+          - cli
+    test:binary:cli:export:
+      description: Export a verified thread through the compiled CLI binary.
+      exec: dart test --concurrency=1 binary_test/compiled_binary_test.dart --plain-name 'exports a verified thread' --timeout 3m
+      packageFilters:
+        scope:
+          - cli
+    test:binary:cli:empty:
+      description: Start with no list through the compiled CLI binary.
+      exec: dart test --concurrency=1 binary_test/compiled_binary_test.dart --plain-name 'manages user-owned lists on an empty profile' --timeout 3m
+      packageFilters:
+        scope:
+          - cli
+    test:binary:import:
+      description: Import mbox mail through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'a local mbox imports through the real binary'
+      packageFilters:
+        scope:
+          - cli
+    test:binary:sync-failure:
+      description: Report a failed sync through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'a failed sync exits nonzero with a stable code'
+      packageFilters:
+        scope:
+          - cli
+    test:binary:triage:
+      description: Persist triage flags through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'triage flags persist across binary invocations'
+      packageFilters:
+        scope:
+          - cli
+    test:binary:reply:
+      description: Store a quoted reply through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'reply stores a quoted draft through the real binary'
+      packageFilters:
+        scope:
+          - cli
+    test:binary:audit:
+      description: Audit a snapshot through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'audit reports residual mail from a typed snapshot'
+      packageFilters:
+        scope:
+          - cli
+    test:binary:snapshot-failure:
+      description: Reject a malformed snapshot through the real binary.
+      exec: dart test --concurrency=1 test/binary_test.dart --plain-name 'a malformed snapshot exits with a stable code'
+      packageFilters:
+        scope:
+          - cli
     test:binary:gui:
       description: Launch the compiled GUI binary against a real profile.
       exec: flutter test binary_test/gui_binary_test.dart --timeout 3m

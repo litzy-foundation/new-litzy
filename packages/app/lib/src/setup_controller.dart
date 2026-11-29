@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Orchestrates account setup between the GUI and the secure ports.
 ///
 /// From one address and one obscured password the controller derives endpoints,

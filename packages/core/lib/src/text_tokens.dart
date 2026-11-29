@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Named text values shared by deterministic domain algorithms.
 ///
 /// Control characters and common markers are named here, while their values

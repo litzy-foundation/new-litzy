@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// The in-app credential flow for Litzy front-ends.
 ///
 /// R37 requires credentials to be acquired inside the application, and R35

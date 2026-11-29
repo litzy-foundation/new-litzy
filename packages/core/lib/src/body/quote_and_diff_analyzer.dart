@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Semantic analysis of plain-text bodies into quotes, prose and patches.
 ///
 /// The rules are restored from the preserved local implementation and adapted

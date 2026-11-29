@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Drives the list management surface between the GUI and the typed port.
 ///
 /// The published state never holds secrets and reports failures through the

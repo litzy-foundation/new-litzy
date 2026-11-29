@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Installs an SQL resource snapshot into every isolate that opens a profile.
 ///
 /// The engine keeps a filesystem fallback for CLI and package tests, while a

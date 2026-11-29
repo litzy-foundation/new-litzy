@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// The embedded engine and the client that starts it on a separate isolate.
 ///
 /// R14 requires the engine to live inside the client process, and ADR-0003

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port for acquiring a password without exposing it in process arguments.
 ///
 /// R37 requires credentials to be acquired inside the application and R55 asks

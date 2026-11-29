@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Port through which the GUI manages user-owned mailing list definitions.
 ///
 /// R60 requires a profile to start empty, so every list is added or removed

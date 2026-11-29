@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Environment identifier used to point the engine at a fixture policy.
 ///
 /// The value is a path, not a secret. Binary acceptance uses it to select a

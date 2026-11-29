@@ -1,4 +1,7 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+
+library;
+
 /// Layout family selected for the available window width.
 enum ReadingLayout {
   /// Three panes displayed side by side.

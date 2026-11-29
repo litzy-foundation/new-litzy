@@ -9,135 +9,346 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: format, analyze and test
+  format:
+    name: Formatting
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: jdx/mise-action@v2
-
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            clang \
-            cmake \
-            dbus-x11 \
-            gnome-keyring \
-            libgtk-3-dev \
-            libsecret-1-dev \
-            ninja-build \
-            xvfb
-
+      - uses: ./.github/actions/litzy-setup
       - name: Check formatting
         run: mise exec -- dart format --output=none --set-exit-if-changed .
 
-      - name: Analyze the workspace
-        run: mise exec -- flutter pub run melos run analyze
+  analyze-core:
+    name: Analyze core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=core -- dart analyze
 
-      - name: Run the full suite
+  analyze-protocol:
+    name: Analyze protocol
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=protocol -- dart analyze
+
+  analyze-security:
+    name: Analyze security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=security -- dart analyze
+
+  analyze-l10n:
+    name: Analyze localisation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=l10n -- dart analyze
+
+  analyze-engine:
+    name: Analyze engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=engine -- dart analyze
+
+  analyze-cli:
+    name: Analyze CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=cli -- dart analyze
+
+  analyze-app:
+    name: Analyze GUI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=app -- flutter analyze
+
+  test-core:
+    name: Test core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:core
+
+  test-protocol:
+    name: Test protocol
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:protocol
+
+  test-security:
+    name: Test security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+        with:
+          linux-dependencies: 'true'
+      - name: Test the keychain adapters
+        run: |
+          dbus-run-session -- bash -euo pipefail -c '
+            printf "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+            eval "$(gnome-keyring-daemon --start --components=secrets)"
+            mise exec -- flutter pub run melos run test:security
+          '
+
+  test-l10n:
+    name: Test localisation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:l10n
+
+  test-engine:
+    name: Test engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:engine
+
+  test-cli:
+    name: Test CLI sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:cli
+
+  test-app:
+    name: Test GUI widgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+        with:
+          linux-dependencies: 'true'
+      - run: xvfb-run -a mise exec -- flutter pub run melos run test:app
+
+  guard-sql:
+    name: Guard standalone SQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=engine -- dart test test/sql_resources_test.dart
+
+  guard-separators:
+    name: Guard declarative separators
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=core -- dart test test/separator_guard_test.dart
+
+  guard-control-characters:
+    name: Guard control characters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=engine -- dart test test/control_character_guard_test.dart
+
+  guard-user-text:
+    name: Guard user-visible text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+        with:
+          linux-dependencies: 'true'
+      - run: xvfb-run -a mise exec -- flutter pub run melos exec --scope=app -- flutter test test/no_hardcoded_strings_test.dart
+
+  guard-copyright:
+    name: Guard copyright doc comments
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos exec --scope=core -- dart test test/copyright_guard_test.dart
+
+  cli-e2e:
+    name: CLI binary end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - name: Run every compiled CLI acceptance case
+        run: mise exec -- flutter pub run melos run test:binary:cli
+
+  cli-read-e2e:
+    name: CLI reads a real profile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli:read
+
+  cli-export-e2e:
+    name: CLI exports a verified thread
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli:export
+
+  cli-empty-profile-e2e:
+    name: CLI starts with no list
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli:empty
+
+  cli-import-e2e:
+    name: CLI imports mbox
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:import
+
+  cli-sync-failure-e2e:
+    name: CLI reports sync failure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:sync-failure
+
+  cli-triage-e2e:
+    name: CLI triages and replies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:triage
+      - run: mise exec -- flutter pub run melos run test:binary:reply
+
+  cli-audit-e2e:
+    name: CLI audits a snapshot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:audit
+      - run: mise exec -- flutter pub run melos run test:binary:snapshot-failure
+
+  cli-access-e2e:
+    name: CLI keychain access
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+        with:
+          linux-dependencies: 'true'
+      - name: Connect from an address through the session keychain
         run: |
           xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
             printf "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null
             eval "$(gnome-keyring-daemon --start --components=secrets)"
-            mise exec -- flutter pub run melos run prepare:app_assets
-            mise exec -- flutter pub run melos exec --concurrency 1 \
-              --scope core --scope protocol --scope engine --scope security \
-              --scope l10n --scope cli -- "dart test --concurrency=1"
-            mise exec -- flutter pub run melos run test:flutter
-            mise exec -- flutter pub run melos run test:binary
+            mise exec -- flutter pub run melos run test:binary:cli:access
           '
 
-  linux:
-    name: Linux binary acceptance
+  linux-cli-e2e:
+    name: Linux CLI acceptance
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli
 
-      - uses: jdx/mise-action@v2
-
-      - name: Install Linux acceptance dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            clang \
-            cmake \
-            dbus-x11 \
-            gnome-keyring \
-            libgtk-3-dev \
-            libsecret-1-dev \
-            ninja-build \
-            xvfb
-
-      - name: Build and launch the CLI and GUI binaries
-        run: |
+  linux-gui-e2e:
+    name: Linux GUI acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+        with:
+          linux-dependencies: 'true'
+      - run: |
           xvfb-run -a dbus-run-session -- bash -euo pipefail -c '
             printf "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null
             eval "$(gnome-keyring-daemon --start --components=secrets)"
             mise exec -- flutter pub run melos run build:gui-linux
-            mise exec -- flutter pub run melos run test:binary:cli
-            mise exec -- flutter pub run melos run test:binary:cli:access
             mise exec -- flutter pub run melos run test:binary:gui
           '
 
-  macos:
-    name: macOS binary acceptance
+  macos-cli-e2e:
+    name: macOS CLI acceptance
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli
+
+  macos-gui-e2e:
+    name: macOS GUI acceptance
     runs-on: macos-latest
     env:
       LITZY_GUI_BINARY: ${{ github.workspace }}/packages/app/build/macos/Build/Products/Debug/app.app/Contents/MacOS/app
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run build:gui-macos
+      - run: mise exec -- flutter pub run melos run test:binary:gui
 
-      - uses: jdx/mise-action@v2
+  windows-cli-e2e:
+    name: Windows CLI acceptance
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run test:binary:cli
 
-      - name: Build the macOS GUI binary
-        run: mise exec -- flutter pub run melos run build:gui-macos
-
-      - name: Launch the compiled CLI binary
-        run: mise exec -- flutter pub run melos run test:binary:cli
-
-      - name: Launch the compiled GUI binary
-        run: mise exec -- flutter pub run melos run test:binary:gui
-
-  windows:
-    name: Windows binary acceptance
+  windows-gui-e2e:
+    name: Windows GUI acceptance
     runs-on: windows-latest
     env:
       LITZY_GUI_BINARY: ${{ github.workspace }}\packages\app\build\windows\x64\runner\Debug\app.exe
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run build:gui-windows
+      - run: mise exec -- flutter pub run melos run test:binary:gui
 
-      - uses: jdx/mise-action@v2
-
-      - name: Build the Windows GUI binary
-        run: mise exec -- flutter pub run melos run build:gui-windows
-
-      - name: Launch the compiled CLI binary
-        run: mise exec -- flutter pub run melos run test:binary:cli
-
-      - name: Launch the compiled GUI binary
-        run: mise exec -- flutter pub run melos run test:binary:gui
-
-  android:
-    name: Android binary acceptance
+  android-build:
+    name: Android binary build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: jdx/mise-action@v2
-
-      - name: Install Android build dependencies
-        run: |
+      - uses: ./.github/actions/litzy-setup
+      - run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build
+      - run: mise exec -- flutter pub run melos run build:apk
 
+  android-e2e:
+    name: Android application acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
       - name: Enable KVM for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
       - name: Build, install and drive the Android application
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -150,31 +361,33 @@ jobs:
             mise exec -- flutter pub run melos run build:apk
             mise exec -- flutter pub run melos run test:binary:mobile
 
-  ios:
-    name: iOS binary acceptance
+  ios-build:
+    name: iOS simulator build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/litzy-setup
+      - run: mise exec -- flutter pub run melos run build:ios
+
+  ios-e2e:
+    name: iOS application acceptance
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
-      - uses: jdx/mise-action@v2
-
+      - uses: ./.github/actions/litzy-setup
       - name: Start an iPhone simulator
         id: simulator
         run: |
           device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; root=json.load(sys.stdin); print(next(item["udid"] for devices in root["devices"].values() for item in devices if item.get("isAvailable") and item["name"].startswith("iPhone")))')
           echo "device_id=$device_id" >> "$GITHUB_OUTPUT"
           nohup xcrun simctl boot "$device_id" > "$RUNNER_TEMP/simulator-boot.log" 2>&1 &
-
-      - name: Build the iOS simulator application
-        run: mise exec -- flutter pub run melos run build:ios
-
+      - run: mise exec -- flutter pub run melos run build:ios
       - name: Wait for the simulator to finish booting
         run: |
           device_id='${{ steps.simulator.outputs.device_id }}'
           xcrun simctl bootstatus "$device_id" -b
           sleep 30
-
       - name: Drive the compiled iOS application
         id: acceptance
         continue-on-error: true
@@ -183,7 +396,6 @@ jobs:
         run: |
           mise exec -- dart run tool/prepare_assets.dart
           mise exec -- flutter test integration_test/app_acceptance_test.dart -d '${{ steps.simulator.outputs.device_id }}' --timeout 5m
-
       - name: Restart the simulator after an unstable launch
         if: steps.acceptance.outcome == 'failure'
         run: |
@@ -192,7 +404,6 @@ jobs:
           xcrun simctl boot "$device_id" || true
           xcrun simctl bootstatus "$device_id" -b
           sleep 30
-
       - name: Repeat acceptance on the restarted simulator
         if: steps.acceptance.outcome == 'failure'
         timeout-minutes: 8
@@ -200,3 +411,37 @@ jobs:
         run: |
           mise exec -- dart run tool/prepare_assets.dart
           mise exec -- flutter test integration_test/app_acceptance_test.dart -d '${{ steps.simulator.outputs.device_id }}' --timeout 5m
+
+  release-readiness:
+    name: Release workflow covers five targets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that every target and no credential argument is declared
+        run: |
+          set -euo pipefail
+          for target in linux macos windows android ios; do
+            grep -qi "$target" .github/workflows/release.yml
+          done
+          if grep -qiE '(--password|password=|token=)' .github/workflows/release.yml; then
+            echo 'release workflow must not carry credentials'
+            exit 1
+          fi
+
+  workflow-integrity:
+    name: Continuous integration covers every use case
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count separate jobs and required paths
+        run: |
+          set -euo pipefail
+          jobs=$(grep -c '^  [a-z0-9-]*:$' .github/workflows/ci.yml)
+          if [ "$jobs" -lt 30 ]; then
+            echo "expected at least 30 separate jobs, found $jobs"
+            exit 1
+          fi
+          for path in docs/requirements.md docs/roadmap.md docs/milestone-issues.md; do
+            test -s "$path"
+          done
+          test -f docs/adr/adr-0035-granular-continuous-verification.md

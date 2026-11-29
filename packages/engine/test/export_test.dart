@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Verifies that explicit export writes verified mail or patch text and never
 /// exposes a message whose stored bytes fail their checksum, as required by
 /// R48 and R64.

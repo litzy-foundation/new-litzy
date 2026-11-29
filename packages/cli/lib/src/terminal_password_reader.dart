@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Terminal implementation of secure password entry.
 ///
 /// A terminal is switched to no-echo before the line is read; a pipe cannot

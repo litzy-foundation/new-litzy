@@ -502,6 +502,18 @@ then delete the former `litzy-foundation/litzy` repository under R59, and keep
 the local checkout or bare mirror untouched unless the maintainer names it.
 Status: open, tracked as P29 and P35. R65 and ADR-0034 record the gate.
 
+## S24 — Granular verification jobs and copyright convention
+
+Split continuous integration into at least thirty single-purpose jobs that
+cover formatting, analysis, tests, resource guards, strict CLI end-to-end
+cases, compiled desktop GUI acceptance, mobile acceptance and release
+readiness. Add a dedicated CLI end-to-end job that blocks a pull request when
+the compiled binary fails one case. Change every Dart copyright line to a
+`///` doc comment and add a guard that checks the first line of every Dart
+source file. Record workstation runs where hosted CI cannot exercise a GUI.
+Status: implemented in this slice, tracked as P36. R66, R67, R68 and ADR-0035
+record the decision.
+
 ## Later work
 
 Maildir and mbox import, full-text search polish, remaining platform

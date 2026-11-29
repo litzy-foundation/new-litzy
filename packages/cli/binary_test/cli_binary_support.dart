@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Alessio Attilio and the litzy contributors
+/// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Shared helpers for compiled CLI acceptance tests.
 ///
 /// The helpers locate the workspace, build the shipped binary, seed a real
