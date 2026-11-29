@@ -1,10 +1,11 @@
 # Litzy
 
-Litzy is a local-first application for reading, triaging and answering
-mailing lists, newsletters and feeds. Its defining property is that list
-traffic never enters the personal mailbox. A user can open a list from a
-local catalogue and read real threads without an email account, a server
-or any infrastructure.
+Litzy is a local-first mailing list reader for technical communities. Add
+any public list or connect your mailbox, read threaded conversations on your
+device, and search them with SQLite full-text indexes. One Dart engine powers
+the desktop, mobile and terminal clients on Linux, macOS, Windows, Android
+and iOS. There is no server and no telemetry. List traffic never enters the
+personal mailbox by default, and a new profile starts with zero lists.
 
 The engine runs inside the client process on a separate Dart isolate. It
 stores messages, threads, triage state and raw content in one local SQLite
@@ -57,20 +58,14 @@ bootstrap` from the repository root, then `dart run melos run analyze` and
 
 ## Reading a public list
 
-The terminal client reads `git@vger.kernel.org` from the local catalogue
-without an email account, password or keychain. Each invocation opens one
-local profile, so the same database can be used by later commands.
+A new profile starts with zero mailing lists. The user adds a list from the
+terminal or the graphical client, and every sync names the source explicitly.
+Public lists need no email account, password or keychain. Each invocation opens
+one local profile, so the same database can be used by later commands.
 
-```text
-dart run cli:litzy --database git.db sync
-dart run cli:litzy --database git.db channels
-dart run cli:litzy --database git.db list git
-dart run cli:litzy --database git.db show <thread-root>
-```
-
-The sync command uses the default catalogue and source in
-`data/catalog/default.yaml`. Pass `--catalogue` and `--source` to select a
-different list or mirror. All four commands print structured JSON.
+The versioned catalogue under `data/catalog` holds test fixtures only. Lists
+added by the user are local data in the profile, not files in the repository.
+The Git list remains available as a fixture and as a list the user can add.
 
 ## Documentation
 
