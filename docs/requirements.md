@@ -773,6 +773,20 @@ The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, p
 
 This supersedes only the operative step in R31 and R38 that reserved the merge action to the maintainer. The pull-request-only rule, the single commit per branch, the `pr/<number>-<slug>` head name, the required `pr-guard` check and the ban on agent co-authors remain unchanged. The merge commit is attributed to the maintainer account used by the agent, never to an agent, model, harness or tool.
 
+## R75 — Agent-assisted release closeout
+
+The maintainer stated: "e procedi tu con tutto". The agent is explicitly
+authorised to finish the first release after the merge stack is green: create
+and push the version tag, verify that `release.yml` publishes artifacts for
+all five targets, delete `litzy-foundation/litzy` under R59, and record the
+closure evidence in the roadmap and the problem register. This supersedes only
+the operative step in R59 and R65 that reserved the tag, artifact verification
+and repository retirement to the maintainer. The pull-request-only flow, one
+Conventional Commit per branch, `pr/<number>-<slug>` heads, the required
+`pr-guard` check and the ban on agent co-authors remain in force, including for
+the closeout documentation pull request. No credential is passed in arguments,
+environment values, files or logs.
+
 ## Open questions
 
 | # | Question | Status |
