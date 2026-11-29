@@ -42,6 +42,32 @@ void main() {
     expect(workflow, isNot(contains('generate_release_notes')));
   });
 
+  test('the release news tool declares no hardcoded values in source', () {
+    final source = File.fromUri(root.uri.resolve('tool/version_news.dart'))
+        .readAsStringSync();
+    final declaration = RegExp(r"const String \w+ = '[^']*';");
+
+    expect(
+      declaration.hasMatch(source),
+      isFalse,
+      reason: 'R72 requires behavioural values in versioned YAML',
+    );
+  });
+
+  test('the declarative resource supplies every release news value', () {
+    final resources = SeparatorResources.current;
+    for (final key in <List<String>>[
+      SeparatorKeys.versionNewsVersionOption,
+      SeparatorKeys.versionNewsChangelogOption,
+      SeparatorKeys.versionNewsDefaultChangelog,
+      SeparatorKeys.versionNewsVersionHeadingPrefix,
+      SeparatorKeys.versionNewsSectionHeadingPrefix,
+      SeparatorKeys.versionNewsTagPrefix,
+    ]) {
+      expect(resources.text(key), isNotEmpty, reason: '$key is missing');
+    }
+  });
+
   test('the news extractor publishes only the requested version', () async {
     final directory = Directory.systemTemp.createTempSync('litzy-news');
     addTearDown(() => directory.deleteSync(recursive: true));

@@ -170,6 +170,9 @@ versioned file or a `.env` file.
     chose stacked slices, so `pr-guard` accepts a `pr/<number>-<slug>` base and
     still requires exactly one Conventional Commit, the matching head name and
     no agent co-author.
+57. Declarative values (R72): every value that steers behaviour lives in
+    versioned YAML under `data/` and is parsed through a typed loader; no value
+    is hardcoded in Dart source, tests, fixtures or workflows.
 57. Version closeout (R69): compact the documentation before every version so
     new work has room, write all changes of that version to `CHANGELOG.md` with
     the template in `docs/changelog-template.md`, and publish the tagged entry

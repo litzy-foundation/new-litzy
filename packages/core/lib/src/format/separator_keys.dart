@@ -925,4 +925,40 @@ final class SeparatorKeys {
     'test',
     'mailbox_action_field_separator',
   ];
+
+  /// Option that selects the version whose changelog entry is published.
+  static const List<String> versionNewsVersionOption = <String>[
+    'version_news',
+    'version_option',
+  ];
+
+  /// Option that selects a changelog outside the workspace root.
+  static const List<String> versionNewsChangelogOption = <String>[
+    'version_news',
+    'changelog_option',
+  ];
+
+  /// Changelog read when no path option is supplied.
+  static const List<String> versionNewsDefaultChangelog = <String>[
+    'version_news',
+    'default_changelog',
+  ];
+
+  /// Heading prefix of one released version in the changelog.
+  static const List<String> versionNewsVersionHeadingPrefix = <String>[
+    'version_news',
+    'version_heading_prefix',
+  ];
+
+  /// Heading prefix that ends a released version entry.
+  static const List<String> versionNewsSectionHeadingPrefix = <String>[
+    'version_news',
+    'section_heading_prefix',
+  ];
+
+  /// Prefix of a version tag in a release workflow.
+  static const List<String> versionNewsTagPrefix = <String>[
+    'version_news',
+    'tag_prefix',
+  ];
 }

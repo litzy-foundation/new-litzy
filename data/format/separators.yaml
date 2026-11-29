@@ -215,3 +215,11 @@ test:
   mailbox_action_prefix_seen: 'seen'
   mailbox_action_prefix_expunge: 'expunge'
   mailbox_action_field_separator: ':'
+
+version_news:
+  version_option: 'version'
+  changelog_option: 'changelog'
+  default_changelog: 'CHANGELOG.md'
+  version_heading_prefix: '## Version '
+  section_heading_prefix: '## '
+  tag_prefix: 'v'

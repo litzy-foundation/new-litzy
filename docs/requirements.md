@@ -759,6 +759,10 @@ The maintainer stated: "no \* nel codice ho detto, usa le definizioni fatte" and
 
 The maintainer stated: "usa tutte le regole che ti ho detto, documenta tutte le regole in skills o documentazione varia". Every directive, preference and correction is applied to the work and recorded in `docs/requirements.md`, summarized in `AGENTS.md`, and reflected in the relevant skill under `.agents/skills` when it changes how work is done. A rule that exists only in a conversation is not in force.
 
+## R72 — Every value is declarative
+
+The maintainer stated: "i valori vanno sempre in file yml fuori dal codice, tutto parsato, nessun valore deve essere hardcodato". Every value that configures, limits, names, formats, marks, addresses or otherwise steers behaviour lives in a versioned YAML file under `data/` and is parsed through a typed loader. No such value is written as a literal in Dart source, test code, a fixture or a workflow. This broadens R47, R51, R52 and R57 from named classes of literals to the general rule that source expresses logic and keys while data expresses values. A missing or malformed value is an explicit startup error, and a guard rejects a new hardcoded value. ADR-0038 records the boundary between declarative values and the structural constants of the Dart language, which Q15 closes: zero, one, `null`, booleans and operator symbols stay in source.
+
 ## R74 — Root-cause job fixes and agent-assisted merge
 
 The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". Every failing hosted job is corrected in the slice that introduced the defect. When a later fix cannot make an earlier stacked pull request green, the affected stack is rebuilt on the corrected base so each pull request carries its own root-cause fix rather than relying on a lucky rerun. Once every pull request is green, the agent performs the bottom-up merge through the GitHub CLI with two-parent merge commits whose subjects name the pull requests, because the maintainer explicitly authorised that action in this session.
@@ -783,6 +787,7 @@ This supersedes only the operative step in R31 and R38 that reserved the merge a
 | Q12 | Is WAL with a five second busy timeout enough, or is a shared write lock needed from the first two-front-end test? | Closed by S9: two real processes write to one profile with WAL and a five second busy timeout, so no shared lock is added |
 | Q13 | Should the thread builder and quote or diff analyzer be restored from the preserved backup or reimplemented against the current engine contract? | Closed: restore and adapt the preserved algorithms in S11, because their tests cover hostile reference chains and real patch bodies |
 | Q14 | What happens to the former `litzy-foundation/litzy` repository after the rebuild? | Closed by R59: delete it at release, after `new-litzy` has green CI and published 1.0.0 artifacts |
+| Q15 | Does R72 also cover language-level constants such as zero, one, null and boolean literals, or only values that configure behaviour? | Closed by the maintainer: behavioural values only; language-level constants stay in source |
 
 Decisions recorded in this cycle close the questions about front-end order,
 transfer formats, publication place, algorithm provenance, SQLite contention
@@ -790,4 +795,6 @@ and control-character literals. R57 broadens the literal convention to all
 separators and markers, and P23 and P27 track the remaining migrations. R64
 adds folder observation to the transfer triggers chosen in R48. R59 closes
 the future of the old repository, and R65 keeps both the release and the
-deletion tied to a successful and complete application.
+deletion tied to a successful and complete application. R72 broadens the
+convention to every behavioural value, with P38 tracking the audit of source
+files after the 1.0.0 tag. Q15 closes the boundary at language-level constants.

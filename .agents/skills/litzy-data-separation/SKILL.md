@@ -26,4 +26,10 @@ repository. Tests load fixtures through a helper rather than inline strings.
 An autoconfiguration policy holds limits and ports, never provider names or
 secrets, as required by ADR-0025. A structural delimiter is never a literal in
 Dart source; it is a key in `data/format` read through a typed loader, as
-required by R57 and ADR-0028.
+required by R57 and ADR-0028. R72 broadens this to every value that configures,
+limits, names, formats, marks, addresses or steers behaviour: declare it in
+versioned YAML and parse it through a typed loader, as recorded in ADR-0038.
+A tool outside the app uses the same resource and locates the workspace root in
+the same way. Source expresses logic and keys; data expresses values. Q15 closes
+the boundary at language-level constants, and P38 tracks the audit of source
+files already written after the 1.0.0 tag.

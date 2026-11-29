@@ -256,7 +256,19 @@ guards and the `litzy-version-closeout` skill. The first entry lands in pull
 request #47 and this compaction in #48. Status: procedure implemented; see P37.
 Evidence: R69, R70, R71, ADR-0036, ADR-0037.
 
-## S26 — Root-cause hosted fixes and release merge
+## S26 — Every behavioural value declarative
+
+Decision from the maintainer: "i valori vanno sempre in file yml fuori dal
+codice, tutto parsato, nessun valore deve essere hardcodato". R72 broadens the
+literal conventions to every value that configures or steers behaviour, and
+ADR-0038 sets the boundary against language-level constants. Status: the rule
+and the release news tool are addressed; the audit of remaining source files
+is tracked in P38 after the 1.0.0 tag and Q15 closes the boundary. Evidence: the tool reads its option
+names, paths and markers from `data/format/separators.yaml`, a guard rejects a
+new hardcoded value in that tool, and the directive is summarized in AGENTS.md
+and the data and clean-code skills.
+
+## S28 — Root-cause hosted fixes and release merge
 
 The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, poi quando sono pronte tutte procedi con il merge". A failing hosted job is corrected in the slice that introduced the defect. When a fix lands above the defective slice in a stack, the affected pull requests are rebuilt on the corrected base so every check is green from its own commit. Once all checks pass, the agent performs the bottom-up merge with two-parent commits named after the pull requests, as explicitly authorised by the maintainer. Status: the GUI acceptance race is removed at its source in the rebuilt baseline slice; P40 records the closure evidence. R74 records the directive.
 
