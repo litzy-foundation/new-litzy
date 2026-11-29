@@ -109,6 +109,58 @@ void main() {
     );
   });
 
+  test('export names a root, a format and an output path', () {
+    final parsed = parseCommandLine([
+      '--database',
+      'p.db',
+      'export',
+      '--root',
+      '<m1@example.invalid>',
+      '--format',
+      'patch',
+      '--output',
+      'out.patch',
+    ]);
+
+    final command = parsed.command as ExportCommand;
+    expect(command.rootId, '<m1@example.invalid>');
+    expect(command.format, MailExportFormat.patch);
+    expect(command.path, 'out.patch');
+  });
+
+  test('export needs a root, an output path and a known format', () {
+    expect(
+      () => parseCommandLine(['--database', 'p.db', 'export']),
+      throwsA(isA<CliUsageException>()),
+    );
+    expect(
+      () => parseCommandLine([
+        '--database',
+        'p.db',
+        'export',
+        '--root',
+        'm1',
+        '--format',
+        'mbox',
+      ]),
+      throwsA(isA<CliUsageException>()),
+    );
+    expect(
+      () => parseCommandLine([
+        '--database',
+        'p.db',
+        'export',
+        '--root',
+        'm1',
+        '--output',
+        'out.mbox',
+        '--format',
+        'pst',
+      ]),
+      throwsA(isA<CliUsageException>()),
+    );
+  });
+
   test('triage sets read and starred flags on one message', () {
     final parsed = parseCommandLine([
       '--database',

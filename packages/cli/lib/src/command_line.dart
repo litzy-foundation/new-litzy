@@ -7,6 +7,7 @@ part 'add_source_command.dart';
 part 'channels_command.dart';
 part 'connect_command.dart';
 part 'discover_command.dart';
+part 'export_command.dart';
 part 'list_command.dart';
 part 'list_sources_command.dart';
 part 'remove_source_command.dart';
@@ -144,6 +145,17 @@ const Set<String> _valueOptions = {
   'snapshot',
 };
 
+MailExportFormat _mailExportFormat(String? value) {
+  final resources = SeparatorResources.current;
+  if (value == resources.text(SeparatorKeys.cliMailFormatMbox)) {
+    return MailExportFormat.mbox;
+  }
+  if (value == resources.text(SeparatorKeys.cliMailFormatPatch)) {
+    return MailExportFormat.patch;
+  }
+  throw CliUsageException('unknown export format $value');
+}
+
 /// Parses command-line arguments without touching the engine.
 ParsedCliCommand parseCommandLine(List<String> arguments) {
   final resources = SeparatorResources.current;
@@ -168,6 +180,10 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
   final sourceOptionInboxUrl = resources.text(
     SeparatorKeys.cliSourceOptionInboxUrl,
   );
+  final exportOptionRoot = resources.text(SeparatorKeys.cliExportOptionRoot);
+  final exportOptionOutput = resources.text(
+    SeparatorKeys.cliExportOptionOutput,
+  );
   final valueOptions = <String>{
     ..._valueOptions,
     sourceOptionId,
@@ -177,6 +193,8 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     sourceOptionNntpPort,
     sourceOptionNewsgroup,
     sourceOptionInboxUrl,
+    exportOptionRoot,
+    exportOptionOutput,
   };
   final options = <String, String>{};
   final flags = <String>{};
@@ -222,6 +240,30 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
   final removeSourceCommand = resources.text(
     SeparatorKeys.cliRemoveSourceCommand,
   );
+  final exportCommand = resources.text(SeparatorKeys.cliExportCommand);
+
+  if (name == exportCommand) {
+    if (argument != null) {
+      throw const CliUsageException('export takes no argument');
+    }
+    final root = options[exportOptionRoot];
+    final output = options[exportOptionOutput];
+    if (root == null || root.isEmpty) {
+      throw CliUsageException('export needs $optionPrefix$exportOptionRoot');
+    }
+    if (output == null || output.isEmpty) {
+      throw CliUsageException('export needs $optionPrefix$exportOptionOutput');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ExportCommand(
+        root,
+        _mailExportFormat(options['format']),
+        output,
+      ),
+    );
+  }
 
   if (name == addSourceCommand) {
     if (argument != null) {

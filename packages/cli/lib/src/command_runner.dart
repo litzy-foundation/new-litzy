@@ -196,6 +196,9 @@ Future<List<LmlpRequest>> _requestsOf(ParsedCliCommand parsed) async {
     ImportCommand(:final path, :final format) => [
       ImportRequest(id, path, format),
     ],
+    ExportCommand(:final rootId, :final format, :final path) => [
+      ExportRequest(id, rootId, format, path),
+    ],
     TriageCommand(:final messageId, :final read, :final starred) => [
       if (read != null) SetTriageRequest(id, messageId, TriageState.read, read),
       if (starred != null)
@@ -307,6 +310,10 @@ CliResult _format(LmlpResponse response) => switch (response) {
       }),
     ),
   ImportResponse(:final count) => CliResult(
+    exitCode: 0,
+    output: jsonEncode({'count': count}),
+  ),
+  ExportResponse(:final count) => CliResult(
     exitCode: 0,
     output: jsonEncode({'count': count}),
   ),

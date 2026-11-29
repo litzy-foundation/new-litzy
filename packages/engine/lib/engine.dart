@@ -24,6 +24,8 @@ export 'src/ingestion/audit_service.dart';
 export 'src/ingestion/catalog.dart';
 export 'src/ingestion/channel_mapper.dart';
 export 'src/ingestion/draft_service.dart';
+export 'src/ingestion/export_exception.dart';
+export 'src/ingestion/export_service.dart';
 export 'src/ingestion/imap_client.dart';
 export 'src/ingestion/list_message_ingestor.dart';
 export 'src/ingestion/local_import_service.dart';

@@ -184,6 +184,40 @@ final class SeparatorKeys {
     'remove_source_command',
   ];
 
+  /// Name of the command that exports verified local mail.
+  static const List<String> cliExportCommand = <String>[
+    'cli',
+    'export_command',
+  ];
+
+  /// Root option of an export command.
+  static const List<String> cliExportOptionRoot = <String>[
+    'cli',
+    'export_options',
+    'root',
+  ];
+
+  /// Output option of an export command.
+  static const List<String> cliExportOptionOutput = <String>[
+    'cli',
+    'export_options',
+    'output',
+  ];
+
+  /// Name of the mbox mail format.
+  static const List<String> cliMailFormatMbox = <String>[
+    'cli',
+    'mail_formats',
+    'mbox',
+  ];
+
+  /// Name of the patch mail format.
+  static const List<String> cliMailFormatPatch = <String>[
+    'cli',
+    'mail_formats',
+    'patch',
+  ];
+
   /// Identifier option of an added list definition.
   static const List<String> cliSourceOptionId = <String>[
     'cli',

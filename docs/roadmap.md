@@ -270,8 +270,12 @@ in Q10, so import reads mbox files or Maildir folders, export writes mbox or
 patch output, and rules observe a watched local directory as well as a
 completed sync. Automatic transfer never bypasses the verification gate of
 R15. Tests cover round trips, malformed input and a rule that refuses a
-destructive mailbox action. Status: open, tracked as P16. R64 and ADR-0033
-record the format and trigger decision.
+destructive mailbox action. The explicit side has landed: a typed
+`ExportRequest` writes verified mbox or patch output through the engine, and
+the CLI exposes `export --root --format --output`. The compiled CLI acceptance
+exports a real Git thread through that binary. The declarative rules, folder
+observer and GUI wiring remain open. Status: partially implemented, tracked as
+P16. R64 and ADR-0033 record the format and trigger decision.
 
 ## S13 — Discoverability metadata
 
