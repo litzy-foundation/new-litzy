@@ -376,3 +376,14 @@ defect to be fixed at its source rather than hidden by a rerun. Status:
 addressed in S31. Evidence: the acceptance step budget is fifteen minutes and
 the job budget is forty-five minutes, which covers the observed rebuild, and the
 hosted check on this pull request records the result.
+
+## P42 — iOS acceptance test kept the engine isolate alive
+
+The hosted iOS application acceptance step rebuilt the simulator application
+and then produced no test output. Both the first attempt and the retry reached
+the fifteen minute step timeout. The cause is not the Xcode rebuild addressed
+by P41: the integration test opens a real engine isolate in each case and never
+closes it, so the Flutter test runner cannot finish. R74 requires the defect to
+be fixed at its source. Status: addressed in S40. Evidence: each acceptance
+case now registers a teardown that closes its engine isolate. The problem closes
+only when the hosted iOS acceptance check finishes with green assertions.
