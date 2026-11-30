@@ -211,10 +211,13 @@ identifier that open discovery documents do not publish. Metadata discovery
 landed in S35 and returns a provider-agnostic configuration without a provider
 table, a client identifier or a versioned secret. Dynamic registration landed
 in S37 with a public-client port, S256 PKCE and keychain storage for a secret
-returned at run time. Status: open, tracked in S15b and a known limitation of
-1.0.0. Evidence: R53, R55, ADR-0025, ADR-0041 and ADR-0042 keep the requirement
-and trust boundary; this entry stays open until both front-ends and XOAUTH2
-land.
+returned at run time. The XOAUTH2 transport landed in S38 and is available only
+when a discovered endpoint declares OAuth bearer. Status: open, tracked in S15b
+and a known limitation of 1.0.0. Evidence: R53, R55, ADR-0025, ADR-0041 and
+ADR-0042 keep the requirement and registration boundary, and ADR-0043 and R80
+define the transport boundary. The CLI flow, the GUI flow and a real provider
+authorization remain open, so this entry stays open until an authorization flow
+reaches both front-ends.
 
 ## P25 — End-to-end acceptance was absent from continuous integration
 

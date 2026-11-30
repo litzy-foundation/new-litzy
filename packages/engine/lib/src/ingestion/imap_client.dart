@@ -70,16 +70,37 @@ final class _PendingCommand {
   final String tag;
   final String failureCode;
   final bool allowFailure;
+  void Function()? onContinuation;
   final Completer<_CommandResult> completer = Completer<_CommandResult>();
   final List<_ImapResponse> responses = <_ImapResponse>[];
 }
 
+String _xoauth2InitialResponse(String username, String token) {
+  final resources = SeparatorResources.current;
+  if (username.isEmpty ||
+      token.isEmpty ||
+      TextTokens.containsControlCharacter(username) ||
+      TextTokens.containsControlCharacter(token)) {
+    throw ImapException(
+      resources.text(SeparatorKeys.imapErrorUnsafeCredential),
+      'the OAuth bearer credential is not safe to send',
+    );
+  }
+  final separator = TextTokens.unitSeparator;
+  return '${resources.text(SeparatorKeys.imapXoauth2UserMarker)}$username'
+      '$separator'
+      '${resources.text(SeparatorKeys.imapXoauth2BearerMarker)}$token'
+      '$separator$separator';
+}
+
 /// A small RFC-compliant IMAP client for Mode B mailbox ingestion.
 ///
-/// The client owns one command at a time, authenticates with RFC LOGIN and
-/// uses an implicit TLS connection unless it is explicitly pointed at a
-/// loopback fixture. It implements `MailboxPort` so the purge coordinator can
-/// act on a real mailbox through the same boundary used by its tests.
+/// The client owns one command at a time and derives its authentication
+/// mechanism from the credential kind. A password uses RFC LOGIN and a bearer
+/// token uses XOAUTH2. The connection uses implicit TLS unless it is explicitly
+/// pointed at a loopback fixture. It implements `MailboxPort` so the purge
+/// coordinator can act on a real mailbox through the same boundary used by its
+/// tests.
 final class ImapClient implements MailboxPort {
   /// Creates a client for [host], using the declarative IMAPS port when [port]
   /// is omitted.
@@ -87,7 +108,7 @@ final class ImapClient implements MailboxPort {
     required this.host,
     int? port,
     required this.username,
-    required this.password,
+    required this.credential,
     this.mailbox = 'INBOX',
     this.security = ImapTransportSecurity.tls,
     Duration? timeout,
@@ -111,8 +132,8 @@ final class ImapClient implements MailboxPort {
   /// Login name supplied to the server.
   final String username;
 
-  /// Password supplied by the front-end from the operating system keychain.
-  final String password;
+  /// Credential supplied by the front-end from the operating system keychain.
+  final AccountCredential credential;
 
   /// Mailbox read by fetches and changed by mailbox actions.
   final String mailbox;
@@ -149,6 +170,9 @@ final class ImapClient implements MailboxPort {
         'plain IMAP is only allowed for a loopback host',
       );
     }
+    final bearerResponse = credential.kind == AccountAuthentication.oauthBearer
+        ? _xoauth2InitialResponse(username, credential.reveal)
+        : null;
     try {
       _socket = security == ImapTransportSecurity.tls
           ? await SecureSocket.connect(host, port).timeout(timeout)
@@ -189,13 +213,27 @@ final class ImapClient implements MailboxPort {
       _capabilities.addAll(_capabilitiesFrom(response.line));
     }
     if (!upper.startsWith(resources.text(SeparatorKeys.imapGreetingPreauth))) {
-      await _send(
-        resources.template(SeparatorKeys.imapCommandLogin, {
-          'username': _quote(username, 'invalid_credential'),
-          'password': _quote(password, 'invalid_credential'),
-        }),
-        failureCode: 'authentication_failed',
-      );
+      if (bearerResponse == null) {
+        await _send(
+          resources.template(SeparatorKeys.imapCommandLogin, {
+            'username': _quote(username, 'invalid_credential'),
+            'password': _quote(credential.reveal, 'invalid_credential'),
+          }),
+          failureCode: 'authentication_failed',
+        );
+      } else {
+        final encoded = base64.encode(utf8.encode(bearerResponse));
+        await _send(
+          resources.text(SeparatorKeys.imapCommandAuthenticateXoauth2),
+          failureCode: 'authentication_failed',
+          onContinuation: () {
+            final socket = _socket;
+            if (socket != null) {
+              socket.write('$encoded${TextTokens.protocolLineEnding}');
+            }
+          },
+        );
+      }
     }
   }
 
@@ -361,6 +399,7 @@ final class ImapClient implements MailboxPort {
     String command, {
     String failureCode = 'command_failed',
     bool allowFailure = false,
+    void Function()? onContinuation,
   }) {
     final active = _active;
     if (active != null && !active.completer.isCompleted) {
@@ -368,7 +407,8 @@ final class ImapClient implements MailboxPort {
     }
     final resources = SeparatorResources.current;
     final tag = '${resources.text(SeparatorKeys.imapTagPrefix)}${++_tag}';
-    final pending = _PendingCommand(tag, failureCode, allowFailure);
+    final pending = _PendingCommand(tag, failureCode, allowFailure)
+      ..onContinuation = onContinuation;
     _active = pending;
     final socket = _socket;
     if (socket == null) {
@@ -481,6 +521,15 @@ final class ImapClient implements MailboxPort {
     final active = _active;
     if (active == null) return;
     final resources = SeparatorResources.current;
+    final continuation = active.onContinuation;
+    if (continuation != null &&
+        response.line.toUpperCase().startsWith(
+          resources.text(SeparatorKeys.imapContinuationPrefix),
+        )) {
+      active.onContinuation = null;
+      continuation();
+      return;
+    }
     final prefix =
         '${active.tag}${resources.text(SeparatorKeys.imapCommandSeparator)}';
     if (!response.line.startsWith(prefix)) {

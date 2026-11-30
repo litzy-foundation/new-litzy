@@ -217,6 +217,9 @@ versioned file or a `.env` file.
     update arrives through a release or an explicit, verified local import.
 72. MPL-2.0 license (R79): the canonical text is in `LICENSE` and the source
     copyright notice remains verbatim.
+73. Opt-in XOAUTH2 transport (R80): IMAP uses XOAUTH2 only when a discovered
+    endpoint declares OAuth bearer; RFC LOGIN stays the default, no secret is
+    logged and no front-end flow is added.
 
 ## Fixed operational rules
 

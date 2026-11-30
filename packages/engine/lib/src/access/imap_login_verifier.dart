@@ -1,8 +1,9 @@
 /// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// IMAP implementation of the account login verifier.
 ///
-/// ADR-0015 owns the transport itself. This adapter only connects, authenticates
-/// and closes, so no mailbox is selected or changed during setup.
+/// ADR-0015 owns the transport and ADR-0043 owns the opt-in XOAUTH2 path. This
+/// adapter only connects, authenticates and closes, so no mailbox is selected
+/// or changed during setup.
 library;
 
 import 'package:core/core.dart';
@@ -44,6 +45,15 @@ final class ImapLoginVerifier implements AccountLoginVerifier {
         'STARTTLS verification is not available in this slice',
       );
     }
+    if (credential.kind == AccountAuthentication.oauthBearer &&
+        endpoint.authentication != AccountAuthentication.oauthBearer) {
+      throw SetupException(
+        SeparatorResources.current.text(
+          SeparatorKeys.oauthErrorXoauth2NotDeclared,
+        ),
+        'OAuth bearer authentication was not declared by the endpoint',
+      );
+    }
     if (TextTokens.containsControlCharacter(endpoint.host) ||
         TextTokens.containsControlCharacter(username)) {
       throw const SetupException(
@@ -55,7 +65,7 @@ final class ImapLoginVerifier implements AccountLoginVerifier {
       host: endpoint.host,
       port: endpoint.port,
       username: username,
-      password: credential.reveal,
+      credential: credential,
       timeout: timeout,
       security: loopbackFixture
           ? ImapTransportSecurity.loopbackPlain

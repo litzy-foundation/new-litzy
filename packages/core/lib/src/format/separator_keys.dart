@@ -34,6 +34,12 @@ final class SeparatorKeys {
     'null_code_unit',
   ];
 
+  /// Unit separator code unit used by the SASL XOAUTH2 response.
+  static const List<String> controlUnitSeparatorCodeUnit = <String>[
+    'control',
+    'unit_separator_code_unit',
+  ];
+
   /// Ordinary space.
   static const List<String> textSpace = <String>['text', 'space'];
 
@@ -684,6 +690,42 @@ final class SeparatorKeys {
   static const List<String> imapCommandLogin = <String>[
     'imap',
     'command_login',
+  ];
+
+  /// IMAP continuation marker that requests a SASL response.
+  static const List<String> imapContinuationPrefix = <String>[
+    'imap',
+    'continuation_prefix',
+  ];
+
+  /// IMAP capability that declares OAuth bearer support.
+  static const List<String> imapCapabilityXoauth2 = <String>[
+    'imap',
+    'capability_xoauth2',
+  ];
+
+  /// IMAP command that starts XOAUTH2 authentication.
+  static const List<String> imapCommandAuthenticateXoauth2 = <String>[
+    'imap',
+    'command_authenticate_xoauth2',
+  ];
+
+  /// Field marker that introduces the username in XOAUTH2.
+  static const List<String> imapXoauth2UserMarker = <String>[
+    'imap',
+    'xoauth2_user_marker',
+  ];
+
+  /// Field marker that introduces the bearer token in XOAUTH2.
+  static const List<String> imapXoauth2BearerMarker = <String>[
+    'imap',
+    'xoauth2_bearer_marker',
+  ];
+
+  /// Failure code for an XOAUTH2 credential that is unsafe to send.
+  static const List<String> imapErrorUnsafeCredential = <String>[
+    'imap',
+    'error_unsafe_credential',
   ];
 
   /// IMAP search command template.
@@ -1358,6 +1400,12 @@ final class SeparatorKeys {
   static const List<String> oauthFixtureScope = <String>[
     'oauth',
     'fixture_scope',
+  ];
+
+  /// Failure code for a bearer credential without an endpoint declaration.
+  static const List<String> oauthErrorXoauth2NotDeclared = <String>[
+    'oauth',
+    'error_xoauth2_not_declared',
   ];
 
   /// System resolver configuration path.

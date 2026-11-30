@@ -3,10 +3,9 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:core/core.dart';
-
-import 'dart:io';
 
 String _commandPrefix(List<String> key) {
   final resources = SeparatorResources.current;
@@ -35,7 +34,8 @@ final class FixtureMessage {
 /// A minimal in-process IMAP server for client tests.
 ///
 /// It implements only the commands Litzy uses and records them so tests can
-/// prove which mailbox operations were issued.
+/// prove which mailbox operations were issued. A bearer token is passed as a
+/// runtime value and is never written to the recorded command list.
 final class ImapFixture {
   /// Creates a fixture over [messages].
   ImapFixture({
@@ -43,6 +43,8 @@ final class ImapFixture {
     this.rejectLogin = false,
     this.omitFetchUid = false,
     this.expectedPassword,
+    this.expectedUsername,
+    this.expectedBearerToken,
     this.capabilities = const ['IMAP4REV1', 'UIDPLUS', 'MOVE'],
   });
 
@@ -58,6 +60,12 @@ final class ImapFixture {
   /// Password accepted by LOGIN when login correctness is under test.
   final String? expectedPassword;
 
+  /// Username accepted by XOAUTH2 when bearer login is under test.
+  final String? expectedUsername;
+
+  /// Runtime bearer value accepted by XOAUTH2 when bearer login is under test.
+  final String? expectedBearerToken;
+
   /// Capabilities advertised in the greeting.
   final List<String> capabilities;
 
@@ -71,6 +79,12 @@ final class ImapFixture {
 
   /// Number of login attempts rejected by [expectedPassword].
   int rejectedLogins = 0;
+
+  /// Number of XOAUTH2 responses received by the fixture.
+  int xoauth2Attempts = 0;
+
+  /// Number of XOAUTH2 responses that failed the fixture validation.
+  int rejectedXoauth2 = 0;
 
   /// Starts listening on a loopback port.
   Future<void> start() async {
@@ -94,6 +108,9 @@ final class ImapFixture {
     final capability = resources.text(SeparatorKeys.imapCommandCapability);
     final ok = resources.text(SeparatorKeys.imapStatusOk);
     final login = _commandPrefix(SeparatorKeys.imapCommandLogin);
+    final authenticate = _commandPrefix(
+      SeparatorKeys.imapCommandAuthenticateXoauth2,
+    );
     final select = _commandPrefix(SeparatorKeys.imapCommandSelect);
     final search = _commandPrefix(SeparatorKeys.imapCommandUidSearchAll);
     final fetch = _commandPrefix(SeparatorKeys.imapCommandUidFetch);
@@ -114,6 +131,8 @@ final class ImapFixture {
       '${TextTokens.protocolLineEnding}',
     );
     var buffer = '';
+    var awaitingXoauth2 = false;
+    String? xoauth2Tag;
     socket.listen((bytes) {
       buffer += utf8.decode(bytes, allowMalformed: true);
       while (buffer.contains(TextTokens.protocolLineEnding)) {
@@ -121,6 +140,23 @@ final class ImapFixture {
         final line = buffer.substring(0, end);
         buffer = buffer.substring(end + TextTokens.protocolLineEnding.length);
         if (line.isEmpty) continue;
+        if (awaitingXoauth2) {
+          awaitingXoauth2 = false;
+          xoauth2Attempts++;
+          if (_acceptsXoauth2(line)) {
+            socket.write(
+              '${xoauth2Tag ?? ''}$separator$ok$separator authenticated'
+              '${TextTokens.protocolLineEnding}',
+            );
+          } else {
+            rejectedXoauth2++;
+            socket.write(
+              '${xoauth2Tag ?? ''}$separator NO authentication failed'
+              '${TextTokens.protocolLineEnding}',
+            );
+          }
+          continue;
+        }
         final parts = line.split(separator);
         final tag = parts.first;
         final command = parts.skip(1).join(separator).toUpperCase();
@@ -137,6 +173,13 @@ final class ImapFixture {
           socket.write(
             '$tag$separator$ok$separator done${TextTokens.protocolLineEnding}',
           );
+        } else if (command.startsWith(authenticate)) {
+          socket.write(
+            '${resources.text(SeparatorKeys.imapContinuationPrefix)}'
+            '$separator ready${TextTokens.protocolLineEnding}',
+          );
+          xoauth2Tag = tag;
+          awaitingXoauth2 = true;
         } else if (command.startsWith(login)) {
           final expected = expectedPassword;
           final passwordMatches =
@@ -214,5 +257,23 @@ final class ImapFixture {
         }
       }
     });
+  }
+
+  bool _acceptsXoauth2(String line) {
+    final username = expectedUsername;
+    final token = expectedBearerToken;
+    if (username == null || token == null) return false;
+    final resources = SeparatorResources.current;
+    final separator = TextTokens.unitSeparator;
+    final expected =
+        '${resources.text(SeparatorKeys.imapXoauth2UserMarker)}$username'
+        '$separator'
+        '${resources.text(SeparatorKeys.imapXoauth2BearerMarker)}$token'
+        '$separator$separator';
+    try {
+      return utf8.decode(base64.decode(line)) == expected;
+    } on FormatException {
+      return false;
+    }
   }
 }

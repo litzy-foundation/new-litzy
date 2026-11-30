@@ -90,7 +90,7 @@ final class ModeBSyncService {
       host: request.host,
       port: request.port,
       username: request.username,
-      password: request.password,
+      credential: AccountCredential.password(request.password),
       mailbox: request.mailbox,
       security: request.security,
     );
