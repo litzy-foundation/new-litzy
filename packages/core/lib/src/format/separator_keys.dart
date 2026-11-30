@@ -76,6 +76,18 @@ final class SeparatorKeys {
   /// Local host name used by loopback fixtures.
   static const List<String> textLocalhost = <String>['text', 'localhost'];
 
+  /// IPv4 loopback address used by local fixtures.
+  static const List<String> textLoopbackIpv4 = <String>[
+    'text',
+    'loopback_ipv4',
+  ];
+
+  /// IPv6 loopback address used by local fixtures.
+  static const List<String> textLoopbackIpv6 = <String>[
+    'text',
+    'loopback_ipv6',
+  ];
+
   /// Opening marker of a named template placeholder.
   static const List<String> formatTemplateOpen = <String>[
     'format',
@@ -924,6 +936,404 @@ final class SeparatorKeys {
   static const List<String> oauthErrorCodeInvalidDomain = <String>[
     'oauth',
     'error_invalid_domain',
+  ];
+
+  /// Registration field listing permitted redirect URIs.
+  static const List<String> oauthRegistrationRedirectUrisField = <String>[
+    'oauth',
+    'registration_redirect_uris_field',
+  ];
+
+  /// Registration field naming the token endpoint auth method.
+  static const List<String> oauthRegistrationAuthMethodField = <String>[
+    'oauth',
+    'registration_token_endpoint_auth_method_field',
+  ];
+
+  /// Registration field listing granted OAuth flows.
+  static const List<String> oauthRegistrationGrantTypesField = <String>[
+    'oauth',
+    'registration_grant_types_field',
+  ];
+
+  /// Registration field listing response types.
+  static const List<String> oauthRegistrationResponseTypesField = <String>[
+    'oauth',
+    'registration_response_types_field',
+  ];
+
+  /// Registration field naming requested scopes.
+  static const List<String> oauthRegistrationScopeField = <String>[
+    'oauth',
+    'registration_scope_field',
+  ];
+
+  /// Registration response field holding the generated identifier.
+  static const List<String> oauthRegistrationClientIdField = <String>[
+    'oauth',
+    'registration_client_id_field',
+  ];
+
+  /// Registration response field holding an optional client secret.
+  static const List<String> oauthRegistrationClientSecretField = <String>[
+    'oauth',
+    'registration_client_secret_field',
+  ];
+
+  /// Public-client token endpoint auth method value.
+  static const List<String> oauthRegistrationAuthMethodNone = <String>[
+    'oauth',
+    'registration_auth_method_none',
+  ];
+
+  /// Confidential-client auth method used only as a rejected test value.
+  static const List<String> oauthRegistrationAuthMethodConfidential = <String>[
+    'oauth',
+    'registration_auth_method_confidential',
+  ];
+
+  /// Authorization code grant type value.
+  static const List<String> oauthRegistrationGrantTypeCode = <String>[
+    'oauth',
+    'registration_grant_type_code',
+  ];
+
+  /// Authorization code response type value.
+  static const List<String> oauthRegistrationResponseTypeCode = <String>[
+    'oauth',
+    'registration_response_type_code',
+  ];
+
+  /// Failure code for a request with no registration endpoint.
+  static const List<String> oauthErrorCodeRegistrationMissingEndpoint =
+      <String>['oauth', 'error_registration_missing_endpoint'];
+
+  /// Failure code for a plaintext registration endpoint.
+  static const List<String> oauthErrorCodeRegistrationInsecureTransport =
+      <String>['oauth', 'error_registration_insecure_transport'];
+
+  /// Failure code for a registration redirect outside the endpoint origin.
+  static const List<String> oauthErrorCodeRegistrationUnsafeRedirect = <String>[
+    'oauth',
+    'error_registration_unsafe_redirect',
+  ];
+
+  /// Failure code for an oversized registration document.
+  static const List<String> oauthErrorCodeRegistrationOversizedDocument =
+      <String>['oauth', 'error_registration_oversized_document'];
+
+  /// Failure code for a control character in a registration document.
+  static const List<String> oauthErrorCodeRegistrationControlCharacter =
+      <String>['oauth', 'error_registration_unsafe_control_character'];
+
+  /// Failure code for malformed registration JSON.
+  static const List<String> oauthErrorCodeRegistrationInvalidDocument =
+      <String>['oauth', 'error_registration_invalid_document'];
+
+  /// Failure code for a registration response without a client identifier.
+  static const List<String> oauthErrorCodeRegistrationMissingClientId =
+      <String>['oauth', 'error_registration_missing_client_id'];
+
+  /// Failure code for an unsupported token endpoint auth method.
+  static const List<String> oauthErrorCodeRegistrationUnsupportedAuthMethod =
+      <String>['oauth', 'error_registration_unsupported_auth_method'];
+
+  /// Failure code for a registration endpoint outside the issuer origin.
+  static const List<String> oauthErrorCodeRegistrationOriginMismatch = <String>[
+    'oauth',
+    'error_registration_origin_mismatch',
+  ];
+
+  /// Failure code for a failed registration transport.
+  static const List<String> oauthErrorCodeRegistrationTransportFailed =
+      <String>['oauth', 'error_registration_transport_failed'];
+
+  /// Authorization field naming the response type.
+  static const List<String> oauthAuthorizationResponseTypeField = <String>[
+    'oauth',
+    'authorization_response_type_field',
+  ];
+
+  /// Authorization field naming the client identifier.
+  static const List<String> oauthAuthorizationClientIdField = <String>[
+    'oauth',
+    'authorization_client_id_field',
+  ];
+
+  /// Authorization field naming the redirect URI.
+  static const List<String> oauthAuthorizationRedirectUriField = <String>[
+    'oauth',
+    'authorization_redirect_uri_field',
+  ];
+
+  /// Authorization field naming the requested scopes.
+  static const List<String> oauthAuthorizationScopeField = <String>[
+    'oauth',
+    'authorization_scope_field',
+  ];
+
+  /// Authorization field carrying the client state.
+  static const List<String> oauthAuthorizationStateField = <String>[
+    'oauth',
+    'authorization_state_field',
+  ];
+
+  /// Authorization field carrying the PKCE challenge.
+  static const List<String> oauthAuthorizationChallengeField = <String>[
+    'oauth',
+    'authorization_code_challenge_field',
+  ];
+
+  /// Authorization field naming the PKCE challenge method.
+  static const List<String> oauthAuthorizationChallengeMethodField = <String>[
+    'oauth',
+    'authorization_code_challenge_method_field',
+  ];
+
+  /// Token request field carrying the authorization code.
+  static const List<String> oauthTokenCodeField = <String>[
+    'oauth',
+    'authorization_code_field',
+  ];
+
+  /// Token request field carrying the PKCE verifier.
+  static const List<String> oauthTokenVerifierField = <String>[
+    'oauth',
+    'authorization_code_verifier_field',
+  ];
+
+  /// Token request field naming the grant type.
+  static const List<String> oauthTokenGrantTypeField = <String>[
+    'oauth',
+    'authorization_grant_type_field',
+  ];
+
+  /// Token request field naming the client identifier.
+  static const List<String> oauthTokenClientIdField = <String>[
+    'oauth',
+    'token_client_id_field',
+  ];
+
+  /// Token request field naming an optional client secret.
+  static const List<String> oauthTokenClientSecretField = <String>[
+    'oauth',
+    'token_client_secret_field',
+  ];
+
+  /// Token request field naming the redirect URI.
+  static const List<String> oauthTokenRedirectUriField = <String>[
+    'oauth',
+    'token_redirect_uri_field',
+  ];
+
+  /// Token response field holding the access token.
+  static const List<String> oauthTokenAccessTokenField = <String>[
+    'oauth',
+    'token_access_token_field',
+  ];
+
+  /// Token response field holding a refresh token.
+  static const List<String> oauthTokenRefreshTokenField = <String>[
+    'oauth',
+    'token_refresh_token_field',
+  ];
+
+  /// Token response field holding the lifetime in seconds.
+  static const List<String> oauthTokenExpiresInField = <String>[
+    'oauth',
+    'token_expires_in_field',
+  ];
+
+  /// Stored token field holding the expiry timestamp.
+  static const List<String> oauthStoredTokenExpiryField = <String>[
+    'oauth',
+    'stored_token_expiry_field',
+  ];
+
+  /// Failure code for a plaintext token endpoint.
+  static const List<String> oauthErrorCodeTokenInsecureTransport = <String>[
+    'oauth',
+    'error_token_insecure_transport',
+  ];
+
+  /// Failure code for a token redirect outside the token endpoint origin.
+  static const List<String> oauthErrorCodeTokenUnsafeRedirect = <String>[
+    'oauth',
+    'error_token_unsafe_redirect',
+  ];
+
+  /// Failure code for an oversized token document.
+  static const List<String> oauthErrorCodeTokenOversizedDocument = <String>[
+    'oauth',
+    'error_token_oversized_document',
+  ];
+
+  /// Failure code for a control character in a token document.
+  static const List<String> oauthErrorCodeTokenControlCharacter = <String>[
+    'oauth',
+    'error_token_unsafe_control_character',
+  ];
+
+  /// Failure code for malformed token JSON.
+  static const List<String> oauthErrorCodeTokenInvalidDocument = <String>[
+    'oauth',
+    'error_token_invalid_document',
+  ];
+
+  /// Failure code for a token response without an access token.
+  static const List<String> oauthErrorCodeTokenMissingAccessToken = <String>[
+    'oauth',
+    'error_token_missing_access_token',
+  ];
+
+  /// Failure code for a redemption without a matching verifier.
+  static const List<String> oauthErrorCodeTokenMissingVerifier = <String>[
+    'oauth',
+    'error_token_missing_verifier',
+  ];
+
+  /// Failure code for a failed token transport.
+  static const List<String> oauthErrorCodeTokenTransportFailed = <String>[
+    'oauth',
+    'error_token_transport_failed',
+  ];
+
+  /// Failure code when no configuration-driven flow was supplied.
+  static const List<String> oauthErrorCodeNoConfiguredFlow = <String>[
+    'oauth',
+    'error_no_configured_flow',
+  ];
+
+  /// Failure code for a corrupt token read from the keychain.
+  static const List<String> oauthErrorCodeCorruptCredential = <String>[
+    'oauth',
+    'error_corrupt_credential',
+  ];
+
+  /// Failure code for a rejected configured OAuth exchange.
+  static const List<String> oauthErrorCodeOAuthFailed = <String>[
+    'oauth',
+    'error_oauth_failed',
+  ];
+
+  /// Failure code for a keychain operation in the configured flow.
+  static const List<String> oauthErrorCodeVaultStorageFailed = <String>[
+    'oauth',
+    'error_vault_storage_failed',
+  ];
+
+  /// Separator used to join scopes in an OAuth parameter.
+  static const List<String> oauthScopeSeparator = <String>[
+    'oauth',
+    'scope_separator',
+  ];
+
+  /// Padding marker removed from a base64url PKCE value.
+  static const List<String> oauthPkcePaddingMarker = <String>[
+    'oauth',
+    'pkce_padding_marker',
+  ];
+
+  /// Number of random bytes behind one PKCE verifier.
+  static const List<String> oauthPkceVerifierBytes = <String>[
+    'oauth',
+    'pkce_verifier_bytes',
+  ];
+
+  /// Deadline for an OAuth token request in milliseconds.
+  static const List<String> oauthTokenHttpTimeoutMs = <String>[
+    'oauth',
+    'token_http_timeout_ms',
+  ];
+
+  /// Largest OAuth token document accepted from a server.
+  static const List<String> oauthTokenMaxDocumentBytes = <String>[
+    'oauth',
+    'token_max_document_bytes',
+  ];
+
+  /// Number of redirects allowed while redeeming an authorization code.
+  static const List<String> oauthTokenRedirectBudget = <String>[
+    'oauth',
+    'token_redirect_budget',
+  ];
+
+  /// Key template for a configured OAuth token in the keychain.
+  static const List<String> oauthConfiguredTokenKeyTemplate = <String>[
+    'oauth',
+    'configured_token_key_template',
+  ];
+
+  /// Key template for a registered client secret in the keychain.
+  static const List<String> oauthClientSecretKeyTemplate = <String>[
+    'oauth',
+    'configured_client_secret_key_template',
+  ];
+
+  /// Placeholder name replaced by the issuer in a key template.
+  static const List<String> oauthTemplateIssuerPlaceholder = <String>[
+    'oauth',
+    'template_issuer_placeholder',
+  ];
+
+  /// TLS URI scheme required for every remote OAuth endpoint.
+  static const List<String> oauthSecureScheme = <String>[
+    'oauth',
+    'secure_scheme',
+  ];
+
+  /// Plaintext URI scheme used by hostile input tests.
+  static const List<String> oauthInsecureScheme = <String>[
+    'oauth',
+    'insecure_scheme',
+  ];
+
+  /// Whether the OAuth client accepts plaintext only on loopback fixtures.
+  static const List<String> oauthAllowLoopbackPlaintextFixtures = <String>[
+    'oauth',
+    'allow_loopback_plaintext_fixtures',
+  ];
+
+  /// Registration path used by local fixtures.
+  static const List<String> oauthRegistrationFixturePath = <String>[
+    'oauth',
+    'registration_test_path',
+  ];
+
+  /// Redirect URI used by local OAuth fixtures.
+  static const List<String> oauthFixtureRedirectUri = <String>[
+    'oauth',
+    'fixture_redirect_uri',
+  ];
+
+  /// Authorization path used by local OAuth fixtures.
+  static const List<String> oauthAuthorizationFixturePath = <String>[
+    'oauth',
+    'authorization_test_path',
+  ];
+
+  /// Token path used by local OAuth fixtures.
+  static const List<String> oauthTokenFixturePath = <String>[
+    'oauth',
+    'token_test_path',
+  ];
+
+  /// Domain used by local OAuth fixtures.
+  static const List<String> oauthFixtureDomain = <String>[
+    'oauth',
+    'fixture_domain',
+  ];
+
+  /// Domain used by hostile cross-origin OAuth fixtures.
+  static const List<String> oauthAlternateDomain = <String>[
+    'oauth',
+    'alternate_domain',
+  ];
+
+  /// Scope requested by local OAuth fixtures.
+  static const List<String> oauthFixtureScope = <String>[
+    'oauth',
+    'fixture_scope',
   ];
 
   /// System resolver configuration path.

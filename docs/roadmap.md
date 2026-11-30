@@ -339,6 +339,20 @@ untouched. Evidence: ADR-0041 records the decision, `data/format/separators.yaml
 holds every path and field name, P24 stays open until dynamic registration,
 both front-ends and XOAUTH2 land, and R55 keeps password access first.
 
+## S37 — Provider-agnostic OAuth dynamic registration
+
+RFC 7591 lets a client obtain an identifier from the registration endpoint
+published in open discovery metadata. Status: implemented in this slice. The
+protocol carries immutable registration values and a typed port; the engine
+validates the hostile registration document; the security package builds a
+public-client authorization URI with S256 PKCE and redeems a code with the
+verifier held in memory. Evidence: ADR-0042 records the decision, every field
+name, parameter, value, error code and key template is a named key in
+`data/format/separators.yaml`, the client secret reaches only `SecretStore`,
+and focused tests cover the success path and every rejection. Neither
+front-end nor XOAUTH2 is changed, and P24 stays open. R55 keeps password
+access first.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

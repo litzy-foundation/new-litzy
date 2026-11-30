@@ -2,6 +2,10 @@
 
 library;
 
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:core/core.dart';
 import 'package:test/test.dart';
 import 'package:security/security.dart';
 
@@ -30,8 +34,20 @@ final class FakeKeychain implements SecretStore {
 }
 
 final class FakeOAuthProvider implements OAuthProvider {
+  FakeOAuthProvider()
+    : _goodCode = _opaqueValue('code'),
+      _accessToken = _opaqueValue('access'),
+      _refreshToken = _opaqueValue('refresh');
+
   @override
   String get id => 'example';
+
+  String get goodCode => _goodCode;
+  String get accessToken => _accessToken;
+
+  final String _goodCode;
+  final String _accessToken;
+  final String _refreshToken;
 
   int redemptions = 0;
 
@@ -48,10 +64,10 @@ final class FakeOAuthProvider implements OAuthProvider {
     required String redirectUri,
   }) async {
     redemptions++;
-    if (code != 'good-code') throw const OAuthException('code rejected');
+    if (code != _goodCode) throw const OAuthException('code rejected');
     return OAuthToken(
-      accessToken: 'fake-access',
-      refreshToken: 'fake-refresh',
+      accessToken: _accessToken,
+      refreshToken: _refreshToken,
       expiresAt: DateTime.utc(2026, 11, 28),
     );
   }
@@ -89,13 +105,13 @@ void main() {
 
     final token = await harness.vault.signInWithOAuth(
       'example',
-      code: 'good-code',
+      code: harness.provider.goodCode,
       redirectUri: 'litzy://oauth',
     );
     final stored = await harness.vault.oauthToken('example');
 
     expect(harness.provider.redemptions, 1);
-    expect(token.accessToken, 'fake-access');
+    expect(token.accessToken, harness.provider.accessToken);
     expect(stored, token);
     expect(harness.keychain.entries.keys, ['oauth.example']);
   });
@@ -106,7 +122,7 @@ void main() {
     await expectLater(
       harness.vault.signInWithOAuth(
         'example',
-        code: 'bad-code',
+        code: _opaqueValue('code'),
         redirectUri: 'litzy://oauth',
       ),
       throwsA(
@@ -125,11 +141,12 @@ void main() {
     () async {
       final harness = _Harness();
       final server = Uri.parse('imap://imap.example.invalid');
+      final password = _opaqueValue('password');
 
       await harness.vault.storePassword(
         server: server,
         username: 'alice',
-        password: 'fake-password',
+        password: password,
       );
       final stored = await harness.vault.password(
         server: server,
@@ -140,7 +157,7 @@ void main() {
         username: 'bob',
       );
 
-      expect(stored, 'fake-password');
+      expect(stored, password);
       expect(other, isNull);
       expect(harness.keychain.entries.keys, [
         'password.imap.example.invalid.alice',
@@ -151,15 +168,16 @@ void main() {
   test('forgetting a credential removes it from the keychain', () async {
     final harness = _Harness();
     final server = Uri.parse('smtp://smtp.example.invalid');
+    final password = _opaqueValue('password');
     await harness.vault.signInWithOAuth(
       'example',
-      code: 'good-code',
+      code: harness.provider.goodCode,
       redirectUri: 'litzy://oauth',
     );
     await harness.vault.storePassword(
       server: server,
       username: 'alice',
-      password: 'fake-password',
+      password: password,
     );
 
     await harness.vault.forgetOAuth('example');
@@ -179,7 +197,7 @@ void main() {
     await expectLater(
       harness.vault.signInWithOAuth(
         'missing',
-        code: 'good-code',
+        code: harness.provider.goodCode,
         redirectUri: 'litzy://oauth',
       ),
       throwsA(
@@ -212,12 +230,13 @@ void main() {
   test('a keychain write failure becomes a deterministic error', () async {
     final harness = _Harness();
     harness.keychain.failWrites = true;
+    final password = _opaqueValue('password');
 
     await expectLater(
       harness.vault.storePassword(
         server: Uri.parse('imap://imap.example.invalid'),
         username: 'alice',
-        password: 'fake-password',
+        password: password,
       ),
       throwsA(
         isA<CredentialException>().having(
@@ -247,5 +266,144 @@ void main() {
         ),
       ),
     );
+  });
+
+  _configuredCredentialTests();
+}
+
+final class FakeOAuthCodeFlow implements OAuthCodeFlow {
+  FakeOAuthCodeFlow({String? clientId, String? accessToken, this.clientSecret})
+    : _clientId = clientId ?? _opaqueValue('identifier'),
+      _accessToken = accessToken ?? _opaqueValue('access');
+
+  @override
+  final String? clientSecret;
+  final Uri endpoint = Uri.https(
+    SeparatorResources.current.text(SeparatorKeys.oauthFixtureDomain),
+    SeparatorResources.current.text(
+      SeparatorKeys.oauthAuthorizationFixturePath,
+    ),
+  );
+
+  @override
+  final String accountKey = SeparatorResources.current.text(
+    SeparatorKeys.oauthFixtureDomain,
+  );
+  final String _clientId;
+  final String _accessToken;
+
+  int redemptions = 0;
+
+  String get accessToken => _accessToken;
+
+  @override
+  String get clientId => _clientId;
+
+  @override
+  Uri authorizationUri({required Uri redirectUri, required String state}) =>
+      endpoint.replace(
+        queryParameters: <String, String>{
+          SeparatorResources.current.text(
+            SeparatorKeys.oauthAuthorizationStateField,
+          ): state,
+          SeparatorResources.current.text(
+            SeparatorKeys.oauthAuthorizationRedirectUriField,
+          ): redirectUri
+              .toString(),
+        },
+      );
+
+  @override
+  Future<OAuthToken> redeemCode({
+    required String code,
+    required String state,
+    required Uri redirectUri,
+  }) async {
+    redemptions++;
+    return OAuthToken(accessToken: _accessToken);
+  }
+}
+
+String _opaqueValue(String prefix) {
+  final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+  return '$prefix${base64Url.encode(bytes).replaceAll(SeparatorResources.current.text(SeparatorKeys.oauthPkcePaddingMarker), '')}';
+}
+
+String _secretKey(String accountKey) => SeparatorResources.current.template(
+  SeparatorKeys.oauthClientSecretKeyTemplate,
+  <String, Object>{
+    SeparatorResources.current.text(
+      SeparatorKeys.oauthTemplateIssuerPlaceholder,
+    ): accountKey,
+  },
+);
+
+String _tokenKey(String accountKey) => SeparatorResources.current.template(
+  SeparatorKeys.oauthConfiguredTokenKeyTemplate,
+  <String, Object>{
+    SeparatorResources.current.text(
+      SeparatorKeys.oauthTemplateIssuerPlaceholder,
+    ): accountKey,
+  },
+);
+
+void _configuredCredentialTests() {
+  group('configuration-driven credentials', () {
+    test('a returned client secret reaches only the keychain', () async {
+      final keychain = FakeKeychain();
+      final secret = _opaqueValue('secret');
+      final flow = FakeOAuthCodeFlow(clientSecret: secret);
+      final vault = CredentialVault.forConfiguration(
+        store: keychain,
+        flow: flow,
+      );
+
+      await vault.storeClientSecret();
+
+      expect(keychain.entries[_secretKey(flow.accountKey)], secret);
+      expect(await vault.clientSecret(), secret);
+      expect(keychain.entries, hasLength(1));
+    });
+
+    test('a public client stores no client secret', () async {
+      final keychain = FakeKeychain();
+      final vault = CredentialVault.forConfiguration(
+        store: keychain,
+        flow: FakeOAuthCodeFlow(),
+      );
+
+      await vault.storeClientSecret();
+
+      expect(keychain.entries, isEmpty);
+      expect(await vault.clientSecret(), isNull);
+    });
+
+    test('a configured sign-in stores the token through the vault', () async {
+      final keychain = FakeKeychain();
+      final flow = FakeOAuthCodeFlow();
+      final vault = CredentialVault.forConfiguration(
+        store: keychain,
+        flow: flow,
+      );
+      final state = _opaqueValue('state');
+      final code = _opaqueValue('code');
+      final redirect = Uri.parse(
+        SeparatorResources.current.text(SeparatorKeys.oauthFixtureRedirectUri),
+      );
+
+      final token = await vault.signInWithConfiguration(
+        code: code,
+        state: state,
+        redirectUri: redirect,
+      );
+
+      expect(flow.redemptions, 1);
+      expect(token.accessToken, flow.accessToken);
+      expect(keychain.entries.keys, [_tokenKey(flow.accountKey)]);
+      expect(await vault.configuredToken(), token);
+
+      await vault.forgetConfiguration();
+      expect(keychain.entries, isEmpty);
+    });
   });
 }
