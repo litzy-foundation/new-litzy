@@ -211,6 +211,12 @@ versioned file or a `.env` file.
 69. Next-version milestones (R76): the compact plan for the next version lives
     in `docs/next-version-milestones.md`; the roadmap points to it, and facts
     stay in their owning documents.
+70. Web out of scope (R77): the five supported targets remain Linux, macOS,
+    Windows, Android and iOS, with no web code, job or artifact.
+71. Offline rulesets (R78): bundled YAML rulesets are evaluated locally and an
+    update arrives through a release or an explicit, verified local import.
+72. MPL-2.0 license (R79): the canonical text is in `LICENSE` and the source
+    copyright notice remains verbatim.
 
 ## Fixed operational rules
 

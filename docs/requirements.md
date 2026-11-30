@@ -791,14 +791,41 @@ environment values, files or logs.
 
 The maintainer stated: "quali sono i milestone per la prossima versione ? definiscili un file md , compattando quindi la docs fatta finora". The plan for the next version lives in `docs/next-version-milestones.md`: a compact summary of the released state, numbered milestones with closure evidence, and references to the documents that own each fact. The `Later work` section of `docs/roadmap.md` points to that file instead of restating its content. Requirements, ADRs, the problem register and the changelog keep their existing homes, so this compact plan does not duplicate or delete the detailed record. S30 tracks the slice.
 
+## R77 — Web remains out of scope
+
+Q1 is closed by the scope already stated in R1: Litzy targets Linux, macOS,
+Windows, Android and iOS from one codebase. The web is not a target in 1.1.0 and
+no code, continuous-integration job or release artifact is added for it. A
+future target needs an explicit maintainer decision that supersedes this entry
+and adds a new requirement, ADR, roadmap slice and release artifact. S32 records
+the decision.
+
+## R78 — Client-side rulesets work offline
+
+Q3 is closed: every ruleset shipped by Litzy is versioned YAML under `data/`,
+parsed through a typed loader and bundled with the client that uses it.
+Evaluation is local and needs no account, network request or project-operated
+service. A ruleset update arrives with an application release or through an
+explicit local import that follows the same verification rules as other
+transfer data. ADR-0040 records the boundary and S33 tracks the decision.
+
+## R79 — Mozilla Public License 2.0
+
+Q4 is closed: the project is licensed under the Mozilla Public License,
+Version 2.0. The canonical text is in `LICENSE` at the repository root, and the
+copyright notice required by R12 and R61 remains verbatim on every source file.
+Contributions are accepted under the same license under R71; no other SPDX
+identifier applies to the versioned project without a new maintainer decision.
+S34 records the decision.
+
 ## Open questions
 
 | # | Question | Status |
 | :-- | :--- | :--- |
-| Q1 | Should the Flutter GUI also target the web? The maintainer's phrase was desktop and mobile of every kind, which excludes the web. | Open, needs an explicit decision |
+| Q1 | Should the Flutter GUI also target the web? The maintainer's phrase was desktop and mobile of every kind, which excludes the web. | Closed by R77: the web remains outside the five supported targets |
 | Q2 | iOS builds need macOS tooling. Should CI use a macOS runner or should builds stay manual? | Closed by R56: CI uses a macOS runner for macOS and iOS, a Windows runner for Windows, and an Ubuntu runner for Linux and Android |
-| Q3 | Should client-side rulesets be available offline? | Open |
-| Q4 | Which SPDX license applies to the contributors named in the copyright notice? | Open |
+| Q3 | Should client-side rulesets be available offline? | Closed by R78 and ADR-0040: bundled rulesets are evaluated locally without a network request |
+| Q4 | Which SPDX license applies to the contributors named in the copyright notice? | Closed by R79: Mozilla Public License 2.0 with the canonical text in `LICENSE` |
 | Q5 | Should the GUI and CLI share the engine in-process or over local IPC? | Closed by R32 and refined by R40: one local Dart isolate, no wire protocol |
 | Q6 | Can the former inbound SMTP listener return as a plugin? | Closed by R41: permanently removed until a new maintainer decision |
 | Q7 | Should cloud archiving ever be enabled, and who would operate it? | Parked by R20 |
@@ -820,3 +847,5 @@ the future of the old repository, and R65 keeps both the release and the
 deletion tied to a successful and complete application. R72 broadens the
 convention to every behavioural value, with P38 tracking the audit of source
 files after the 1.0.0 tag. Q15 closes the boundary at language-level constants.
+R77, R78 and R79 close the remaining questions about the web target, offline
+rulesets and the SPDX license.

@@ -79,3 +79,10 @@ The public description and the discovery topics are defined in
 `data/metadata/discoverability.yaml`. They describe the local-first reader as
 it exists today and make no claim about planned features. The same file is the
 source for the repository description and topics.
+
+## License
+
+Litzy is licensed under the Mozilla Public License, Version 2.0. The canonical
+text is in `LICENSE` at the repository root. Source files carry the copyright
+notice for Alessio Attilio and the litzy contributors as required by R12 and
+R61.
