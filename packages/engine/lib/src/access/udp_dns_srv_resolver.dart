@@ -19,8 +19,13 @@ import 'dns_srv_resolver.dart';
 
 /// Resolves SRV records with a single UDP query to the system nameserver.
 final class UdpDnsSrvResolver implements DnsSrvResolver {
-  /// Creates a resolver, optionally with an explicit nameserver for fixtures.
-  const UdpDnsSrvResolver({this.nameserver, this.port = 53});
+  /// Creates a resolver with an optional nameserver and DNS port for fixtures.
+  UdpDnsSrvResolver({this.nameserver, int? port})
+    : port =
+          port ??
+          SeparatorResources.current.integer(
+            SeparatorKeys.networkDnsServerPort,
+          );
 
   /// IPv4 address of the resolver, or null to read the system configuration.
   final String? nameserver;

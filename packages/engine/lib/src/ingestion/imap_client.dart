@@ -81,16 +81,21 @@ final class _PendingCommand {
 /// loopback fixture. It implements `MailboxPort` so the purge coordinator can
 /// act on a real mailbox through the same boundary used by its tests.
 final class ImapClient implements MailboxPort {
-  /// Creates a client for [host] and [port].
+  /// Creates a client for [host], using the declarative IMAPS port when [port]
+  /// is omitted.
   ImapClient({
     required this.host,
-    this.port = 993,
+    int? port,
     required this.username,
     required this.password,
     this.mailbox = 'INBOX',
     this.security = ImapTransportSecurity.tls,
     this.timeout = const Duration(seconds: 10),
-  });
+  }) : port =
+           port ??
+           SeparatorResources.current.integer(
+             SeparatorKeys.networkImapsDefaultPort,
+           );
 
   /// Host name of the IMAP server.
   final String host;

@@ -265,12 +265,17 @@ Evidence: R69, R70, R71, ADR-0036, ADR-0037.
 Decision from the maintainer: "i valori vanno sempre in file yml fuori dal
 codice, tutto parsato, nessun valore deve essere hardcodato". R72 broadens the
 literal conventions to every value that configures or steers behaviour, and
-ADR-0038 sets the boundary against language-level constants. Status: the rule
-and the release news tool are addressed; the audit of remaining source files
-is tracked in P38 after the 1.0.0 tag and Q15 closes the boundary. Evidence: the tool reads its option
-names, paths and markers from `data/format/separators.yaml`, a guard rejects a
-new hardcoded value in that tool, and the directive is summarized in AGENTS.md
-and the data and clean-code skills.
+ADR-0038 sets the boundary against language-level constants. Status: the rule,
+the release news tool and the first post-release audit slice are addressed.
+That slice moved the NNTP, IMAPS, SMTP submission and DNS ports and the access
+policy location into `data/format/separators.yaml`, with typed keys, explicit
+failures for missing values and a source guard. The remaining source files are
+still tracked in P38, and Q15 closes the boundary. Evidence: the release tool
+reads its option names, paths and markers from `data/format/separators.yaml`,
+the audited ports and path are read through `SeparatorKeys`, and
+`data/quality/declarative_audit_guard.yaml` drives a test that rejects a
+migrated literal in the audited Dart files. The directive is summarized in
+AGENTS.md and the data and clean-code skills.
 
 ## S27 — Generic list data in statements and documentation
 
