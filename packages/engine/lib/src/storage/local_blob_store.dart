@@ -30,10 +30,14 @@ final class LocalBlobStore implements BlobStore {
       SeparatorResources.current.text(SeparatorKeys.profileBlobFileExtension);
 
   /// Number of digest characters in each directory level.
-  static const int directoryLevelLength = 2;
+  static int get directoryLevelLength => SeparatorResources.current.integer(
+    SeparatorKeys.engineBlobDirectoryLevelLength,
+  );
 
   /// Number of directory levels derived from the digest.
-  static const int directoryLevelCount = 2;
+  static int get directoryLevelCount => SeparatorResources.current.integer(
+    SeparatorKeys.engineBlobDirectoryLevelCount,
+  );
 
   /// Stores [bytes] and returns their SHA-256 digest.
   @override

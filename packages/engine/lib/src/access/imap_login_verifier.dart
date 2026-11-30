@@ -15,10 +15,14 @@ import 'setup_exception.dart';
 /// Verifies a login with the shared IMAP client.
 final class ImapLoginVerifier implements AccountLoginVerifier {
   /// Creates a verifier with an optional command deadline.
-  const ImapLoginVerifier({
-    this.timeout = const Duration(seconds: 10),
+  ImapLoginVerifier({
+    Duration? timeout,
     this.allowLoopbackPlaintextFixtures = false,
-  });
+  }) : timeout =
+           timeout ??
+           SeparatorResources.current.duration(
+             SeparatorKeys.engineImapLoginTimeoutSeconds,
+           );
 
   /// Deadline applied to the verification connection.
   final Duration timeout;

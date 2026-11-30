@@ -5,6 +5,8 @@ library;
 import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
+import 'cli_keys.dart';
+
 part 'accounts_command.dart';
 part 'add_source_command.dart';
 part 'channels_command.dart';
@@ -138,15 +140,20 @@ final class ParsedCliCommand {
   final CliCommand command;
 }
 
-const Set<String> _booleanOptions = {'read', 'unread', 'star', 'unstar'};
-const Set<String> _valueOptions = {
-  'database',
-  'blobs',
-  'catalogue',
-  'source',
-  'body',
-  'format',
-  'snapshot',
+Set<String> get _booleanOptions => <String>{
+  CliKeys.read,
+  CliKeys.unread,
+  CliKeys.star,
+  CliKeys.unstar,
+};
+Set<String> get _baseValueOptions => <String>{
+  CliKeys.database,
+  CliKeys.blobs,
+  CliKeys.catalogue,
+  CliKeys.source,
+  CliKeys.body,
+  CliKeys.format,
+  CliKeys.snapshot,
 };
 
 TransferTrigger _transferTrigger(String? value) {
@@ -206,7 +213,7 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     SeparatorKeys.cliTransferOptionTrigger,
   );
   final valueOptions = <String>{
-    ..._valueOptions,
+    ..._baseValueOptions,
     sourceOptionId,
     sourceOptionLabel,
     sourceOptionListId,
@@ -244,11 +251,12 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
   }
   if (positional.isEmpty) throw const CliUsageException('no command given');
   final name = positional.removeAt(0);
-  if (flags.isNotEmpty && name != 'triage') {
+  if (flags.isNotEmpty && name != CliKeys.triage) {
     throw const CliUsageException('triage flags belong to the triage command');
   }
-  final database = options['database'];
-  if (!const {'ping', 'discover'}.contains(name) &&
+  final database = options[CliKeys.database];
+  if (name != CliKeys.ping &&
+      name != CliKeys.discover &&
       (database == null || database.isEmpty)) {
     throw CliUsageException(
       '${optionPrefix}database is required for data commands',
@@ -258,13 +266,11 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     throw const CliUsageException('a command takes at most one argument');
   }
   final argument = positional.isEmpty ? null : positional.single;
-  final blobs = options['blobs'];
-  final addSourceCommand = resources.text(SeparatorKeys.cliAddSourceCommand);
-  final removeSourceCommand = resources.text(
-    SeparatorKeys.cliRemoveSourceCommand,
-  );
-  final exportCommand = resources.text(SeparatorKeys.cliExportCommand);
-  final transferCommand = resources.text(SeparatorKeys.cliTransferCommand);
+  final blobs = options[CliKeys.blobs];
+  final addSourceCommand = CliKeys.addSourceCommand;
+  final removeSourceCommand = CliKeys.removeSourceCommand;
+  final exportCommand = CliKeys.exportCommand;
+  final transferCommand = CliKeys.transferCommand;
 
   if (name == transferCommand) {
     if (argument != null) {
@@ -306,7 +312,7 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
       blobsDirectory: blobs,
       command: ExportCommand(
         root,
-        _mailExportFormat(options['format']),
+        _mailExportFormat(options[CliKeys.format]),
         output,
       ),
     );
@@ -346,179 +352,194 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     );
   }
 
-  switch (name) {
-    case 'ping':
-      if (argument != null) {
-        throw const CliUsageException('ping takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: const PingCommand(),
-      );
-    case 'sync':
-      final catalogue = options['catalogue'];
-      final source = options['source'];
-      if (catalogue != null && catalogue.isEmpty) {
-        throw CliUsageException('${optionPrefix}catalogue needs a path');
-      }
-      if (source == null || source.isEmpty) {
-        throw CliUsageException('sync needs ${optionPrefix}source');
-      }
-      if (argument != null) {
-        throw const CliUsageException('sync takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: SyncCommand(catalogue, source),
-      );
-    case 'sources':
-      if (argument != null) {
-        throw const CliUsageException('sources takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: const ListSourcesCommand(),
-      );
-    case 'channels':
-      if (argument != null) {
-        throw const CliUsageException('channels takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: const ChannelsCommand(),
-      );
-    case 'list':
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ListCommand(argument),
-      );
-    case 'show':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('show needs a thread root');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ShowCommand(argument),
-      );
-    case 'search':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('search needs query terms');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: SearchCommand(argument),
-      );
-    case 'thread':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('thread needs a root identifier');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ThreadCommand(argument),
-      );
-    case 'reply':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('reply needs a message identifier');
-      }
-      final body = options['body'];
-      if (body == null || body.isEmpty) {
-        throw CliUsageException('reply needs ${optionPrefix}body');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ReplyCommand(argument, body),
-      );
-    case 'import':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('import needs a local path');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ImportCommand(argument, _mailImportFormat(options['format'])),
-      );
-    case 'triage':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('triage needs a message identifier');
-      }
-      if (flags.contains('read') && flags.contains('unread')) {
-        throw const CliUsageException('read and unread conflict');
-      }
-      if (flags.contains('star') && flags.contains('unstar')) {
-        throw const CliUsageException('star and unstar conflict');
-      }
-      if (flags.isEmpty) {
-        throw const CliUsageException('triage needs at least one flag');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: TriageCommand(
-          argument,
-          read: flags.contains('read')
-              ? true
-              : flags.contains('unread')
-              ? false
-              : null,
-          starred: flags.contains('star')
-              ? true
-              : flags.contains('unstar')
-              ? false
-              : null,
-        ),
-      );
-    case 'discover':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('discover needs an email address');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: DiscoverCommand(argument),
-      );
-    case 'connect':
-      if (argument == null || argument.isEmpty) {
-        throw const CliUsageException('connect needs an email address');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: ConnectCommand(argument),
-      );
-    case 'accounts':
-      if (argument != null) {
-        throw const CliUsageException('accounts takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: const AccountsCommand(),
-      );
-    case 'audit':
-      final snapshot = options['snapshot'];
-      if (snapshot == null || snapshot.isEmpty) {
-        throw CliUsageException('audit needs ${optionPrefix}snapshot');
-      }
-      if (argument != null) {
-        throw const CliUsageException('audit takes no argument');
-      }
-      return ParsedCliCommand(
-        databasePath: database,
-        blobsDirectory: blobs,
-        command: AuditCommand(snapshot),
-      );
-    default:
-      throw CliUsageException('unknown command $name');
+  if (name == CliKeys.ping) {
+    if (argument != null) {
+      throw const CliUsageException('ping takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: const PingCommand(),
+    );
   }
+  if (name == CliKeys.sync) {
+    final catalogue = options[CliKeys.catalogue];
+    final source = options[CliKeys.source];
+    if (catalogue != null && catalogue.isEmpty) {
+      throw CliUsageException('${optionPrefix}catalogue needs a path');
+    }
+    if (source == null || source.isEmpty) {
+      throw CliUsageException('sync needs ${optionPrefix}source');
+    }
+    if (argument != null) {
+      throw const CliUsageException('sync takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: SyncCommand(catalogue, source),
+    );
+  }
+  if (name == CliKeys.sources) {
+    if (argument != null) {
+      throw const CliUsageException('sources takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: const ListSourcesCommand(),
+    );
+  }
+  if (name == CliKeys.channels) {
+    if (argument != null) {
+      throw const CliUsageException('channels takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: const ChannelsCommand(),
+    );
+  }
+  if (name == CliKeys.list) {
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ListCommand(argument),
+    );
+  }
+  if (name == CliKeys.show) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('show needs a thread root');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ShowCommand(argument),
+    );
+  }
+  if (name == CliKeys.search) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('search needs query terms');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: SearchCommand(argument),
+    );
+  }
+  if (name == CliKeys.thread) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('thread needs a root identifier');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ThreadCommand(argument),
+    );
+  }
+  if (name == CliKeys.reply) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('reply needs a message identifier');
+    }
+    final body = options[CliKeys.body];
+    if (body == null || body.isEmpty) {
+      throw CliUsageException('reply needs ${optionPrefix}body');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ReplyCommand(argument, body),
+    );
+  }
+  if (name == CliKeys.import) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('import needs a local path');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ImportCommand(
+        argument,
+        _mailImportFormat(options[CliKeys.format]),
+      ),
+    );
+  }
+  if (name == CliKeys.triage) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('triage needs a message identifier');
+    }
+    if (flags.contains(CliKeys.read) && flags.contains(CliKeys.unread)) {
+      throw const CliUsageException('read and unread conflict');
+    }
+    if (flags.contains(CliKeys.star) && flags.contains(CliKeys.unstar)) {
+      throw const CliUsageException('star and unstar conflict');
+    }
+    if (flags.isEmpty) {
+      throw const CliUsageException('triage needs at least one flag');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: TriageCommand(
+        argument,
+        read: flags.contains(CliKeys.read)
+            ? true
+            : flags.contains(CliKeys.unread)
+            ? false
+            : null,
+        starred: flags.contains(CliKeys.star)
+            ? true
+            : flags.contains(CliKeys.unstar)
+            ? false
+            : null,
+      ),
+    );
+  }
+  if (name == CliKeys.discover) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('discover needs an email address');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: DiscoverCommand(argument),
+    );
+  }
+  if (name == CliKeys.connect) {
+    if (argument == null || argument.isEmpty) {
+      throw const CliUsageException('connect needs an email address');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: ConnectCommand(argument),
+    );
+  }
+  if (name == CliKeys.accounts) {
+    if (argument != null) {
+      throw const CliUsageException('accounts takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: const AccountsCommand(),
+    );
+  }
+  if (name == CliKeys.audit) {
+    final snapshot = options[CliKeys.snapshot];
+    if (snapshot == null || snapshot.isEmpty) {
+      throw CliUsageException('audit needs ${optionPrefix}snapshot');
+    }
+    if (argument != null) {
+      throw const CliUsageException('audit takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: AuditCommand(snapshot),
+    );
+  }
+  throw CliUsageException('unknown command $name');
 }
 
 SourceDefinition _sourceDefinition(

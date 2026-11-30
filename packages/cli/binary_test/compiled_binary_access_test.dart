@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:cli/cli.dart';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:security/security.dart';
@@ -15,8 +16,15 @@ import 'package:test/test.dart';
 import '../../engine/test/imap_fixture.dart';
 import 'cli_binary_support.dart';
 
-String _autoconfig(int imapPort) =>
-    '''
+String _option(String name) =>
+    '${SeparatorResources.current.text(SeparatorKeys.cliOptionPrefix)}$name';
+
+String _autoconfig(int imapPort) {
+  final resources = SeparatorResources.current;
+  final smtpPort = resources.integer(
+    SeparatorKeys.networkSmtpSubmissionDefaultPort,
+  );
+  return '''
 <?xml version="1.0"?>
 <clientConfig version="1.1">
   <emailProvider id="loopback.invalid">
@@ -28,27 +36,49 @@ String _autoconfig(int imapPort) =>
     </incomingServer>
     <outgoingServer type="smtp">
       <hostname>127.0.0.1</hostname>
-      <port>465</port>
+      <port>$smtpPort</port>
       <socketType>ssl</socketType>
       <authentication>password-cleartext</authentication>
     </outgoingServer>
   </emailProvider>
 </clientConfig>
 ''';
+}
 
-String _fixturePolicy({required int httpPort, required int imapPort}) =>
-    '''
+String _fixturePolicy({required int httpPort, required int imapPort}) {
+  final resources = SeparatorResources.current;
+  final httpTimeout = resources.integer(
+    SeparatorKeys.fixtureHttpTimeoutMilliseconds,
+  );
+  final maxDocumentBytes = resources.integer(
+    SeparatorKeys.fixtureMaxDocumentBytes,
+  );
+  final redirectBudget = resources.integer(SeparatorKeys.fixtureRedirectBudget);
+  final dnsTimeout = resources.integer(
+    SeparatorKeys.fixtureDnsTimeoutMilliseconds,
+  );
+  final imapPlainPort = resources.integer(SeparatorKeys.networkImapDefaultPort);
+  final imapsPort = resources.integer(SeparatorKeys.networkImapsDefaultPort);
+  final smtpPort = resources.integer(
+    SeparatorKeys.networkSmtpSubmissionDefaultPort,
+  );
+  final smtpStarttlsPort = resources.integer(
+    SeparatorKeys.networkSmtpSubmissionStarttlsPort,
+  );
+  final listId = resources.text(SeparatorKeys.fixtureDefaultListId);
+  return '''
 version: 1
-http_timeout_ms: 5000
-max_document_bytes: 262144
-redirect_budget: 2
-dns_timeout_ms: 3000
-allowed_imap_ports: [143, 993, $imapPort]
-allowed_smtp_ports: [465, 587]
+http_timeout_ms: $httpTimeout
+max_document_bytes: $maxDocumentBytes
+redirect_budget: $redirectBudget
+dns_timeout_ms: $dnsTimeout
+allowed_imap_ports: [$imapPlainPort, $imapsPort, $imapPort]
+allowed_smtp_ports: [$smtpPort, $smtpStarttlsPort]
 allow_loopback_plaintext_fixtures: true
-default_list_id: git
+default_list_id: $listId
 loopback_fixture_http_port: $httpPort
 ''';
+}
 
 void main() {
   test('the compiled CLI binary connects an account from an address', () async {
@@ -85,7 +115,7 @@ void main() {
     addTearDown(() => keychain.remove(key));
 
     final discovered = await CliBinarySupport.run(executable, root, [
-      'discover',
+      CliKeys.discover,
       'user@127.0.0.1',
     ], environment: environment);
     expect(discovered.exitCode, 0, reason: discovered.stderr as String);
@@ -98,7 +128,12 @@ void main() {
     ) async {
       final process = await Process.start(
         executable.path,
-        ['--database', database, 'connect', 'user@127.0.0.1'],
+        [
+          _option(CliKeys.database),
+          database,
+          CliKeys.connect,
+          'user@127.0.0.1',
+        ],
         workingDirectory: root.path,
         environment: environment,
       );
@@ -134,17 +169,20 @@ void main() {
     expect(successful.error, isNot(contains(password)));
 
     final accounts = await CliBinarySupport.run(executable, root, [
-      '--database',
+      _option(CliKeys.database),
       database,
-      'accounts',
+      CliKeys.accounts,
     ], environment: environment);
     expect(accounts.exitCode, 0, reason: accounts.stderr as String);
     final stored =
-        CliBinarySupport.jsonList(accounts.stdout, 'accounts').single
+        CliBinarySupport.jsonList(accounts.stdout, CliKeys.accounts).single
             as Map<String, Object?>;
     expect(stored['email'], 'user@127.0.0.1');
     expect(stored['imapPort'], fixture.port);
-    expect(stored['listId'], 'git');
+    expect(
+      stored['listId'],
+      SeparatorResources.current.text(SeparatorKeys.fixtureDefaultListId),
+    );
 
     final rejectedPassword = '$password-rejected';
     final rejected = await connect(rejectedPassword);

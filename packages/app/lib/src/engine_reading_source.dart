@@ -61,6 +61,6 @@ final class EngineReadingSource implements ReadingSource {
     }
     if (response is T) return response;
     if (response is ErrorResponse) throw ReadingFailure(response.code);
-    throw const ReadingFailure(AppRequestKeys.unexpectedResponse);
+    throw ReadingFailure(AppRequestKeys.unexpectedResponse);
   }
 }

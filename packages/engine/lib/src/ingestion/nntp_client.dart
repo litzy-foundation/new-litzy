@@ -130,7 +130,10 @@ final class NntpClient {
         'name': name,
       }),
     );
-    _expect(response, 211);
+    _expect(
+      response,
+      SeparatorResources.current.integer(SeparatorKeys.statusNntpGroup),
+    );
     final fields = response.lines.last.split(
       SeparatorResources.current.pattern(SeparatorKeys.regexWhitespace),
     );
@@ -151,7 +154,10 @@ final class NntpClient {
         'range': range,
       }),
     );
-    _expect(response, 224);
+    _expect(
+      response,
+      SeparatorResources.current.integer(SeparatorKeys.statusNntpOverview),
+    );
     return response.lines.skip(1).map(_parseOverview).toList();
   }
 
@@ -162,7 +168,10 @@ final class NntpClient {
         'message_id': messageId,
       }),
     );
-    _expect(response, 220);
+    _expect(
+      response,
+      SeparatorResources.current.integer(SeparatorKeys.statusNntpArticle),
+    );
     final separator = response.lines.indexOf(
       SeparatorResources.current.text(SeparatorKeys.nntpHeaderBodySeparator),
     );
@@ -187,11 +196,17 @@ final class NntpClient {
   NntpOverview _parseOverview(String line) {
     final fields = line.split(TextTokens.horizontalTab);
     if (fields.length < 5) {
-      throw const NntpException(224, 'malformed overview row');
+      throw NntpException(
+        SeparatorResources.current.integer(SeparatorKeys.statusNntpOverview),
+        'malformed overview row',
+      );
     }
     final number = int.tryParse(fields[0]);
     if (number == null) {
-      throw const NntpException(224, 'malformed overview number');
+      throw NntpException(
+        SeparatorResources.current.integer(SeparatorKeys.statusNntpOverview),
+        'malformed overview number',
+      );
     }
     return NntpOverview(
       number: number,
@@ -221,7 +236,9 @@ final class NntpClient {
       _socket!.writeln(command);
     }
     return completer.future.timeout(
-      const Duration(seconds: 10),
+      SeparatorResources.current.duration(
+        SeparatorKeys.engineNntpTimeoutSeconds,
+      ),
       onTimeout: () {
         _active = null;
         throw NntpException(0, 'command timed out: $command');
@@ -252,7 +269,14 @@ final class NntpClient {
   void _consumeLine(String line) {
     final active = _active!;
     if (!_multiline) {
-      final code = int.tryParse(line.substring(0, 3));
+      final code = int.tryParse(
+        line.substring(
+          0,
+          SeparatorResources.current.integer(
+            SeparatorKeys.statusNntpCodeLength,
+          ),
+        ),
+      );
       if (code == null) {
         active.completeError(const NntpException(0, 'malformed status line'));
         return;
@@ -270,7 +294,12 @@ final class NntpClient {
     if (line == resources.text(SeparatorKeys.nntpTerminator)) {
       _multiline = false;
       _active = null;
-      final code = int.parse(_responseLines.first.substring(0, 3));
+      final code = int.parse(
+        _responseLines.first.substring(
+          0,
+          resources.integer(SeparatorKeys.statusNntpCodeLength),
+        ),
+      );
       active.complete(_Response(code, _responseLines));
       return;
     }
@@ -282,8 +311,12 @@ final class NntpClient {
 
   List<String> _responseLines = <String>[];
 
-  static bool _isMultiline(int code) =>
-      code == 224 || code == 220 || code == 215;
+  static bool _isMultiline(int code) {
+    final resources = SeparatorResources.current;
+    return code == resources.integer(SeparatorKeys.statusNntpOverview) ||
+        code == resources.integer(SeparatorKeys.statusNntpArticle) ||
+        code == resources.integer(SeparatorKeys.statusNntpActive);
+  }
 }
 
 final class _Response {

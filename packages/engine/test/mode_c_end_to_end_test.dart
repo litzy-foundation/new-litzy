@@ -164,7 +164,7 @@ void main() {
     addTearDown(() => server.close());
     final harness = _Harness();
     addTearDown(harness.close);
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
     final channel = ChannelMapper.fromSource(
       _source('git', 'git@vger.kernel.org', inboxBaseUrl: base.toString()),

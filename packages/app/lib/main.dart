@@ -39,7 +39,7 @@ Future<void> main() async {
     );
     if (opened is ErrorResponse) throw ReadingFailure(opened.code);
     if (opened is! AckResponse) {
-      throw const ReadingFailure(AppRequestKeys.unexpectedResponse);
+      throw ReadingFailure(AppRequestKeys.unexpectedResponse);
     }
     final transfer = EngineTransferSource(
       started,

@@ -89,7 +89,7 @@ void main() {
 
   test('a typed failure becomes a localized error key', () async {
     final controller = ReadingController(
-      const FakeReadingSource(failureCode: AppRequestKeys.profileNotOpen),
+      FakeReadingSource(failureCode: AppRequestKeys.profileNotOpen),
       bundle.messages,
     );
 

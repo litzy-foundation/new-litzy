@@ -56,8 +56,13 @@ final class RawMessage {
 /// plain HTTP reads are performed, and every response is validated before a
 /// message enters the local pipeline.
 final class PublicInboxClient {
-  /// Creates a client with a request [timeout].
-  const PublicInboxClient({this.timeout = const Duration(seconds: 10)});
+  /// Creates a client with an optional request [timeout].
+  PublicInboxClient({Duration? timeout})
+    : timeout =
+          timeout ??
+          SeparatorResources.current.duration(
+            SeparatorKeys.enginePublicInboxTimeoutSeconds,
+          );
 
   /// Deadline applied to each HTTP request.
   final Duration timeout;
@@ -72,7 +77,8 @@ final class PublicInboxClient {
           SeparatorKeys.publicInboxDefaultAtomPath,
         );
     final response = await _get(base.resolve(path));
-    if (response.statusCode != 200) {
+    if (response.statusCode !=
+        SeparatorResources.current.integer(SeparatorKeys.statusHttpOk)) {
       throw PublicInboxException(
         response.statusCode,
         'atom feed request failed',
@@ -108,7 +114,8 @@ final class PublicInboxClient {
       throw const PublicInboxException(0, 'unsafe thread identifier');
     }
     final response = await _get(base.resolve('$threadId$pathSuffix'));
-    if (response.statusCode != 200) {
+    if (response.statusCode !=
+        SeparatorResources.current.integer(SeparatorKeys.statusHttpOk)) {
       throw PublicInboxException(
         response.statusCode,
         'thread archive request failed',

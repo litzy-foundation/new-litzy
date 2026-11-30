@@ -2,97 +2,140 @@
 
 library;
 
+import 'package:core/core.dart';
+
 /// Request identifiers and error codes used by the Flutter client.
+///
+/// R72 requires these markers to come from the versioned separator resource.
+/// Getters keep the public shape of the class while removing the values from
+/// Dart source.
 final class AppRequestKeys {
   const AppRequestKeys._();
 
   /// Identifier of the profile open request.
-  static const String openProfile = 'app.open-profile';
+  static String get openProfile => _text(SeparatorKeys.appRequestOpenProfile);
 
   /// Machine-readable marker written after the first load completes.
-  static const String ready = 'app.ready';
+  static String get ready => _text(SeparatorKeys.appRequestReady);
 
   /// Key of a loaded channel identifier in acceptance output.
-  static const String channel = 'app.channel';
+  static String get channel => _text(SeparatorKeys.appRequestChannel);
 
   /// Key of the loaded topic count in acceptance output.
-  static const String topics = 'app.topics';
+  static String get topics => _text(SeparatorKeys.appRequestTopics);
 
   /// Marker written when the compiled client opens the account setup gate.
-  static const String setupRequired = 'app.setup-required';
+  static String get setupRequired =>
+      _text(SeparatorKeys.appRequestSetupRequired);
 
   /// Key of the startup error in acceptance output.
-  static const String failure = 'app.failure';
+  static String get failure => _text(SeparatorKeys.appRequestFailure);
 
   /// Prefix of user-owned source list requests.
-  static const String listSources = 'app.list-sources';
+  static String get listSources => _text(SeparatorKeys.appRequestListSources);
 
   /// Prefix of user-owned source add requests.
-  static const String addSource = 'app.add-source';
+  static String get addSource => _text(SeparatorKeys.appRequestAddSource);
 
   /// Prefix of user-owned source remove requests.
-  static const String removeSource = 'app.remove-source';
+  static String get removeSource => _text(SeparatorKeys.appRequestRemoveSource);
 
   /// Prefix of declarative transfer requests.
-  static const String runTransferRules = 'app.run-transfer-rules';
+  static String get runTransferRules =>
+      _text(SeparatorKeys.appRequestRunTransferRules);
 
   /// Key of the imported count after an acceptance transfer.
-  static const String transferImported = 'app.transfer-imported';
+  static String get transferImported =>
+      _text(SeparatorKeys.appRequestTransferImported);
 
   /// Key of the exported count after an acceptance transfer.
-  static const String transferExported = 'app.transfer-exported';
+  static String get transferExported =>
+      _text(SeparatorKeys.appRequestTransferExported);
 
   /// Marker written when the compiled client opened its settings baseline.
-  static const String settings = 'app.settings';
+  static String get settings => _text(SeparatorKeys.appRequestSettings);
 
   /// Key of the declarative style name in settings acceptance output.
-  static const String settingsStyle = 'app.settings-style';
+  static String get settingsStyle =>
+      _text(SeparatorKeys.appRequestSettingsStyle);
 
   /// Key of the non-secret account count in settings acceptance output.
-  static const String settingsAccounts = 'app.settings-accounts';
+  static String get settingsAccounts =>
+      _text(SeparatorKeys.appRequestSettingsAccounts);
 
   /// Key of the user-owned list count in settings acceptance output.
-  static const String settingsLists = 'app.settings-lists';
+  static String get settingsLists =>
+      _text(SeparatorKeys.appRequestSettingsLists);
 
   /// Key of the local channel count in settings acceptance output.
-  static const String settingsChannels = 'app.settings-channels';
+  static String get settingsChannels =>
+      _text(SeparatorKeys.appRequestSettingsChannels);
 
   /// Key of the sync stage in settings acceptance output.
-  static const String settingsSync = 'app.settings-sync';
+  static String get settingsSync => _text(SeparatorKeys.appRequestSettingsSync);
 
   /// Prefix of channel list requests.
-  static const String listChannels = 'app.list-channels';
+  static String get listChannels => _text(SeparatorKeys.appRequestListChannels);
 
   /// Prefix of topic list requests.
-  static const String listThreads = 'app.list-threads';
+  static String get listThreads => _text(SeparatorKeys.appRequestListThreads);
 
   /// Prefix of conversation requests.
-  static const String showThread = 'app.show-thread';
+  static String get showThread => _text(SeparatorKeys.appRequestShowThread);
+
+  /// Prefix of account list requests.
+  static String get listAccounts => _text(SeparatorKeys.appRequestListAccounts);
+
+  /// Prefix of account discovery requests.
+  static String get discoverAccount =>
+      _text(SeparatorKeys.appRequestDiscoverAccount);
+
+  /// Prefix of account connect requests.
+  static String get connectAccount =>
+      _text(SeparatorKeys.appRequestConnectAccount);
 
   /// Code used when the engine returns an unexpected response type.
-  static const String unexpectedResponse = 'unexpected_response';
+  static String get unexpectedResponse =>
+      _text(SeparatorKeys.appErrorUnexpectedResponse);
 
   /// Code used when the local profile cannot be opened at startup.
-  static const String profileOpenFailed = 'profile_open_failed';
+  static String get profileOpenFailed =>
+      _text(SeparatorKeys.appErrorProfileOpenFailed);
 
   /// Code used when a request does not receive an answer in time.
-  static const String transportTimeout = 'transport_timeout';
+  static String get transportTimeout =>
+      _text(SeparatorKeys.appErrorTransportTimeout);
 
   /// Code used when the local engine transport closes during a request.
-  static const String transportClosed = 'transport_closed';
+  static String get transportClosed =>
+      _text(SeparatorKeys.appErrorTransportClosed);
 
   /// Code used when an exception has no more specific reading code.
-  static const String unexpectedFailure = 'unexpected_failure';
+  static String get unexpectedFailure =>
+      _text(SeparatorKeys.appErrorUnexpectedFailure);
 
   /// Code returned when no local profile is open.
-  static const String profileNotOpen = 'profile_not_open';
+  static String get profileNotOpen =>
+      _text(SeparatorKeys.appErrorProfileNotOpen);
 
   /// Code returned when the channel list cannot be read.
-  static const String channelListFailed = 'channel_list_failed';
+  static String get channelListFailed =>
+      _text(SeparatorKeys.appErrorChannelListFailed);
 
   /// Code returned when the topic list cannot be read.
-  static const String threadListFailed = 'thread_list_failed';
+  static String get threadListFailed =>
+      _text(SeparatorKeys.appErrorThreadListFailed);
 
   /// Code returned when a conversation cannot be read.
-  static const String threadFailed = 'thread_failed';
+  static String get threadFailed => _text(SeparatorKeys.appErrorThreadFailed);
+
+  /// Code returned when an account uses authentication the app cannot provide.
+  static String get unsupportedAuth =>
+      _text(SeparatorKeys.appErrorUnsupportedAuth);
+
+  /// Code returned when the discovered authentication does not match.
+  static String get authenticationMismatch =>
+      _text(SeparatorKeys.appErrorAuthenticationMismatch);
+
+  static String _text(List<String> key) => SeparatorResources.current.text(key);
 }

@@ -19,35 +19,35 @@ void main() {
 
   test('every engine code selects its own localized sentence', () {
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.profileNotOpen)),
+      presenter.present(ReadingFailure(AppRequestKeys.profileNotOpen)),
       messages.errorProfileNotOpen,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.profileOpenFailed)),
+      presenter.present(ReadingFailure(AppRequestKeys.profileOpenFailed)),
       messages.errorProfileOpenFailed,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.channelListFailed)),
+      presenter.present(ReadingFailure(AppRequestKeys.channelListFailed)),
       messages.errorChannelListFailed,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.threadListFailed)),
+      presenter.present(ReadingFailure(AppRequestKeys.threadListFailed)),
       messages.errorThreadListFailed,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.threadFailed)),
+      presenter.present(ReadingFailure(AppRequestKeys.threadFailed)),
       messages.errorThreadFailed,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.transportTimeout)),
+      presenter.present(ReadingFailure(AppRequestKeys.transportTimeout)),
       messages.errorTransportTimeout,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.transportClosed)),
+      presenter.present(ReadingFailure(AppRequestKeys.transportClosed)),
       messages.errorTransportClosed,
     );
     expect(
-      presenter.present(const ReadingFailure(AppRequestKeys.unexpectedFailure)),
+      presenter.present(ReadingFailure(AppRequestKeys.unexpectedFailure)),
       messages.errorUnexpectedFailure,
     );
   });

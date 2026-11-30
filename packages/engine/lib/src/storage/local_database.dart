@@ -5,6 +5,7 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:core/core.dart';
 import 'package:crypto/crypto.dart';
 import 'package:protocol/protocol.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -436,10 +437,13 @@ final class LocalDatabase {
   }
 
   /// Reads a whole thread in pre-order with a bounded recursive query.
-  List<MessageRecord> subtree(String rootId, {int maxDepth = 64}) {
+  List<MessageRecord> subtree(String rootId, {int? maxDepth}) {
+    final depth =
+        maxDepth ??
+        SeparatorResources.current.integer(SeparatorKeys.engineSubtreeMaxDepth);
     final rows = _database.select(
       SqlResources.statement(SqlKeys.selectSubtree),
-      [rootId, maxDepth],
+      [rootId, depth],
     );
     return rows.map(_toRecord).toList();
   }

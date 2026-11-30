@@ -36,10 +36,20 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
   int get _nameTerminator =>
       SeparatorResources.current.integer(SeparatorKeys.dnsNameTerminatorByte);
 
-  static const int _srvType = 33;
   static const int _internetClass = 1;
-  static const int _pointer = 0xC0;
-  static const int _maxNameJumps = 32;
+
+  int get _srvType =>
+      SeparatorResources.current.integer(SeparatorKeys.engineDnsSrvType);
+
+  int get _pointer =>
+      SeparatorResources.current.integer(SeparatorKeys.engineDnsPointerByte);
+
+  int get _maxNameJumps =>
+      SeparatorResources.current.integer(SeparatorKeys.engineDnsMaxNameJumps);
+
+  int get _headerLength => SeparatorResources.current.integer(
+    SeparatorKeys.engineDnsHeaderByteLength,
+  );
 
   @override
   Future<List<SrvRecord>> resolve(String name, {Duration? timeout}) async {
@@ -50,7 +60,11 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
         'no DNS resolver is configured on this host',
       );
     }
-    final deadline = timeout ?? const Duration(seconds: 3);
+    final deadline =
+        timeout ??
+        SeparatorResources.current.duration(
+          SeparatorKeys.engineDnsTimeoutSeconds,
+        );
     final transactionId = Random().nextInt(1 << 16);
     final query = _query(transactionId, name);
     final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
@@ -122,7 +136,7 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
   }
 
   List<SrvRecord> _records(Uint8List bytes, int transactionId) {
-    if (bytes.length < 12) {
+    if (bytes.length < _headerLength) {
       throw const DiscoveryException(
         'dns_failed',
         'the DNS answer was truncated',
@@ -137,7 +151,7 @@ final class UdpDnsSrvResolver implements DnsSrvResolver {
     }
     final questions = (bytes[4] << 8) | bytes[5];
     final answers = (bytes[6] << 8) | bytes[7];
-    var offset = 12;
+    var offset = _headerLength;
     for (var index = 0; index < questions; index++) {
       offset = _skipName(bytes, offset);
       offset += 4;

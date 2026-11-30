@@ -944,6 +944,12 @@ final class SeparatorKeys {
     'name_terminator_byte',
   ];
 
+  /// Default port for plaintext IMAP before STARTTLS.
+  static const List<String> networkImapDefaultPort = <String>[
+    'network',
+    'imap_default_port',
+  ];
+
   /// Default port for implicit TLS IMAP.
   static const List<String> networkImapsDefaultPort = <String>[
     'network',
@@ -956,10 +962,46 @@ final class SeparatorKeys {
     'smtp_submission_default_port',
   ];
 
+  /// Default port for SMTP submission before STARTTLS.
+  static const List<String> networkSmtpSubmissionStarttlsPort = <String>[
+    'network',
+    'smtp_submission_starttls_port',
+  ];
+
   /// Default UDP port of a DNS resolver.
   static const List<String> networkDnsServerPort = <String>[
     'network',
     'dns_server_port',
+  ];
+
+  /// HTTP deadline used by loopback access fixtures.
+  static const List<String> fixtureHttpTimeoutMilliseconds = <String>[
+    'fixture',
+    'http_timeout_ms',
+  ];
+
+  /// Largest autoconfiguration document used by access fixtures.
+  static const List<String> fixtureMaxDocumentBytes = <String>[
+    'fixture',
+    'max_document_bytes',
+  ];
+
+  /// Redirect budget used by access fixtures.
+  static const List<String> fixtureRedirectBudget = <String>[
+    'fixture',
+    'redirect_budget',
+  ];
+
+  /// DNS deadline used by access fixtures.
+  static const List<String> fixtureDnsTimeoutMilliseconds = <String>[
+    'fixture',
+    'dns_timeout_ms',
+  ];
+
+  /// Fixture channel identifier used by local acceptance profiles.
+  static const List<String> fixtureDefaultListId = <String>[
+    'fixture',
+    'default_list_id',
   ];
 
   /// Workspace-relative location of the declarative access policy.
@@ -1074,6 +1116,670 @@ final class SeparatorKeys {
   static const List<String> testMailboxActionFieldSeparator = <String>[
     'test',
     'mailbox_action_field_separator',
+  ];
+
+  /// Ping command name.
+  static const List<String> cliCommandPing = <String>[
+    'cli',
+    'commands',
+    'ping',
+  ];
+
+  /// Discovery command name.
+  static const List<String> cliCommandDiscover = <String>[
+    'cli',
+    'commands',
+    'discover',
+  ];
+
+  /// Sync command name.
+  static const List<String> cliCommandSync = <String>[
+    'cli',
+    'commands',
+    'sync',
+  ];
+
+  /// Source list command name.
+  static const List<String> cliCommandSources = <String>[
+    'cli',
+    'commands',
+    'sources',
+  ];
+
+  /// Channel list command name.
+  static const List<String> cliCommandChannels = <String>[
+    'cli',
+    'commands',
+    'channels',
+  ];
+
+  /// Thread list command name.
+  static const List<String> cliCommandList = <String>[
+    'cli',
+    'commands',
+    'list',
+  ];
+
+  /// Thread display command name.
+  static const List<String> cliCommandShow = <String>[
+    'cli',
+    'commands',
+    'show',
+  ];
+
+  /// Search command name.
+  static const List<String> cliCommandSearch = <String>[
+    'cli',
+    'commands',
+    'search',
+  ];
+
+  /// Conversation command name.
+  static const List<String> cliCommandThread = <String>[
+    'cli',
+    'commands',
+    'thread',
+  ];
+
+  /// Reply command name.
+  static const List<String> cliCommandReply = <String>[
+    'cli',
+    'commands',
+    'reply',
+  ];
+
+  /// Import command name.
+  static const List<String> cliCommandImport = <String>[
+    'cli',
+    'commands',
+    'import',
+  ];
+
+  /// Triage command name.
+  static const List<String> cliCommandTriage = <String>[
+    'cli',
+    'commands',
+    'triage',
+  ];
+
+  /// Connect command name.
+  static const List<String> cliCommandConnect = <String>[
+    'cli',
+    'commands',
+    'connect',
+  ];
+
+  /// Account list command name.
+  static const List<String> cliCommandAccounts = <String>[
+    'cli',
+    'commands',
+    'accounts',
+  ];
+
+  /// Audit command name.
+  static const List<String> cliCommandAudit = <String>[
+    'cli',
+    'commands',
+    'audit',
+  ];
+
+  /// Read flag name.
+  static const List<String> cliBooleanOptionRead = <String>[
+    'cli',
+    'boolean_options',
+    'read',
+  ];
+
+  /// Unread flag name.
+  static const List<String> cliBooleanOptionUnread = <String>[
+    'cli',
+    'boolean_options',
+    'unread',
+  ];
+
+  /// Star flag name.
+  static const List<String> cliBooleanOptionStar = <String>[
+    'cli',
+    'boolean_options',
+    'star',
+  ];
+
+  /// Unstar flag name.
+  static const List<String> cliBooleanOptionUnstar = <String>[
+    'cli',
+    'boolean_options',
+    'unstar',
+  ];
+
+  /// Database option name.
+  static const List<String> cliValueOptionDatabase = <String>[
+    'cli',
+    'value_options',
+    'database',
+  ];
+
+  /// Blob folder option name.
+  static const List<String> cliValueOptionBlobs = <String>[
+    'cli',
+    'value_options',
+    'blobs',
+  ];
+
+  /// Catalogue option name.
+  static const List<String> cliValueOptionCatalogue = <String>[
+    'cli',
+    'value_options',
+    'catalogue',
+  ];
+
+  /// Source option name.
+  static const List<String> cliValueOptionSource = <String>[
+    'cli',
+    'value_options',
+    'source',
+  ];
+
+  /// Reply body option name.
+  static const List<String> cliValueOptionBody = <String>[
+    'cli',
+    'value_options',
+    'body',
+  ];
+
+  /// Transfer format option name.
+  static const List<String> cliValueOptionFormat = <String>[
+    'cli',
+    'value_options',
+    'format',
+  ];
+
+  /// Audit snapshot option name.
+  static const List<String> cliValueOptionSnapshot = <String>[
+    'cli',
+    'value_options',
+    'snapshot',
+  ];
+
+  /// Rejected password option name used by a CLI regression test.
+  static const List<String> cliValueOptionPassword = <String>[
+    'cli',
+    'value_options',
+    'password',
+  ];
+
+  /// Identifier used for CLI request markers.
+  static const List<String> cliRequestMarkerCommand = <String>[
+    'cli',
+    'request_markers',
+    'command',
+  ];
+
+  /// Identifier used for the CLI profile open request.
+  static const List<String> cliRequestMarkerOpen = <String>[
+    'cli',
+    'request_markers',
+    'open',
+  ];
+
+  /// Identifier used for the CLI discovery request.
+  static const List<String> cliRequestMarkerDiscover = <String>[
+    'cli',
+    'request_markers',
+    'discover',
+  ];
+
+  /// Identifier used for the CLI connect request.
+  static const List<String> cliRequestMarkerConnect = <String>[
+    'cli',
+    'request_markers',
+    'connect',
+  ];
+
+  /// Profile open request identifier.
+  static const List<String> appRequestOpenProfile = <String>[
+    'app',
+    'requests',
+    'open_profile',
+  ];
+
+  /// Startup marker for the compiled client.
+  static const List<String> appRequestReady = <String>[
+    'app',
+    'requests',
+    'ready',
+  ];
+
+  /// Channel marker in acceptance output.
+  static const List<String> appRequestChannel = <String>[
+    'app',
+    'requests',
+    'channel',
+  ];
+
+  /// Topic count marker in acceptance output.
+  static const List<String> appRequestTopics = <String>[
+    'app',
+    'requests',
+    'topics',
+  ];
+
+  /// Account setup gate marker.
+  static const List<String> appRequestSetupRequired = <String>[
+    'app',
+    'requests',
+    'setup_required',
+  ];
+
+  /// Startup failure marker in acceptance output.
+  static const List<String> appRequestFailure = <String>[
+    'app',
+    'requests',
+    'failure',
+  ];
+
+  /// Source list request identifier.
+  static const List<String> appRequestListSources = <String>[
+    'app',
+    'requests',
+    'list_sources',
+  ];
+
+  /// Source add request identifier.
+  static const List<String> appRequestAddSource = <String>[
+    'app',
+    'requests',
+    'add_source',
+  ];
+
+  /// Source remove request identifier.
+  static const List<String> appRequestRemoveSource = <String>[
+    'app',
+    'requests',
+    'remove_source',
+  ];
+
+  /// Transfer rule request identifier.
+  static const List<String> appRequestRunTransferRules = <String>[
+    'app',
+    'requests',
+    'run_transfer_rules',
+  ];
+
+  /// Imported count marker.
+  static const List<String> appRequestTransferImported = <String>[
+    'app',
+    'requests',
+    'transfer_imported',
+  ];
+
+  /// Exported count marker.
+  static const List<String> appRequestTransferExported = <String>[
+    'app',
+    'requests',
+    'transfer_exported',
+  ];
+
+  /// Settings baseline marker.
+  static const List<String> appRequestSettings = <String>[
+    'app',
+    'requests',
+    'settings',
+  ];
+
+  /// Settings style marker.
+  static const List<String> appRequestSettingsStyle = <String>[
+    'app',
+    'requests',
+    'settings_style',
+  ];
+
+  /// Settings account count marker.
+  static const List<String> appRequestSettingsAccounts = <String>[
+    'app',
+    'requests',
+    'settings_accounts',
+  ];
+
+  /// Settings list count marker.
+  static const List<String> appRequestSettingsLists = <String>[
+    'app',
+    'requests',
+    'settings_lists',
+  ];
+
+  /// Settings channel count marker.
+  static const List<String> appRequestSettingsChannels = <String>[
+    'app',
+    'requests',
+    'settings_channels',
+  ];
+
+  /// Settings sync stage marker.
+  static const List<String> appRequestSettingsSync = <String>[
+    'app',
+    'requests',
+    'settings_sync',
+  ];
+
+  /// Channel list request identifier.
+  static const List<String> appRequestListChannels = <String>[
+    'app',
+    'requests',
+    'list_channels',
+  ];
+
+  /// Topic list request identifier.
+  static const List<String> appRequestListThreads = <String>[
+    'app',
+    'requests',
+    'list_threads',
+  ];
+
+  /// Conversation request identifier.
+  static const List<String> appRequestShowThread = <String>[
+    'app',
+    'requests',
+    'show_thread',
+  ];
+
+  /// Account list request identifier.
+  static const List<String> appRequestListAccounts = <String>[
+    'app',
+    'requests',
+    'list_accounts',
+  ];
+
+  /// Account discovery request identifier.
+  static const List<String> appRequestDiscoverAccount = <String>[
+    'app',
+    'requests',
+    'discover_account',
+  ];
+
+  /// Account connect request identifier.
+  static const List<String> appRequestConnectAccount = <String>[
+    'app',
+    'requests',
+    'connect_account',
+  ];
+
+  /// Code for an unexpected response type.
+  static const List<String> appErrorUnexpectedResponse = <String>[
+    'app',
+    'error_codes',
+    'unexpected_response',
+  ];
+
+  /// Code for a failed profile open.
+  static const List<String> appErrorProfileOpenFailed = <String>[
+    'app',
+    'error_codes',
+    'profile_open_failed',
+  ];
+
+  /// Code for a transport timeout.
+  static const List<String> appErrorTransportTimeout = <String>[
+    'app',
+    'error_codes',
+    'transport_timeout',
+  ];
+
+  /// Code for a closed transport.
+  static const List<String> appErrorTransportClosed = <String>[
+    'app',
+    'error_codes',
+    'transport_closed',
+  ];
+
+  /// Code for an uncategorised failure.
+  static const List<String> appErrorUnexpectedFailure = <String>[
+    'app',
+    'error_codes',
+    'unexpected_failure',
+  ];
+
+  /// Code for a missing open profile.
+  static const List<String> appErrorProfileNotOpen = <String>[
+    'app',
+    'error_codes',
+    'profile_not_open',
+  ];
+
+  /// Code for a failed channel list.
+  static const List<String> appErrorChannelListFailed = <String>[
+    'app',
+    'error_codes',
+    'channel_list_failed',
+  ];
+
+  /// Code for a failed topic list.
+  static const List<String> appErrorThreadListFailed = <String>[
+    'app',
+    'error_codes',
+    'thread_list_failed',
+  ];
+
+  /// Code for a failed conversation.
+  static const List<String> appErrorThreadFailed = <String>[
+    'app',
+    'error_codes',
+    'thread_failed',
+  ];
+
+  /// Code for unsupported authentication.
+  static const List<String> appErrorUnsupportedAuth = <String>[
+    'app',
+    'error_codes',
+    'unsupported_auth',
+  ];
+
+  /// Code for an unavailable system keychain.
+  static const List<String> appErrorKeychainUnavailable = <String>[
+    'app',
+    'error_codes',
+    'keychain_unavailable',
+  ];
+
+  /// Code for a mismatch between the discovered and stored authentication.
+  static const List<String> appErrorAuthenticationMismatch = <String>[
+    'app',
+    'error_codes',
+    'authentication_mismatch',
+  ];
+
+  /// NNTP group success status.
+  static const List<String> statusNntpGroup = <String>['status', 'nntp_group'];
+
+  /// NNTP overview success status.
+  static const List<String> statusNntpOverview = <String>[
+    'status',
+    'nntp_overview',
+  ];
+
+  /// NNTP article success status.
+  static const List<String> statusNntpArticle = <String>[
+    'status',
+    'nntp_article',
+  ];
+
+  /// NNTP active list success status.
+  static const List<String> statusNntpActive = <String>[
+    'status',
+    'nntp_active',
+  ];
+
+  /// NNTP status reported for a local failure.
+  static const List<String> statusNntpLocalFailure = <String>[
+    'status',
+    'nntp_local_failure',
+  ];
+
+  /// Number of digits in an NNTP status code.
+  static const List<String> statusNntpCodeLength = <String>[
+    'status',
+    'nntp_code_length',
+  ];
+
+  /// Overview status line used by fixtures.
+  static const List<String> statusNntpOverviewLine = <String>[
+    'status',
+    'nntp_overview_line',
+  ];
+
+  /// Article status line used by fixtures.
+  static const List<String> statusNntpArticleLine = <String>[
+    'status',
+    'nntp_article_line',
+  ];
+
+  /// HTTP success status.
+  static const List<String> statusHttpOk = <String>['status', 'http_ok'];
+
+  /// HTTP permanent redirect status.
+  static const List<String> statusHttpMovedPermanently = <String>[
+    'status',
+    'http_moved_permanently',
+  ];
+
+  /// HTTP found redirect status.
+  static const List<String> statusHttpFound = <String>['status', 'http_found'];
+
+  /// HTTP see other redirect status.
+  static const List<String> statusHttpSeeOther = <String>[
+    'status',
+    'http_see_other',
+  ];
+
+  /// HTTP temporary redirect status.
+  static const List<String> statusHttpTemporaryRedirect = <String>[
+    'status',
+    'http_temporary_redirect',
+  ];
+
+  /// HTTP permanent redirect status.
+  static const List<String> statusHttpPermanentRedirect = <String>[
+    'status',
+    'http_permanent_redirect',
+  ];
+
+  /// Seconds allowed for the engine ready event.
+  static const List<String> engineTransportTimeoutSeconds = <String>[
+    'engine',
+    'transport_timeout_seconds',
+  ];
+
+  /// Seconds allowed for an IMAP operation.
+  static const List<String> engineImapTimeoutSeconds = <String>[
+    'engine',
+    'imap_timeout_seconds',
+  ];
+
+  /// Seconds allowed for IMAP login verification.
+  static const List<String> engineImapLoginTimeoutSeconds = <String>[
+    'engine',
+    'imap_login_timeout_seconds',
+  ];
+
+  /// Seconds allowed for an NNTP command.
+  static const List<String> engineNntpTimeoutSeconds = <String>[
+    'engine',
+    'nntp_timeout_seconds',
+  ];
+
+  /// Seconds allowed for a public inbox request.
+  static const List<String> enginePublicInboxTimeoutSeconds = <String>[
+    'engine',
+    'public_inbox_timeout_seconds',
+  ];
+
+  /// Seconds allowed for a DNS lookup.
+  static const List<String> engineDnsTimeoutSeconds = <String>[
+    'engine',
+    'dns_timeout_seconds',
+  ];
+
+  /// Byte length of a DNS header.
+  static const List<String> engineDnsHeaderByteLength = <String>[
+    'engine',
+    'dns_header_byte_length',
+  ];
+
+  /// DNS record type of a service record.
+  static const List<String> engineDnsSrvType = <String>[
+    'engine',
+    'dns_srv_type',
+  ];
+
+  /// DNS compression pointer byte.
+  static const List<String> engineDnsPointerByte = <String>[
+    'engine',
+    'dns_pointer_byte',
+  ];
+
+  /// Maximum compression jumps in a DNS name.
+  static const List<String> engineDnsMaxNameJumps = <String>[
+    'engine',
+    'dns_max_name_jumps',
+  ];
+
+  /// Maximum threads remembered during a Mode C sync.
+  static const List<String> engineModeCMaximumRememberedThreads = <String>[
+    'engine',
+    'mode_c_maximum_remembered_threads',
+  ];
+
+  /// Codec written by the retired blob backend.
+  static const List<String> engineLegacyBlobCodec = <String>[
+    'engine',
+    'legacy_blob_codec',
+  ];
+
+  /// Largest payload accepted from a legacy row.
+  static const List<String> engineLegacyBlobMaximumBytes = <String>[
+    'engine',
+    'legacy_blob_maximum_bytes',
+  ];
+
+  /// Digest characters in each blob directory level.
+  static const List<String> engineBlobDirectoryLevelLength = <String>[
+    'engine',
+    'blob_directory_level_length',
+  ];
+
+  /// Directory levels derived from a digest.
+  static const List<String> engineBlobDirectoryLevelCount = <String>[
+    'engine',
+    'blob_directory_level_count',
+  ];
+
+  /// Milliseconds SQLite waits for a busy database.
+  static const List<String> engineSqliteBusyTimeoutMilliseconds = <String>[
+    'engine',
+    'sqlite_busy_timeout_milliseconds',
+  ];
+
+  /// Journal mode applied to every connection.
+  static const List<String> engineSqliteJournalMode = <String>[
+    'engine',
+    'sqlite_journal_mode',
+  ];
+
+  /// Pragma that reads or changes the journal mode.
+  static const List<String> engineSqliteJournalModePragma = <String>[
+    'engine',
+    'sqlite_journal_mode_pragma',
+  ];
+
+  /// Pragma that reads or changes the busy timeout.
+  static const List<String> engineSqliteBusyTimeoutPragma = <String>[
+    'engine',
+    'sqlite_busy_timeout_pragma',
+  ];
+
+  /// Default maximum depth of a thread subtree.
+  static const List<String> engineSubtreeMaxDepth = <String>[
+    'engine',
+    'subtree_max_depth',
   ];
 
   /// Option that selects the version whose changelog entry is published.

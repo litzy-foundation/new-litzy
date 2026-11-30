@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:core/core.dart';
 import 'package:http/http.dart' as http;
 
 import 'discovery_exception.dart';
@@ -64,7 +65,8 @@ final class HttpDiscoveryClient implements DiscoveryHttpClient {
           current = next;
           continue;
         }
-        if (response.statusCode != 200) {
+        if (response.statusCode !=
+            SeparatorResources.current.integer(SeparatorKeys.statusHttpOk)) {
           await response.stream.drain<void>();
           throw DiscoveryException(
             'discovery_failed',
@@ -124,10 +126,14 @@ final class HttpDiscoveryClient implements DiscoveryHttpClient {
     );
   }
 
-  static bool _isRedirect(int status) =>
-      status == 301 ||
-      status == 302 ||
-      status == 303 ||
-      status == 307 ||
-      status == 308;
+  static bool _isRedirect(int status) {
+    final resources = SeparatorResources.current;
+    return status ==
+            resources.integer(SeparatorKeys.statusHttpMovedPermanently) ||
+        status == resources.integer(SeparatorKeys.statusHttpFound) ||
+        status == resources.integer(SeparatorKeys.statusHttpSeeOther) ||
+        status ==
+            resources.integer(SeparatorKeys.statusHttpTemporaryRedirect) ||
+        status == resources.integer(SeparatorKeys.statusHttpPermanentRedirect);
+  }
 }

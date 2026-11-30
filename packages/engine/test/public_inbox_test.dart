@@ -65,7 +65,7 @@ void main() {
   test('recent thread identifiers come from the local atom feed', () async {
     final server = await _startServer();
     addTearDown(() => server.close());
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
 
     expect(await client.recentThreadIds(base), [
@@ -77,7 +77,7 @@ void main() {
   test('a thread mbox is decompressed into typed messages', () async {
     final server = await _startServer();
     addTearDown(() => server.close());
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
 
     final messages = await client.threadMessages(base, 'm1@example.invalid');
@@ -104,7 +104,7 @@ void main() {
   test('a missing mbox reports its HTTP status', () async {
     final server = await _startServer();
     addTearDown(() => server.close());
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
 
     await expectLater(
@@ -122,7 +122,7 @@ void main() {
   test('a malformed atom feed reports a typed failure', () async {
     final server = await _startServer(atom: '<feed><entry></feed>');
     addTearDown(() => server.close());
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
 
     await expectLater(
@@ -134,7 +134,7 @@ void main() {
   test('an unsafe thread identifier is rejected before a request', () async {
     final server = await _startServer();
     addTearDown(() => server.close());
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final base = Uri.parse('http://127.0.0.1:${server.port}/');
 
     await expectLater(

@@ -10,9 +10,7 @@ import 'reading_failure.dart';
 /// Converts an exception at the client boundary into a deterministic failure.
 ReadingFailure mapReadingFailure(Object error) => switch (error) {
   ReadingFailure() => error,
-  LmlpTimeoutException() => const ReadingFailure(
-    AppRequestKeys.transportTimeout,
-  ),
-  StateError() => const ReadingFailure(AppRequestKeys.transportClosed),
-  _ => const ReadingFailure(AppRequestKeys.unexpectedFailure),
+  LmlpTimeoutException() => ReadingFailure(AppRequestKeys.transportTimeout),
+  StateError() => ReadingFailure(AppRequestKeys.transportClosed),
+  _ => ReadingFailure(AppRequestKeys.unexpectedFailure),
 };

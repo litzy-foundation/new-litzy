@@ -17,6 +17,7 @@ import 'package:security/security.dart';
 
 import 'account_source.dart';
 import 'account_source_exception.dart';
+import 'app_request_keys.dart';
 import 'setup_state.dart';
 
 /// Drives one account setup attempt at a time.
@@ -112,7 +113,8 @@ final class SetupController {
       _fail(
         address,
         discovered,
-        error is AccountSourceException && error.code == 'unsupported_auth'
+        error is AccountSourceException &&
+                error.code == AppRequestKeys.unsupportedAuth
             ? messages.accountUnsupportedAuth
             : messages.setupError,
       );
@@ -134,11 +136,13 @@ final class SetupController {
     );
   }
 
-  String _message(String code) => switch (code) {
-    'unsupported_auth' ||
-    'authentication_mismatch' => messages.accountUnsupportedAuth,
-    _ => messages.setupError,
-  };
+  String _message(String code) {
+    if (code == AppRequestKeys.unsupportedAuth ||
+        code == AppRequestKeys.authenticationMismatch) {
+      return messages.accountUnsupportedAuth;
+    }
+    return messages.setupError;
+  }
 
   bool _validAddress(String value) =>
       value.isNotEmpty &&

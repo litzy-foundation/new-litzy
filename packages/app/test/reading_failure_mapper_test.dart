@@ -23,7 +23,7 @@ void main() {
 
   test('an existing reading failure is preserved', () {
     final failure = mapReadingFailure(
-      const ReadingFailure(AppRequestKeys.threadFailed),
+      ReadingFailure(AppRequestKeys.threadFailed),
     );
 
     expect(failure.code, AppRequestKeys.threadFailed);

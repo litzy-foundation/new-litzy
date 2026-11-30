@@ -22,7 +22,7 @@ final class EngineSourceSource implements SourceSource {
   @override
   Future<List<SourceDefinition>> sources() async {
     final response = await engine.send(
-      const ListSourcesRequest(AppRequestKeys.listSources),
+      ListSourcesRequest(AppRequestKeys.listSources),
     );
     return switch (response) {
       SourceListResponse(:final sources) => sources,
@@ -30,7 +30,7 @@ final class EngineSourceSource implements SourceSource {
         code,
         message,
       ),
-      _ => throw const SourceSourceException(
+      _ => throw SourceSourceException(
         AppRequestKeys.unexpectedResponse,
         'the engine returned an unexpected list response',
       ),
@@ -58,7 +58,7 @@ final class EngineSourceSource implements SourceSource {
       throw SourceSourceException(code, message);
     }
     if (response is! AckResponse) {
-      throw const SourceSourceException(
+      throw SourceSourceException(
         AppRequestKeys.unexpectedResponse,
         'the engine returned an unexpected response',
       );

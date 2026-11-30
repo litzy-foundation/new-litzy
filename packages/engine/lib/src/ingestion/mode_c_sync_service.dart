@@ -21,7 +21,9 @@ import 'public_inbox_client.dart';
 /// choice of client, the trust check and persistence stay in the engine as
 /// required by R13 and ADR-0010.
 final class ModeCSyncService {
-  static const int _maximumRememberedThreads = 256;
+  int get _maximumRememberedThreads => SeparatorResources.current.integer(
+    SeparatorKeys.engineModeCMaximumRememberedThreads,
+  );
 
   /// Creates a sync service over the local store and blob folder.
   const ModeCSyncService({required this.database, required this.blobs});
@@ -129,7 +131,7 @@ final class ModeCSyncService {
     SyncCursor cursor,
   ) async {
     final base = Uri.parse(channel.endpoint);
-    final client = const PublicInboxClient();
+    final client = PublicInboxClient();
     final ids = await client.recentThreadIds(base);
     final seen = cursor.threadIds.toSet();
     final fresh = ids.where((id) => !seen.contains(id)).toList();

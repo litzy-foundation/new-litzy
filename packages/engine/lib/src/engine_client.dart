@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
 import 'engine_isolate.dart';
@@ -41,7 +42,9 @@ final class EngineClient implements LmlpEngine {
     final first = await transport.events
         .firstWhere((event) => event is EngineReadyEvent)
         .timeout(
-          const Duration(seconds: 10),
+          SeparatorResources.current.duration(
+            SeparatorKeys.engineTransportTimeoutSeconds,
+          ),
           onTimeout: () =>
               throw StateError('engine isolate did not become ready'),
         );

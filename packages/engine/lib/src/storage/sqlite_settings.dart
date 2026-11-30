@@ -2,19 +2,28 @@
 /// Named SQLite connection settings required by ADR-0019.
 library;
 
+import 'package:core/core.dart';
+
 /// Concurrency settings applied before every schema access.
 final class SqliteSettings {
   const SqliteSettings._();
 
   /// Write-ahead journal mode shared by the CLI and the GUI.
-  static const String journalMode = 'WAL';
+  static String get journalMode =>
+      SeparatorResources.current.text(SeparatorKeys.engineSqliteJournalMode);
 
   /// Milliseconds SQLite waits for a busy database before failing.
-  static const int busyTimeoutMilliseconds = 5000;
+  static int get busyTimeoutMilliseconds => SeparatorResources.current.integer(
+    SeparatorKeys.engineSqliteBusyTimeoutMilliseconds,
+  );
 
   /// Pragma that reads or changes the journal mode.
-  static const String journalModePragma = 'journal_mode';
+  static String get journalModePragma => SeparatorResources.current.text(
+    SeparatorKeys.engineSqliteJournalModePragma,
+  );
 
   /// Pragma that reads or changes the busy timeout.
-  static const String busyTimeoutPragma = 'busy_timeout';
+  static String get busyTimeoutPragma => SeparatorResources.current.text(
+    SeparatorKeys.engineSqliteBusyTimeoutPragma,
+  );
 }
