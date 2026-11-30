@@ -37,6 +37,8 @@ void main() {
       messages.noChannels,
       messages.noTopics,
       messages.noConversation,
+      messages.branchCollapse,
+      messages.branchExpand,
       messages.patchBadge,
       messages.topicCount(2),
       messages.quotedContext(3),

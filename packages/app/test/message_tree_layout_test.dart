@@ -34,4 +34,18 @@ void main() {
 
     expect(depths[orphan.id], 0);
   });
+
+  test('a collapsed branch hides its descendants', () {
+    final messages = fixtureMessages();
+    final layout = const MessageTreeLayout();
+
+    expect(layout.parentIdsWithChildren(messages), {messages.first.id});
+    expect(layout.visibleFor(messages, {messages.first.id}).map((m) => m.id), [
+      messages.first.id,
+    ]);
+    expect(
+      layout.visibleFor(messages, const <String>{}).map((m) => m.id),
+      messages.map((m) => m.id),
+    );
+  });
 }

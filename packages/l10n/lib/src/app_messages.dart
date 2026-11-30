@@ -23,6 +23,8 @@ final class AppMessages {
   static const String _noChannels = 'no-channels';
   static const String _noTopics = 'no-topics';
   static const String _noConversation = 'no-conversation';
+  static const String _branchCollapse = 'branch-collapse';
+  static const String _branchExpand = 'branch-expand';
   static const String _patchBadge = 'patch-badge';
   static const String _topicCount = 'topic-count';
   static const String _quotedContext = 'quoted-context';
@@ -128,6 +130,12 @@ final class AppMessages {
 
   /// Message shown before a topic is selected.
   String get noConversation => _catalog.message(_noConversation);
+
+  /// Tooltip that hides the replies below one message.
+  String get branchCollapse => _catalog.message(_branchCollapse);
+
+  /// Tooltip that shows the replies below one message.
+  String get branchExpand => _catalog.message(_branchExpand);
 
   /// Badge shown on a topic that carries a patch.
   String get patchBadge => _catalog.message(_patchBadge);

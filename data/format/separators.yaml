@@ -37,6 +37,10 @@ search:
   snippet_ellipsis: '…'
   snippet_max_tokens: 12
 
+thread:
+  traversal_key_separator: '!'
+  traversal_key_template: '%020d%s%s%s'
+
 resource:
   file: 'data/format/separators.yaml'
   parents: ['', '../', '../../', '../../../']

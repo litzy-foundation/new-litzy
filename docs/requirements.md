@@ -850,6 +850,53 @@ XOAUTH2 item left open by ADR-0041. It does not weaken the password-first rule
 in R55, does not add an OAuth choice to the CLI or GUI and does not close P24.
 ADR-0043 records the decision and S38 tracks the implementation.
 
+## R82 — Deterministic branch pre-order and local collapse
+
+The maintainer asked the M5 threading slice to preserve reply branches without
+changing the flat `ThreadResponse` API or adding a protocol part. A bounded
+recursive subtree read returns depth-first pre-order: a message is followed by
+its entire reply subtree before the next sibling, siblings are ordered by date
+with a deterministic identifier tie-breaker, and a malformed or cyclic parent
+link cannot duplicate or lose a reachable message. The separator and numeric
+format used to build the traversal key are named values under
+`data/format/separators.yaml` reached through `SeparatorResources`, as required
+by R57 and R72; no separator literal belongs in SQL or Dart. The GUI shows a
+branch guide from declarative layout tokens and can collapse a reply subtree
+locally. Collapsing is a presentation choice and never changes the reading
+state or the engine response. The decision is in ADR-0005 and the slice is S36.
+
+## R83 — Branch slice pull request number
+
+The maintainer stated: "PR #86 was just used and closed by another slice. When
+your branch is ready, open it as PR #88 (not #86) with base
+`pr/82-settle-open-decisions`. Everything else in your original instructions is
+unchanged." The branch-aware threading slice therefore uses the head
+`pr/88-thread-branches` and targets the stacked base
+`pr/82-settle-open-decisions`. This is a course correction for S36 only and does
+not change the permanent pull request rules in R31, R36, R62 and R63. The
+collision is recorded in P47. R84 supersedes the number in this entry.
+
+## R84 — Final branch slice pull request number
+
+The maintainer stated: "Correcting the number again: PR #88 was just taken by the
+ranked-search slice. Open your thread-branching PR as #89 (not #86 and not #88),
+with head `pr/89-thread-branches` and base `pr/82-settle-open-decisions`.
+Everything else in your original instructions is unchanged." The branch-aware
+threading slice therefore uses PR #89 and the head `pr/89-thread-branches`; the
+stacked base and every other requirement stay as before. This supersedes only
+the number and head in R83, and P47 records both collisions. R85 supersedes the
+number in this entry.
+
+## R85 — Definitive branch slice pull request number
+
+The maintainer stated: "Final numbering correction: PR #89 was just taken by the
+OAuth metadata slice. Open the thread-branching PR as #90 with head
+`pr/90-thread-branches` and base `pr/82-settle-open-decisions`. Do not use #86,
+#88 or #89. Everything else is unchanged." The branch-aware threading slice
+therefore uses PR #90 and the head `pr/90-thread-branches`; the stacked base and
+all other requirements remain unchanged. This supersedes only the number and
+head in R83 and R84, and P47 records all three collisions. After the stacked slices merged, the branch is rebased onto `main`; the original base remains part of the recorded directive.
+
 ## Open questions
 
 | # | Question | Status |

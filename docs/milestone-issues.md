@@ -397,3 +397,35 @@ closes it, so the Flutter test runner cannot finish. R74 requires the defect to
 be fixed at its source. Status: addressed in S40. Evidence: each acceptance
 case now registers a teardown that closes its engine isolate. The problem closes
 only when the hosted iOS acceptance check finishes with green assertions.
+
+## P46 — Branch slice binary evidence outside Linux
+
+The branch-aware threading slice changes the compiled GUI client and the
+subtree query used by both front-ends. This workstation can build and launch
+the Linux GUI binary, but it cannot launch macOS, Windows, Android or iOS
+binaries. Status: open pending hosted five-target CI in S36. Evidence: the
+Linux compiled acceptance run is recorded in the slice, and the hosted jobs on
+the pull request provide the remaining target evidence.
+
+## P47 — Pull request number collision for the branch slice
+
+The maintainer first stated that PR #86 had been used and closed by another
+slice and directed this slice to open PR #88. They then corrected the number to
+PR #89 because the ranked-search slice had taken PR #88, and finally corrected
+it to PR #90 because the OAuth metadata slice had taken PR #89. The head is
+`pr/90-thread-branches`. The original stacked base was
+`pr/82-settle-open-decisions`; the current base is `main` after the stack
+merged. Status: recorded in R83, R84 and R85 and applied in S36. Evidence: the requirements summary, agent instructions and roadmap name
+the definitive pull request, and no superseded number is used for this slice.
+
+## P48 — Transient engine open timeout in a parallel full suite
+
+The first local full-suite run of S36 failed one Mode B test while opening the
+engine profile: the typed request waited ten seconds for the isolate and raised
+`LmlpTimeoutException`. The failure was in unrelated test infrastructure under
+parallel package load: the same engine suite passed on its own before and after
+the full run, and the next full run passed every Dart, widget and compiled binary
+test. Status: closed by the clean rerun in S36, with no product change because
+the fault was not reproducible or attributable to this slice. Evidence: the
+targeted engine run, the failed full run, and the subsequent green full run
+including the Linux GUI and CLI binaries.

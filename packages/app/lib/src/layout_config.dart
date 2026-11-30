@@ -16,6 +16,7 @@ final class LayoutConfig {
     required this.channelPaneWidth,
     required this.threadPaneWidth,
     required this.threadIndent,
+    required this.branchGuideWidth,
     required this.cardPadding,
   });
 
@@ -37,6 +38,7 @@ final class LayoutConfig {
       channelPaneWidth: _integer(document, 'channel_pane_width'),
       threadPaneWidth: _integer(document, 'thread_pane_width'),
       threadIndent: _integer(document, 'thread_indent'),
+      branchGuideWidth: _integer(document, 'branch_guide_width'),
       cardPadding: _integer(document, 'card_padding'),
     );
   }
@@ -60,6 +62,9 @@ final class LayoutConfig {
 
   /// Horizontal space added for each reply branch.
   final int threadIndent;
+
+  /// Width of the vertical guide that connects a reply to its parent.
+  final int branchGuideWidth;
 
   /// Padding around one message card.
   final int cardPadding;
