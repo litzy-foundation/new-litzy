@@ -87,6 +87,7 @@ void main() {
     final profile = await _seedProfile(directory);
     final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
     final engine = await _openEngine(databasePath, startup);
+    addTearDown(() => engine.close());
     final loaded = Completer<ReadingState>();
     final bundle = await AppBundle.load();
 
@@ -124,6 +125,7 @@ void main() {
       final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
       LocalDatabase.open(databasePath).close();
       final engine = await _openEngine(databasePath, startup);
+      addTearDown(() => engine.close());
       final setup = Completer<void>();
       final bundle = await AppBundle.load();
 

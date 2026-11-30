@@ -344,6 +344,16 @@ untouched. Evidence: ADR-0041 records the decision, `data/format/separators.yaml
 holds every path and field name, P24 stays open until dynamic registration,
 both front-ends and XOAUTH2 land, and R55 keeps password access first.
 
+## S40 — iOS acceptance closes the engine isolate
+
+The hosted iOS acceptance step built the application and then stopped before
+printing any test result. Both attempts were cancelled by the step timeout.
+The integration test started a real engine isolate for each case but never
+closed it, so the Flutter test process could not finish. Status: implemented.
+Evidence: both acceptance cases register a teardown that closes their engine,
+P42 records the hosted failure and the verification needed to close it, and
+R74 keeps the fix in the slice that owns the defect.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in
