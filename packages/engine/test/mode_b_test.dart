@@ -104,7 +104,9 @@ void main() {
             .having((result) => result.actedUids, 'acted uids', ['1'])
             .having((result) => result.snapshot, 'snapshot', hasLength(2)),
       );
-      expect((found as SearchResponse).messageIds, ['m1@example.invalid']);
+      expect((found as SearchResponse).hits.map((hit) => hit.id).toList(), [
+        'm1@example.invalid',
+      ]);
       expect(harness.fixture.actions, contains('UID MOVE 1 "LITZY/INGESTED"'));
       expect(harness.fixture.actions, isNot(contains('UID MOVE 2')));
       expect(harness.fixture.actions, isNot(contains('UID EXPUNGE 1')));

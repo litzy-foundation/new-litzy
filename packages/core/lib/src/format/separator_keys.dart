@@ -94,6 +94,30 @@ final class SeparatorKeys {
     'key_value_separator',
   ];
 
+  /// Opening marker around a matched term in a search snippet.
+  static const List<String> searchSnippetOpen = <String>[
+    'search',
+    'snippet_open',
+  ];
+
+  /// Closing marker around a matched term in a search snippet.
+  static const List<String> searchSnippetClose = <String>[
+    'search',
+    'snippet_close',
+  ];
+
+  /// Marker that replaces omitted words in a search snippet.
+  static const List<String> searchSnippetEllipsis = <String>[
+    'search',
+    'snippet_ellipsis',
+  ];
+
+  /// Maximum number of words included in a search snippet.
+  static const List<String> searchSnippetMaxTokens = <String>[
+    'search',
+    'snippet_max_tokens',
+  ];
+
   /// Location of the separator resource inside a checkout or asset bundle.
   static const List<String> resourceFile = <String>['resource', 'file'];
 

@@ -26,6 +26,7 @@ part 'mail_export_format.dart';
 part 'oauth_configuration.dart';
 part 'remove_source_request.dart';
 part 'run_transfer_rules_request.dart';
+part 'search_hit.dart';
 part 'show_thread_request.dart';
 part 'source_definition.dart';
 part 'source_list_response.dart';
@@ -347,13 +348,13 @@ final class IngestResponse extends LmlpResponse {
   final int count;
 }
 
-/// Returns the message identifiers matching a full-text query.
+/// Returns the ranked hits matching a full-text query.
 final class SearchResponse extends LmlpResponse {
-  /// Creates a search response with the matching [messageIds].
-  const SearchResponse(super.id, this.messageIds);
+  /// Creates a search response with the matching [hits].
+  const SearchResponse(super.id, this.hits);
 
-  /// Identifiers of the matching messages.
-  final List<String> messageIds;
+  /// Matching messages ordered by rank and then by identifier.
+  final List<SearchHit> hits;
 }
 
 /// Reports the channel and message count produced by a sync request.

@@ -239,9 +239,15 @@ CliResult _format(LmlpResponse response) => switch (response) {
     exitCode: 0,
     output: jsonEncode({'count': count}),
   ),
-  SearchResponse(:final messageIds) => CliResult(
+  SearchResponse(:final hits) => CliResult(
     exitCode: 0,
-    output: jsonEncode({'ids': messageIds}),
+    output: jsonEncode({
+      'hits': hits
+          .map(
+            (hit) => {'id': hit.id, 'rank': hit.rank, 'snippet': hit.snippet},
+          )
+          .toList(),
+    }),
   ),
   ChannelListResponse(:final channels) => CliResult(
     exitCode: 0,

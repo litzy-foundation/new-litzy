@@ -449,12 +449,31 @@ final class LocalDatabase {
   }
 
   /// Searches subjects and bodies through FTS5.
-  List<String> search(String terms) {
+  ///
+  /// The snippet markers, ellipsis and token limit are read from the
+  /// declarative separator resource. Hits are returned in the order chosen by
+  /// the statement, and the rank is always a double for the typed contract.
+  List<SearchHit> search(String terms) {
+    final resources = SeparatorResources.current;
     final rows = _database.select(
       SqlResources.statement(SqlKeys.searchMessages),
-      [terms],
+      [
+        resources.text(SeparatorKeys.searchSnippetOpen),
+        resources.text(SeparatorKeys.searchSnippetClose),
+        resources.text(SeparatorKeys.searchSnippetEllipsis),
+        resources.integer(SeparatorKeys.searchSnippetMaxTokens),
+        terms,
+      ],
     );
-    return rows.map((row) => row['id'] as String).toList();
+    return rows
+        .map(
+          (row) => SearchHit(
+            id: row['id'] as String,
+            rank: (row['rank'] as num).toDouble(),
+            snippet: row['snippet'] as String,
+          ),
+        )
+        .toList();
   }
 
   /// Number of persisted messages.

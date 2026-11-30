@@ -39,6 +39,16 @@ Future<ProcessResult> _run(Directory root, List<String> arguments) =>
 Map<String, Object?> _jsonObject(Object? text) =>
     jsonDecode(text! as String) as Map<String, Object?>;
 
+void _expectHits(Object? stdout, List<String> ids) {
+  final hits = _jsonObject(stdout)['hits'] as List<Object?>;
+  expect(hits.map((hit) => (hit as Map<String, Object?>)['id']).toList(), ids);
+  for (final hit in hits) {
+    final entry = hit as Map<String, Object?>;
+    expect(entry['rank'], isA<num>());
+    expect(entry['snippet'], isA<String>());
+  }
+}
+
 Future<ServerSocket> _startNntpServer() async {
   final resources = SeparatorResources.current;
   final terminator = resources.text(SeparatorKeys.nntpTerminator);
@@ -168,11 +178,9 @@ sources:
       final found = await harness.run(['search', 'first body line']);
       final thread = await harness.run(['thread', 'm1@example.invalid']);
 
-      expect(_jsonObject(empty.stdout), {'ids': <Object?>[]});
+      _expectHits(empty.stdout, const <String>[]);
       expect(_jsonObject(synced.stdout), {'channelId': 'git', 'count': 1});
-      expect(_jsonObject(found.stdout), {
-        'ids': ['m1@example.invalid'],
-      });
+      _expectHits(found.stdout, ['m1@example.invalid']);
       final messages = _jsonObject(thread.stdout)['messages'] as List<Object?>;
       final message = messages.single as Map<String, Object?>;
       expect(message['body'], 'first body line');
@@ -210,9 +218,7 @@ sources:
     final found = await harness.run(['search', 'first body line']);
 
     expect(_jsonObject(synced.stdout), {'channelId': 'git', 'count': 1});
-    expect(_jsonObject(found.stdout), {
-      'ids': ['m1@example.invalid'],
-    });
+    _expectHits(found.stdout, ['m1@example.invalid']);
     expect(
       Directory('${harness.directory.path}${Platform.pathSeparator}blobs')
           .existsSync(),
@@ -303,9 +309,7 @@ imported binary body
 
     expect(imported.exitCode, 0);
     expect(_jsonObject(imported.stdout), {'count': 1});
-    expect(_jsonObject(found.stdout), {
-      'ids': ['imported@example.invalid'],
-    });
+    _expectHits(found.stdout, ['imported@example.invalid']);
   });
 
   test('triage flags persist across binary invocations', () async {

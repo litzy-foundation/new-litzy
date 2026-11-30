@@ -59,7 +59,7 @@ void main() {
       record('a', 'root', 'other', 'nothing relevant here'),
     ]);
 
-    expect(db.search('compression'), ['root']);
+    expect(db.search('compression').map((hit) => hit.id).toList(), ['root']);
   });
 
   test('a rejected batch leaves no half-persisted message', () {
