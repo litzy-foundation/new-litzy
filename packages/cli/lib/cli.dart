@@ -6,6 +6,7 @@
 /// prints structured results; it contains no ingestion or storage rules.
 library;
 
+export 'src/cli_keys.dart';
 export 'src/command_line.dart';
 export 'src/command_runner.dart';
 export 'src/password_input.dart';

@@ -6,6 +6,7 @@
 /// kept so no content is lost, as required by ADR-0017.
 library;
 
+import 'package:core/core.dart';
 import 'package:zstd_dart/zstd_dart.dart';
 
 import 'blob_store.dart';
@@ -20,10 +21,13 @@ final class LegacyBlobMigrator {
   final BlobStore _blobs;
 
   /// Codec written by the retired backend.
-  static const String legacyCodec = 'zstd';
+  String get legacyCodec =>
+      SeparatorResources.current.text(SeparatorKeys.engineLegacyBlobCodec);
 
   /// Largest uncompressed payload accepted from a legacy row.
-  static const int maximumBytes = 64 * 1024 * 1024;
+  int get maximumBytes => SeparatorResources.current.integer(
+    SeparatorKeys.engineLegacyBlobMaximumBytes,
+  );
 
   /// Migrates every verified row and returns the number written.
   int migrate() {

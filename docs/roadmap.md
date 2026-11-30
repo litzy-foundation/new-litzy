@@ -265,17 +265,23 @@ Evidence: R69, R70, R71, ADR-0036, ADR-0037.
 Decision from the maintainer: "i valori vanno sempre in file yml fuori dal
 codice, tutto parsato, nessun valore deve essere hardcodato". R72 broadens the
 literal conventions to every value that configures or steers behaviour, and
-ADR-0038 sets the boundary against language-level constants. Status: the rule,
-the release news tool and the first post-release audit slice are addressed.
-That slice moved the NNTP, IMAPS, SMTP submission and DNS ports and the access
-policy location into `data/format/separators.yaml`, with typed keys, explicit
-failures for missing values and a source guard. The remaining source files are
-still tracked in P38, and Q15 closes the boundary. Evidence: the release tool
-reads its option names, paths and markers from `data/format/separators.yaml`,
-the audited ports and path are read through `SeparatorKeys`, and
-`data/quality/declarative_audit_guard.yaml` drives a test that rejects a
-migrated literal in the audited Dart files. The directive is summarized in
-AGENTS.md and the data and clean-code skills.
+ADR-0038 sets the boundary against language-level constants. Status: closed.
+The first post-release audit slice moved the NNTP, IMAPS, SMTP submission and
+DNS ports and the access policy location into `data/format/separators.yaml`.
+The follow-up slice on `pr/91-declarative-audit-close` completed the audit for
+the CLI command names and options, the app request markers and error codes, the
+NNTP and HTTP status codes, the remaining engine limits and timeouts, and the
+audited test fixture values. Q15 closes the boundary at language-level
+constants. Evidence: `CliKeys` and `AppRequestKeys` read the CLI and app
+vocabulary through `SeparatorKeys`, `SeparatorResources` exposes typed duration
+reads, and `data/quality/declarative_audit_guard.yaml` names every migrated
+value and its audited source files. The guard test in `packages/core` resolves
+each value from YAML, rejects a missing value or source, and reports a
+reintroduced text, integer or duration literal. The full Melos suite, compiled
+CLI acceptance, compiled GUI acceptance and hosted CI for the first slice are
+green; hosted CI for the follow-up slice remains pending. P38 records the
+problem closure. The directive is summarized in AGENTS.md and the data and
+clean-code skills.
 
 ## S27 — Generic list data in statements and documentation
 

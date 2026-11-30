@@ -67,6 +67,9 @@ final class SeparatorResources {
     return value;
   }
 
+  /// Returns the duration in seconds stored under [key].
+  Duration duration(List<String> key) => Duration(seconds: integer(key));
+
   /// Returns the string list stored under [key].
   List<String> strings(List<String> key) {
     final value = _value(key);

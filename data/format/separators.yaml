@@ -69,6 +69,41 @@ cli:
     nntp_port: 'nntp-port'
     newsgroup: 'newsgroup'
     inbox_url: 'inbox-url'
+  commands:
+    ping: 'ping'
+    discover: 'discover'
+    sync: 'sync'
+    sources: 'sources'
+    channels: 'channels'
+    list: 'list'
+    show: 'show'
+    search: 'search'
+    thread: 'thread'
+    reply: 'reply'
+    import: 'import'
+    triage: 'triage'
+    connect: 'connect'
+    accounts: 'accounts'
+    audit: 'audit'
+  boolean_options:
+    read: 'read'
+    unread: 'unread'
+    star: 'star'
+    unstar: 'unstar'
+  value_options:
+    database: 'database'
+    blobs: 'blobs'
+    catalogue: 'catalogue'
+    source: 'source'
+    body: 'body'
+    format: 'format'
+    snapshot: 'snapshot'
+    password: 'password'
+  request_markers:
+    command: 'command'
+    open: 'open'
+    discover: 'discover'
+    connect: 'connect'
 
 transfer:
   trigger_folder: 'folder'
@@ -210,10 +245,97 @@ dns:
   name_terminator_byte: 0
 
 network:
+  imap_default_port: 143
   imaps_default_port: 993
   smtp_submission_default_port: 465
+  smtp_submission_starttls_port: 587
   dns_server_port: 53
   access_policy_location: 'data/access/policy.yaml'
+
+fixture:
+  http_timeout_ms: 5000
+  max_document_bytes: 262144
+  redirect_budget: 2
+  dns_timeout_ms: 3000
+  default_list_id: 'git'
+
+app:
+  requests:
+    open_profile: 'app.open-profile'
+    ready: 'app.ready'
+    channel: 'app.channel'
+    topics: 'app.topics'
+    setup_required: 'app.setup-required'
+    failure: 'app.failure'
+    list_sources: 'app.list-sources'
+    add_source: 'app.add-source'
+    remove_source: 'app.remove-source'
+    run_transfer_rules: 'app.run-transfer-rules'
+    transfer_imported: 'app.transfer-imported'
+    transfer_exported: 'app.transfer-exported'
+    settings: 'app.settings'
+    settings_style: 'app.settings-style'
+    settings_accounts: 'app.settings-accounts'
+    settings_lists: 'app.settings-lists'
+    settings_channels: 'app.settings-channels'
+    settings_sync: 'app.settings-sync'
+    list_channels: 'app.list-channels'
+    list_threads: 'app.list-threads'
+    show_thread: 'app.show-thread'
+    list_accounts: 'app.list-accounts'
+    discover_account: 'app.discover-account'
+    connect_account: 'app.connect-account'
+  error_codes:
+    unexpected_response: 'unexpected_response'
+    profile_open_failed: 'profile_open_failed'
+    transport_timeout: 'transport_timeout'
+    transport_closed: 'transport_closed'
+    unexpected_failure: 'unexpected_failure'
+    profile_not_open: 'profile_not_open'
+    channel_list_failed: 'channel_list_failed'
+    thread_list_failed: 'thread_list_failed'
+    thread_failed: 'thread_failed'
+    unsupported_auth: 'unsupported_auth'
+    keychain_unavailable: 'keychain_unavailable'
+    authentication_mismatch: 'authentication_mismatch'
+
+status:
+  nntp_group: 211
+  nntp_overview: 224
+  nntp_article: 220
+  nntp_active: 215
+  nntp_local_failure: 0
+  nntp_code_length: 3
+  nntp_overview_line: '224 overview information follows'
+  nntp_article_line: '220 article follows'
+  http_ok: 200
+  http_moved_permanently: 301
+  http_found: 302
+  http_see_other: 303
+  http_temporary_redirect: 307
+  http_permanent_redirect: 308
+
+engine:
+  transport_timeout_seconds: 10
+  imap_timeout_seconds: 10
+  imap_login_timeout_seconds: 10
+  nntp_timeout_seconds: 10
+  public_inbox_timeout_seconds: 10
+  dns_timeout_seconds: 3
+  dns_header_byte_length: 12
+  dns_srv_type: 33
+  dns_pointer_byte: 192
+  dns_max_name_jumps: 32
+  mode_c_maximum_remembered_threads: 256
+  legacy_blob_codec: 'zstd'
+  legacy_blob_maximum_bytes: 67108864
+  blob_directory_level_length: 2
+  blob_directory_level_count: 2
+  sqlite_busy_timeout_milliseconds: 5000
+  sqlite_journal_mode: 'WAL'
+  sqlite_journal_mode_pragma: 'journal_mode'
+  sqlite_busy_timeout_pragma: 'busy_timeout'
+  subtree_max_depth: 64
 
 purge:
   digest_record_separator: '|'

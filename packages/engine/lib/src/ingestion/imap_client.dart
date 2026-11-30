@@ -90,11 +90,16 @@ final class ImapClient implements MailboxPort {
     required this.password,
     this.mailbox = 'INBOX',
     this.security = ImapTransportSecurity.tls,
-    this.timeout = const Duration(seconds: 10),
+    Duration? timeout,
   }) : port =
            port ??
            SeparatorResources.current.integer(
              SeparatorKeys.networkImapsDefaultPort,
+           ),
+       timeout =
+           timeout ??
+           SeparatorResources.current.duration(
+             SeparatorKeys.engineImapTimeoutSeconds,
            );
 
   /// Host name of the IMAP server.

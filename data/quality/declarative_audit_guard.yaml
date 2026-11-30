@@ -4,27 +4,252 @@
 version: 1
 
 audits:
-  - key: [nntp, default_port]
-    kind: integer
-    source: packages/engine/lib/src/ingestion/catalog.dart
-  - key: [nntp, default_port]
-    kind: integer
-    source: packages/engine/lib/src/ingestion/mode_c_sync_service.dart
-  - key: [network, imaps_default_port]
-    kind: integer
-    source: packages/engine/lib/src/ingestion/imap_client.dart
-  - key: [network, imaps_default_port]
-    kind: integer
-    source: packages/engine/lib/src/access/account_discovery_service.dart
-  - key: [network, imaps_default_port]
-    kind: integer
-    source: packages/protocol/lib/src/message.dart
-  - key: [network, smtp_submission_default_port]
-    kind: integer
-    source: packages/engine/lib/src/access/account_discovery_service.dart
-  - key: [network, dns_server_port]
-    kind: integer
-    source: packages/engine/lib/src/access/udp_dns_srv_resolver.dart
-  - key: [network, access_policy_location]
-    kind: text
-    source: packages/engine/lib/src/access/access_policy_file.dart
+  - kind: integer
+    keys: [[nntp, default_port]]
+    sources:
+      - packages/engine/lib/src/ingestion/catalog.dart
+      - packages/engine/lib/src/ingestion/mode_c_sync_service.dart
+  - kind: integer
+    keys: [[network, imaps_default_port]]
+    sources:
+      - packages/engine/lib/src/ingestion/imap_client.dart
+      - packages/engine/lib/src/access/account_discovery_service.dart
+      - packages/protocol/lib/src/message.dart
+      - packages/cli/binary_test/compiled_binary_access_test.dart
+  - kind: integer
+    keys: [[network, smtp_submission_default_port]]
+    sources:
+      - packages/engine/lib/src/access/account_discovery_service.dart
+      - packages/cli/binary_test/compiled_binary_access_test.dart
+  - kind: integer
+    keys: [[network, dns_server_port]]
+    sources:
+      - packages/engine/lib/src/access/udp_dns_srv_resolver.dart
+  - kind: text
+    keys: [[network, access_policy_location]]
+    sources:
+      - packages/engine/lib/src/access/access_policy_file.dart
+  - kind: text
+    keys:
+      - [cli, commands, ping]
+      - [cli, commands, discover]
+      - [cli, commands, sync]
+      - [cli, commands, sources]
+      - [cli, commands, channels]
+      - [cli, commands, list]
+      - [cli, commands, show]
+      - [cli, commands, search]
+      - [cli, commands, thread]
+      - [cli, commands, reply]
+      - [cli, commands, import]
+      - [cli, commands, triage]
+      - [cli, commands, connect]
+      - [cli, commands, accounts]
+      - [cli, commands, audit]
+      - [cli, boolean_options, read]
+      - [cli, boolean_options, unread]
+      - [cli, boolean_options, star]
+      - [cli, boolean_options, unstar]
+      - [cli, value_options, database]
+      - [cli, value_options, blobs]
+      - [cli, value_options, catalogue]
+      - [cli, value_options, source]
+      - [cli, value_options, body]
+      - [cli, value_options, format]
+      - [cli, value_options, snapshot]
+      - [cli, value_options, password]
+    sources:
+      - packages/cli/lib/src/command_line.dart
+      - packages/cli/test/command_line_test.dart
+      - packages/cli/binary_test/compiled_binary_access_test.dart
+  - kind: text
+    keys:
+      - [cli, request_markers, command]
+      - [cli, request_markers, open]
+      - [cli, request_markers, discover]
+      - [cli, request_markers, connect]
+    sources:
+      - packages/cli/lib/src/command_runner.dart
+  - kind: text
+    keys:
+      - [cli, add_source_command]
+      - [cli, remove_source_command]
+      - [cli, export_command]
+      - [cli, transfer_command]
+      - [cli, export_options, root]
+      - [cli, export_options, output]
+      - [cli, transfer_options, root]
+      - [cli, transfer_options, trigger]
+      - [cli, source_options, id]
+      - [cli, source_options, label]
+      - [cli, source_options, list_id]
+      - [cli, source_options, inbox_url]
+      - [cli, source_options, newsgroup]
+    sources:
+      - packages/cli/lib/src/command_line.dart
+      - packages/cli/test/command_line_test.dart
+  - kind: text
+    keys:
+      - [app, requests, open_profile]
+      - [app, requests, ready]
+      - [app, requests, channel]
+      - [app, requests, topics]
+      - [app, requests, setup_required]
+      - [app, requests, failure]
+      - [app, requests, list_sources]
+      - [app, requests, add_source]
+      - [app, requests, remove_source]
+      - [app, requests, run_transfer_rules]
+      - [app, requests, transfer_imported]
+      - [app, requests, transfer_exported]
+      - [app, requests, settings]
+      - [app, requests, settings_style]
+      - [app, requests, settings_accounts]
+      - [app, requests, settings_lists]
+      - [app, requests, settings_channels]
+      - [app, requests, settings_sync]
+      - [app, requests, list_channels]
+      - [app, requests, list_threads]
+      - [app, requests, show_thread]
+      - [app, requests, list_accounts]
+      - [app, requests, discover_account]
+      - [app, requests, connect_account]
+      - [app, error_codes, unexpected_response]
+      - [app, error_codes, profile_open_failed]
+      - [app, error_codes, transport_timeout]
+      - [app, error_codes, transport_closed]
+      - [app, error_codes, unexpected_failure]
+      - [app, error_codes, profile_not_open]
+      - [app, error_codes, channel_list_failed]
+      - [app, error_codes, thread_list_failed]
+      - [app, error_codes, thread_failed]
+      - [app, error_codes, unsupported_auth]
+      - [app, error_codes, keychain_unavailable]
+      - [app, error_codes, authentication_mismatch]
+    sources:
+      - packages/app/lib/main.dart
+      - packages/app/lib/src/app_request_keys.dart
+      - packages/app/lib/src/engine_account_source.dart
+      - packages/app/lib/src/engine_reading_source.dart
+      - packages/app/lib/src/engine_source_source.dart
+      - packages/app/lib/src/engine_transfer_source.dart
+      - packages/app/lib/src/error_presenter.dart
+      - packages/app/lib/src/reading_failure_mapper.dart
+      - packages/app/lib/src/setup_controller.dart
+      - packages/app/binary_test/gui_binary_test.dart
+      - packages/cli/lib/src/command_runner.dart
+  - kind: integer
+    keys:
+      - [status, nntp_group]
+      - [status, nntp_overview]
+      - [status, nntp_article]
+      - [status, nntp_active]
+      - [status, nntp_code_length]
+    sources:
+      - packages/engine/lib/src/ingestion/nntp_client.dart
+  - kind: text
+    keys:
+      - [status, nntp_overview_line]
+      - [status, nntp_article_line]
+    sources:
+      - packages/cli/test/binary_test.dart
+      - packages/cli/test/git_reading_test.dart
+      - packages/engine/test/cursor_test.dart
+      - packages/engine/test/mode_c_test.dart
+      - packages/engine/test/sync_test.dart
+  - kind: integer
+    keys:
+      - [status, http_ok]
+      - [status, http_moved_permanently]
+      - [status, http_found]
+      - [status, http_see_other]
+      - [status, http_temporary_redirect]
+      - [status, http_permanent_redirect]
+    sources:
+      - packages/engine/lib/src/access/http_discovery_client.dart
+      - packages/engine/lib/src/ingestion/public_inbox_client.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, transport_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/engine_client.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, imap_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/ingestion/imap_client.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, imap_login_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/access/imap_login_verifier.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, nntp_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/ingestion/nntp_client.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, public_inbox_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/ingestion/public_inbox_client.dart
+  - kind: duration_seconds
+    keys:
+      - [engine, dns_timeout_seconds]
+    sources:
+      - packages/engine/lib/src/access/udp_dns_srv_resolver.dart
+  - kind: integer
+    keys:
+      - [engine, dns_header_byte_length]
+      - [engine, dns_srv_type]
+      - [engine, dns_pointer_byte]
+      - [engine, dns_max_name_jumps]
+    sources:
+      - packages/engine/lib/src/access/udp_dns_srv_resolver.dart
+  - kind: integer
+    keys: [[engine, mode_c_maximum_remembered_threads]]
+    sources:
+      - packages/engine/lib/src/ingestion/mode_c_sync_service.dart
+  - kind: text
+    keys: [[engine, legacy_blob_codec]]
+    sources:
+      - packages/engine/lib/src/storage/legacy_blob_migrator.dart
+  - kind: integer
+    keys: [[engine, legacy_blob_maximum_bytes]]
+    sources:
+      - packages/engine/lib/src/storage/legacy_blob_migrator.dart
+  - kind: integer
+    keys:
+      - [engine, blob_directory_level_length]
+      - [engine, blob_directory_level_count]
+    sources:
+      - packages/engine/lib/src/storage/local_blob_store.dart
+  - kind: integer
+    keys: [[engine, sqlite_busy_timeout_milliseconds]]
+    sources:
+      - packages/engine/lib/src/storage/sqlite_settings.dart
+  - kind: text
+    keys:
+      - [engine, sqlite_journal_mode]
+      - [engine, sqlite_journal_mode_pragma]
+      - [engine, sqlite_busy_timeout_pragma]
+    sources:
+      - packages/engine/lib/src/storage/sqlite_settings.dart
+  - kind: integer
+    keys: [[engine, subtree_max_depth]]
+    sources:
+      - packages/engine/lib/src/storage/local_database.dart
+  - kind: integer
+    keys:
+      - [fixture, http_timeout_ms]
+      - [fixture, max_document_bytes]
+      - [fixture, redirect_budget]
+      - [fixture, dns_timeout_ms]
+      - [network, imap_default_port]
+      - [network, smtp_submission_starttls_port]
+    sources:
+      - packages/cli/binary_test/compiled_binary_access_test.dart
+  - kind: text
+    keys: [[fixture, default_list_id]]
+    sources:
+      - packages/cli/binary_test/compiled_binary_access_test.dart

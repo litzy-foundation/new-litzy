@@ -2,49 +2,58 @@
 
 library;
 
+import 'package:core/core.dart';
 import 'package:test/test.dart';
 import 'package:protocol/protocol.dart';
 import 'package:cli/cli.dart';
 
+String _option(String name) =>
+    '${SeparatorResources.current.text(SeparatorKeys.cliOptionPrefix)}$name';
+
 void main() {
   test('ping does not require a profile', () {
-    final parsed = parseCommandLine(['ping']);
+    final parsed = parseCommandLine([CliKeys.ping]);
 
     expect(parsed.databasePath, isNull);
     expect(parsed.command, isA<PingCommand>());
   });
 
   test('a database path and a sync source are parsed', () {
+    final resources = SeparatorResources.current;
+    final blobsDirectory = resources.text(
+      SeparatorKeys.profileDefaultBlobsFolder,
+    );
+    final listId = resources.text(SeparatorKeys.fixtureDefaultListId);
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'profile.db',
-      '--blobs',
-      'blobs',
-      'sync',
-      '--catalogue',
+      _option(CliKeys.blobs),
+      blobsDirectory,
+      CliKeys.sync,
+      _option(CliKeys.catalogue),
       'lists.yaml',
-      '--source',
-      'git',
+      _option(CliKeys.source),
+      listId,
     ]);
 
     expect(parsed.databasePath, 'profile.db');
-    expect(parsed.blobsDirectory, 'blobs');
+    expect(parsed.blobsDirectory, blobsDirectory);
     final command = parsed.command as SyncCommand;
     expect(command.cataloguePath, 'lists.yaml');
-    expect(command.sourceId, 'git');
+    expect(command.sourceId, listId);
   });
 
   test('search and thread take one argument each', () {
     final search = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'search',
+      CliKeys.search,
       'two words',
     ]);
     final thread = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'thread',
+      CliKeys.thread,
       'm1@example.invalid',
     ]);
 
@@ -54,11 +63,11 @@ void main() {
 
   test('reply takes a message identifier and a body', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'reply',
+      CliKeys.reply,
       'm1@example.invalid',
-      '--body',
+      _option(CliKeys.body),
       'my reply',
     ]);
 
@@ -70,9 +79,9 @@ void main() {
   test('reply needs a body', () {
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'reply',
+        CliKeys.reply,
         'm1@example.invalid',
       ]),
       throwsA(isA<CliUsageException>()),
@@ -81,10 +90,10 @@ void main() {
 
   test('import takes a local path and a format', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'import',
-      '--format',
+      CliKeys.import,
+      _option(CliKeys.format),
       'maildir',
       'Maildir',
     ]);
@@ -96,15 +105,20 @@ void main() {
 
   test('import needs a known format', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'import', 'inbox.mbox']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        CliKeys.import,
+        'inbox.mbox',
+      ]),
       throwsA(isA<CliUsageException>()),
     );
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'import',
-        '--format',
+        CliKeys.import,
+        _option(CliKeys.format),
         'pst',
         'inbox.pst',
       ]),
@@ -114,14 +128,14 @@ void main() {
 
   test('export names a root, a format and an output path', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'export',
-      '--root',
+      CliKeys.exportCommand,
+      _option(CliKeys.exportRoot),
       '<m1@example.invalid>',
-      '--format',
+      _option(CliKeys.format),
       'patch',
-      '--output',
+      _option(CliKeys.exportOutput),
       'out.patch',
     ]);
 
@@ -133,31 +147,35 @@ void main() {
 
   test('export needs a root, an output path and a known format', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'export']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        CliKeys.exportCommand,
+      ]),
       throwsA(isA<CliUsageException>()),
     );
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'export',
-        '--root',
+        CliKeys.exportCommand,
+        _option(CliKeys.exportRoot),
         'm1',
-        '--format',
+        _option(CliKeys.format),
         'mbox',
       ]),
       throwsA(isA<CliUsageException>()),
     );
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'export',
-        '--root',
+        CliKeys.exportCommand,
+        _option(CliKeys.exportRoot),
         'm1',
-        '--output',
+        _option(CliKeys.exportOutput),
         'out.mbox',
-        '--format',
+        _option(CliKeys.format),
         'pst',
       ]),
       throwsA(isA<CliUsageException>()),
@@ -166,12 +184,12 @@ void main() {
 
   test('triage sets read and starred flags on one message', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'triage',
+      CliKeys.triage,
       'm1@example.invalid',
-      '--read',
-      '--star',
+      _option(CliKeys.read),
+      _option(CliKeys.star),
     ]);
 
     final command = parsed.command as TriageCommand;
@@ -182,11 +200,11 @@ void main() {
 
   test('a flag can be cleared', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'triage',
+      CliKeys.triage,
       'm1@example.invalid',
-      '--unstar',
+      _option(CliKeys.unstar),
     ]);
 
     expect((parsed.command as TriageCommand).starred, isFalse);
@@ -195,12 +213,12 @@ void main() {
   test('conflicting triage flags are rejected', () {
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'triage',
+        CliKeys.triage,
         'm1',
-        '--read',
-        '--unread',
+        _option(CliKeys.read),
+        _option(CliKeys.unread),
       ]),
       throwsA(isA<CliUsageException>()),
     );
@@ -208,17 +226,22 @@ void main() {
 
   test('triage needs at least one flag', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'triage', 'm1']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        CliKeys.triage,
+        'm1',
+      ]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('audit reads a snapshot from a file', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'audit',
-      '--snapshot',
+      CliKeys.audit,
+      _option(CliKeys.snapshot),
       'inbox.json',
     ]);
 
@@ -227,31 +250,32 @@ void main() {
 
   test('audit requires a snapshot path', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'audit']),
+      () =>
+          parseCommandLine([_option(CliKeys.database), 'p.db', CliKeys.audit]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('data verbs require a database path', () {
     expect(
-      () => parseCommandLine(['search', 'terms']),
+      () => parseCommandLine([CliKeys.search, 'terms']),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('sync requires an explicit source', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'sync']),
+      () => parseCommandLine([_option(CliKeys.database), 'p.db', CliKeys.sync]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('sync accepts an explicit source from the profile', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'sync',
-      '--source',
+      CliKeys.sync,
+      _option(CliKeys.source),
       'git',
     ]);
     final command = parsed.command as SyncCommand;
@@ -261,12 +285,21 @@ void main() {
   });
 
   test('channels, list and show are parsed as reading commands', () {
-    final channels = parseCommandLine(['--database', 'p.db', 'channels']);
-    final listed = parseCommandLine(['--database', 'p.db', 'list', 'git']);
-    final shown = parseCommandLine([
-      '--database',
+    final channels = parseCommandLine([
+      _option(CliKeys.database),
       'p.db',
-      'show',
+      CliKeys.channels,
+    ]);
+    final listed = parseCommandLine([
+      _option(CliKeys.database),
+      'p.db',
+      CliKeys.list,
+      'git',
+    ]);
+    final shown = parseCommandLine([
+      _option(CliKeys.database),
+      'p.db',
+      CliKeys.show,
       'm1@example.invalid',
     ]);
 
@@ -277,13 +310,13 @@ void main() {
 
   test('show needs a thread root', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'show']),
+      () => parseCommandLine([_option(CliKeys.database), 'p.db', CliKeys.show]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('discover needs only an email address', () {
-    final parsed = parseCommandLine(['discover', 'user@example.com']);
+    final parsed = parseCommandLine([CliKeys.discover, 'user@example.com']);
 
     expect(parsed.databasePath, isNull);
     expect(
@@ -294,9 +327,9 @@ void main() {
 
   test('connect needs an email address and accepts a database', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'connect',
+      CliKeys.connect,
       'user@example.com',
     ]);
 
@@ -307,11 +340,11 @@ void main() {
   test('the connect command never accepts a password option', () {
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'connect',
+        CliKeys.connect,
         'user@example.com',
-        '--password',
+        _option(CliKeys.password),
         'secret',
       ]),
       throwsA(isA<CliUsageException>()),
@@ -319,34 +352,42 @@ void main() {
   });
 
   test('sources and remove-source manage the lists of a profile', () {
-    final listed = parseCommandLine(['--database', 'p.db', 'sources']);
-    final removed = parseCommandLine([
-      '--database',
+    final listed = parseCommandLine([
+      _option(CliKeys.database),
       'p.db',
-      'remove-source',
+      CliKeys.sources,
+    ]);
+    final removed = parseCommandLine([
+      _option(CliKeys.database),
+      'p.db',
+      CliKeys.removeSourceCommand,
       'git',
     ]);
 
     expect(listed.command, isA<ListSourcesCommand>());
     expect((removed.command as RemoveSourceCommand).sourceId, 'git');
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'remove-source']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        CliKeys.removeSourceCommand,
+      ]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('add-source collects a user-owned public list', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'add-source',
-      '--id',
+      CliKeys.addSourceCommand,
+      _option(CliKeys.sourceId),
       'git',
-      '--label',
+      _option(CliKeys.sourceLabel),
       'Git',
-      '--list-id',
+      _option(CliKeys.sourceListId),
       'git@vger.kernel.org',
-      '--inbox-url',
+      _option(CliKeys.sourceInboxUrl),
       'https://mirror.example.invalid/git/',
     ]);
 
@@ -361,14 +402,14 @@ void main() {
   test('add-source rejects a definition without a usable endpoint', () {
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'add-source',
-        '--id',
+        CliKeys.addSourceCommand,
+        _option(CliKeys.sourceId),
         'git',
-        '--label',
+        _option(CliKeys.sourceLabel),
         'Git',
-        '--list-id',
+        _option(CliKeys.sourceListId),
         'git@vger.kernel.org',
       ]),
       throwsA(isA<CliUsageException>()),
@@ -376,22 +417,31 @@ void main() {
   });
 
   test('accounts takes no argument', () {
-    final parsed = parseCommandLine(['--database', 'p.db', 'accounts']);
+    final parsed = parseCommandLine([
+      _option(CliKeys.database),
+      'p.db',
+      CliKeys.accounts,
+    ]);
     expect(parsed.command, isA<AccountsCommand>());
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'accounts', 'extra']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        CliKeys.accounts,
+        'extra',
+      ]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('transfer names a profile root and a trigger', () {
     final parsed = parseCommandLine([
-      '--database',
+      _option(CliKeys.database),
       'p.db',
-      'transfer',
-      '--root',
+      CliKeys.transferCommand,
+      _option(CliKeys.transferRoot),
       'profiles/git',
-      '--trigger',
+      _option(CliKeys.transferTrigger),
       'folder',
     ]);
 
@@ -403,12 +453,12 @@ void main() {
   test('transfer rejects an unknown trigger', () {
     expect(
       () => parseCommandLine([
-        '--database',
+        _option(CliKeys.database),
         'p.db',
-        'transfer',
-        '--root',
+        CliKeys.transferCommand,
+        _option(CliKeys.transferRoot),
         'profiles/git',
-        '--trigger',
+        _option(CliKeys.transferTrigger),
         'delete',
       ]),
       throwsA(isA<CliUsageException>()),
@@ -417,14 +467,18 @@ void main() {
 
   test('an unknown command is rejected', () {
     expect(
-      () => parseCommandLine(['--database', 'p.db', 'delete-everything']),
+      () => parseCommandLine([
+        _option(CliKeys.database),
+        'p.db',
+        'delete-everything',
+      ]),
       throwsA(isA<CliUsageException>()),
     );
   });
 
   test('an option without a value is rejected', () {
     expect(
-      () => parseCommandLine(['--database']),
+      () => parseCommandLine([_option(CliKeys.database)]),
       throwsA(isA<CliUsageException>()),
     );
   });

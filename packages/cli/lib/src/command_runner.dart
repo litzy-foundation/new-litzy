@@ -4,11 +4,13 @@ library;
 
 import 'dart:convert';
 
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:l10n/l10n.dart';
 import 'package:protocol/protocol.dart';
 import 'package:security/security.dart';
 
+import 'cli_keys.dart';
 import 'cli_messages.dart';
 import 'command_line.dart';
 import 'password_reader.dart';
@@ -60,7 +62,7 @@ Future<CliResult> runCommand(
     if (parsed.databasePath != null) {
       final opened = await client.sendRequest(
         OpenProfileRequest(
-          'open',
+          CliKeys.openMarker,
           parsed.databasePath!,
           blobsDirectory: parsed.blobsDirectory,
         ),
@@ -97,14 +99,18 @@ Future<CliResult> _connectAccount(
       providers: const [],
     );
   } on SecretStoreException catch (error) {
-    return CliResult(exitCode: 1, error: 'keychain_unavailable: $error');
+    return CliResult(
+      exitCode: 1,
+      error:
+          '${SeparatorResources.current.text(SeparatorKeys.appErrorKeychainUnavailable)}: $error',
+    );
   }
 
   final client = await EngineClient.start();
   try {
     final opened = await client.sendRequest(
       OpenProfileRequest(
-        'open',
+        CliKeys.openMarker,
         parsed.databasePath!,
         blobsDirectory: parsed.blobsDirectory,
       ),
@@ -113,13 +119,18 @@ Future<CliResult> _connectAccount(
       return CliResult(exitCode: 1, error: '$code: $message');
     }
     final discovered = await client.sendRequest(
-      DiscoverAccountRequest('discover', emailAddress),
+      DiscoverAccountRequest(CliKeys.discoverMarker, emailAddress),
     );
     if (discovered case ErrorResponse(:final code, :final message)) {
       return CliResult(exitCode: 1, error: '$code: $message');
     }
     if (discovered is! DiscoverAccountResponse) {
-      return const CliResult(exitCode: 1, error: 'unexpected_response');
+      return CliResult(
+        exitCode: 1,
+        error: SeparatorResources.current.text(
+          SeparatorKeys.appErrorUnexpectedResponse,
+        ),
+      );
     }
     final account = discovered.account;
     if (account.imap.authentication != AccountAuthentication.password ||
@@ -151,7 +162,7 @@ Future<CliResult> _connectAccount(
     try {
       final connected = await client.sendRequest(
         ConnectAccountRequest(
-          'connect',
+          CliKeys.connectMarker,
           emailAddress: emailAddress,
           credential: AccountCredential.password(password),
           imap: account.imap,
@@ -172,7 +183,7 @@ Future<CliResult> _connectAccount(
 }
 
 Future<List<LmlpRequest>> _requestsOf(ParsedCliCommand parsed) async {
-  final id = 'command';
+  final id = CliKeys.commandMarker;
   return switch (parsed.command) {
     PingCommand() => [PingRequest(id)],
     SyncCommand(:final cataloguePath, :final sourceId) => [

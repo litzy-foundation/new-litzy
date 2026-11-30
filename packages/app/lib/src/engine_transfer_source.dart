@@ -36,7 +36,7 @@ final class EngineTransferSource implements TransferSource {
         TransferRulesResponse(response.id, imported, exported),
       ErrorResponse(:final code, :final message) =>
         throw TransferSourceException(code, message),
-      _ => throw const TransferSourceException(
+      _ => throw TransferSourceException(
         AppRequestKeys.unexpectedResponse,
         'the engine returned an unexpected transfer response',
       ),

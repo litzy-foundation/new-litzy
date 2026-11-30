@@ -67,7 +67,11 @@ Future<ServerSocket> _startNntp(List<_Article> articles) async {
                     .first,
               ) ??
               1;
-          send('224 overview information follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpOverviewLine,
+            ),
+          );
           for (final article in articles.where(
             (item) => item.number >= lower,
           )) {
@@ -94,7 +98,11 @@ Future<ServerSocket> _startNntp(List<_Article> articles) async {
             send('430 no such article');
             continue;
           }
-          send('220 article follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpArticleLine,
+            ),
+          );
           send('Message-ID: <${found.id}>');
           send('List-Id: <${found.listId}>');
           send('Subject: subject ${found.id}');

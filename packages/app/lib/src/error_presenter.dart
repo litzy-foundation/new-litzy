@@ -16,16 +16,31 @@ final class ErrorPresenter {
 
   /// Returns the sentence to show for [failure].
   String present(ReadingFailure failure) {
-    return switch (failure.code) {
-      AppRequestKeys.profileNotOpen => _messages.errorProfileNotOpen,
-      AppRequestKeys.profileOpenFailed => _messages.errorProfileOpenFailed,
-      AppRequestKeys.channelListFailed => _messages.errorChannelListFailed,
-      AppRequestKeys.threadListFailed => _messages.errorThreadListFailed,
-      AppRequestKeys.threadFailed => _messages.errorThreadFailed,
-      AppRequestKeys.transportTimeout => _messages.errorTransportTimeout,
-      AppRequestKeys.transportClosed => _messages.errorTransportClosed,
-      AppRequestKeys.unexpectedFailure => _messages.errorUnexpectedFailure,
-      _ => _messages.errorUnknown,
-    };
+    final code = failure.code;
+    if (code == AppRequestKeys.profileNotOpen) {
+      return _messages.errorProfileNotOpen;
+    }
+    if (code == AppRequestKeys.profileOpenFailed) {
+      return _messages.errorProfileOpenFailed;
+    }
+    if (code == AppRequestKeys.channelListFailed) {
+      return _messages.errorChannelListFailed;
+    }
+    if (code == AppRequestKeys.threadListFailed) {
+      return _messages.errorThreadListFailed;
+    }
+    if (code == AppRequestKeys.threadFailed) {
+      return _messages.errorThreadFailed;
+    }
+    if (code == AppRequestKeys.transportTimeout) {
+      return _messages.errorTransportTimeout;
+    }
+    if (code == AppRequestKeys.transportClosed) {
+      return _messages.errorTransportClosed;
+    }
+    if (code == AppRequestKeys.unexpectedFailure) {
+      return _messages.errorUnexpectedFailure;
+    }
+    return _messages.errorUnknown;
   }
 }

@@ -121,7 +121,11 @@ Future<ServerSocket> _startNntpFixture() async {
         if (line.startsWith(groupCommand)) {
           send('211 1 1 1 lore.git');
         } else if (line.startsWith(overviewCommand)) {
-          send('224 overview information follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpOverviewLine,
+            ),
+          );
           send(
             [
               '1',
@@ -135,7 +139,11 @@ Future<ServerSocket> _startNntpFixture() async {
           );
           send(terminator);
         } else if (line.startsWith(articleCommand)) {
-          send('220 article follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpArticleLine,
+            ),
+          );
           for (final articleLine in lines) {
             send(articleLine);
           }

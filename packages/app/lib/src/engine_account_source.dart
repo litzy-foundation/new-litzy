@@ -8,6 +8,8 @@ library;
 
 import 'package:protocol/protocol.dart';
 
+import 'app_request_keys.dart';
+
 import 'account_source.dart';
 import 'account_source_exception.dart';
 
@@ -22,14 +24,14 @@ final class EngineAccountSource implements AccountSource {
   @override
   Future<List<AccountView>> accounts() async {
     final response = await engine.send(
-      const ListAccountsRequest(_AccountRequestKeys.accounts),
+      ListAccountsRequest(AppRequestKeys.listAccounts),
     );
     return switch (response) {
       AccountListResponse(:final accounts) => accounts,
       ErrorResponse(:final code, :final message) =>
         throw AccountSourceException(code, message),
-      _ => throw const AccountSourceException(
-        _AccountRequestKeys.unexpectedResponse,
+      _ => throw AccountSourceException(
+        AppRequestKeys.unexpectedResponse,
         _AccountFailureMessages.accountListFailed,
       ),
     };
@@ -38,14 +40,14 @@ final class EngineAccountSource implements AccountSource {
   @override
   Future<DiscoveredAccount> discover(String emailAddress) async {
     final response = await engine.send(
-      DiscoverAccountRequest(_AccountRequestKeys.discover, emailAddress),
+      DiscoverAccountRequest(AppRequestKeys.discoverAccount, emailAddress),
     );
     return switch (response) {
       DiscoverAccountResponse(:final account) => account,
       ErrorResponse(:final code, :final message) =>
         throw AccountSourceException(code, message),
-      _ => throw const AccountSourceException(
-        _AccountRequestKeys.unexpectedResponse,
+      _ => throw AccountSourceException(
+        AppRequestKeys.unexpectedResponse,
         _AccountFailureMessages.discoveryFailed,
       ),
     };
@@ -60,7 +62,7 @@ final class EngineAccountSource implements AccountSource {
   }) async {
     final response = await engine.send(
       ConnectAccountRequest(
-        _AccountRequestKeys.connect,
+        AppRequestKeys.connectAccount,
         emailAddress: emailAddress,
         credential: credential,
         imap: imap,
@@ -73,21 +75,12 @@ final class EngineAccountSource implements AccountSource {
       case ErrorResponse(:final code, :final message):
         throw AccountSourceException(code, message);
       default:
-        throw const AccountSourceException(
-          _AccountRequestKeys.unexpectedResponse,
+        throw AccountSourceException(
+          AppRequestKeys.unexpectedResponse,
           _AccountFailureMessages.connectFailed,
         );
     }
   }
-}
-
-final class _AccountRequestKeys {
-  const _AccountRequestKeys._();
-
-  static const String accounts = 'app.list-accounts';
-  static const String discover = 'app.discover-account';
-  static const String connect = 'app.connect-account';
-  static const String unexpectedResponse = 'unexpected_response';
 }
 
 final class _AccountFailureMessages {

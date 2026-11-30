@@ -43,13 +43,21 @@ Future<ServerSocket> _startNntpServer() async {
         if (line.startsWith(group)) {
           send('211 1 1 1 lore.git');
         } else if (line.startsWith(overview)) {
-          send('224 overview information follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpOverviewLine,
+            ),
+          );
           send(
             '1${TextTokens.horizontalTab}subject${TextTokens.horizontalTab}author${TextTokens.horizontalTab}date${TextTokens.horizontalTab}<m1@example.invalid>${TextTokens.horizontalTab}${TextTokens.horizontalTab}',
           );
           send(terminator);
         } else if (line.startsWith(article)) {
-          send('220 article follows');
+          send(
+            SeparatorResources.current.text(
+              SeparatorKeys.statusNntpArticleLine,
+            ),
+          );
           send('Message-ID: <m1@example.invalid>');
           send('List-Id: <git@vger.kernel.org>');
           send('Subject: cover letter');
