@@ -30,6 +30,7 @@ String autoconfig({
   String socketType = 'ssl',
   String smtpHost = 'smtp.example.com',
   int smtpPort = 465,
+  String smtpAuthentication = 'oauth2',
 }) =>
     '''
 <?xml version="1.0"?>
@@ -45,7 +46,7 @@ String autoconfig({
       <hostname>$smtpHost</hostname>
       <port>$smtpPort</port>
       <socketType>ssl</socketType>
-      <authentication>oauth2</authentication>
+      <authentication>$smtpAuthentication</authentication>
     </outgoingServer>
   </emailProvider>
 </clientConfig>

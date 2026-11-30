@@ -812,6 +812,120 @@ final class SeparatorKeys {
     'autodiscover_path',
   ];
 
+  /// RFC 8414 metadata path template.
+  static const List<String> oauthRfc8414PathTemplate = <String>[
+    'oauth',
+    'rfc8414_path_template',
+  ];
+
+  /// OpenID Connect metadata path template.
+  static const List<String> oauthOpenIdPathTemplate = <String>[
+    'oauth',
+    'openid_path_template',
+  ];
+
+  /// Metadata field naming the issuer.
+  static const List<String> oauthIssuerField = <String>[
+    'oauth',
+    'issuer_field',
+  ];
+
+  /// Metadata field naming the authorization endpoint.
+  static const List<String> oauthAuthorizationEndpointField = <String>[
+    'oauth',
+    'authorization_endpoint_field',
+  ];
+
+  /// Metadata field naming the token endpoint.
+  static const List<String> oauthTokenEndpointField = <String>[
+    'oauth',
+    'token_endpoint_field',
+  ];
+
+  /// Metadata field naming the optional registration endpoint.
+  static const List<String> oauthRegistrationEndpointField = <String>[
+    'oauth',
+    'registration_endpoint_field',
+  ];
+
+  /// Metadata field listing supported scopes.
+  static const List<String> oauthScopesField = <String>[
+    'oauth',
+    'scopes_field',
+  ];
+
+  /// Metadata field listing supported PKCE methods.
+  static const List<String> oauthPkceMethodsField = <String>[
+    'oauth',
+    'pkce_methods_field',
+  ];
+
+  /// PKCE method value required by this client.
+  static const List<String> oauthPkceMethodS256 = <String>[
+    'oauth',
+    'pkce_method_s256',
+  ];
+
+  /// Failure code for an issuer outside the document origin.
+  static const List<String> oauthErrorCodeIssuerMismatch = <String>[
+    'oauth',
+    'error_issuer_mismatch',
+  ];
+
+  /// Failure code for a metadata document without the required PKCE method.
+  static const List<String> oauthErrorCodeUnsupportedPkce = <String>[
+    'oauth',
+    'error_unsupported_pkce',
+  ];
+
+  /// Failure code for missing issuer or endpoint metadata.
+  static const List<String> oauthErrorCodeDiscoveryIncomplete = <String>[
+    'oauth',
+    'error_discovery_incomplete',
+  ];
+
+  /// Failure code for a plaintext remote origin or endpoint.
+  static const List<String> oauthErrorCodeInsecureTransport = <String>[
+    'oauth',
+    'error_insecure_transport',
+  ];
+
+  /// Failure code for a redirect outside the document origin.
+  static const List<String> oauthErrorCodeUnsafeRedirect = <String>[
+    'oauth',
+    'error_unsafe_redirect',
+  ];
+
+  /// Failure code for a body above the declarative byte limit.
+  static const List<String> oauthErrorCodeOversizedDocument = <String>[
+    'oauth',
+    'error_oversized_document',
+  ];
+
+  /// Failure code for a control character in an untrusted field.
+  static const List<String> oauthErrorCodeUnsafeControlCharacter = <String>[
+    'oauth',
+    'error_unsafe_control_character',
+  ];
+
+  /// Failure code for malformed or mistyped metadata.
+  static const List<String> oauthErrorCodeInvalidDocument = <String>[
+    'oauth',
+    'error_invalid_document',
+  ];
+
+  /// Failure code for a metadata fetch that produced no document.
+  static const List<String> oauthErrorCodeDiscoveryFailed = <String>[
+    'oauth',
+    'error_discovery_failed',
+  ];
+
+  /// Failure code for an invalid discovery domain.
+  static const List<String> oauthErrorCodeInvalidDomain = <String>[
+    'oauth',
+    'error_invalid_domain',
+  ];
+
   /// System resolver configuration path.
   static const List<String> dnsSystemConfigPath = <String>[
     'dns',

@@ -80,4 +80,68 @@ void main() {
       throwsA(isA<LmlpTimeoutException>()),
     );
   });
+
+  test(
+    'a discovered account carries OAuth metadata across the typed bus',
+    () async {
+      final uiPort = ReceivePort();
+      final enginePort = ReceivePort();
+      final ui = InProcessLmlpTransport(
+        sendPort: enginePort.sendPort,
+        receivePort: uiPort,
+      );
+      final engine = InProcessLmlpTransport(
+        sendPort: uiPort.sendPort,
+        receivePort: enginePort,
+      );
+      addTearDown(ui.close);
+      addTearDown(engine.close);
+
+      final oauth = OAuthConfiguration(
+        issuer: Uri.parse('https://issuer.invalid/tenant'),
+        authorizationEndpoint: Uri.parse('https://issuer.invalid/authorize'),
+        tokenEndpoint: Uri.parse('https://issuer.invalid/token'),
+        registrationEndpoint: null,
+        scopes: const <String>['mail.read'],
+        supportsPkce: true,
+      );
+      final account = DiscoveredAccount(
+        emailAddress: 'user@example.invalid',
+        imap: const AccountEndpoint(
+          host: 'mail.invalid',
+          port: 993,
+          transport: AccountTransport.imap,
+          security: AccountSecurity.implicitTls,
+          authentication: AccountAuthentication.oauthBearer,
+          source: AccountEndpointSource.autoconfigWellKnown,
+          verified: true,
+        ),
+        smtp: const AccountEndpoint(
+          host: 'mail.invalid',
+          port: 465,
+          transport: AccountTransport.smtp,
+          security: AccountSecurity.implicitTls,
+          authentication: AccountAuthentication.oauthBearer,
+          source: AccountEndpointSource.autoconfigWellKnown,
+          verified: true,
+        ),
+        oauth: oauth,
+      );
+
+      final pending = ui.sendRequest(
+        const DiscoverAccountRequest('d1', 'user@example.invalid'),
+      );
+      final received = await engine.requests.first.timeout(
+        const Duration(seconds: 2),
+      );
+      expect(received, isA<DiscoverAccountRequest>());
+      engine.send(DiscoverAccountResponse(received.id, account));
+
+      final response = await pending;
+      expect(response, isA<DiscoverAccountResponse>());
+      final returned = (response as DiscoverAccountResponse).account;
+      expect(returned.oauth, equals(oauth));
+      expect(returned.oauth?.supportsPkce, isTrue);
+    },
+  );
 }

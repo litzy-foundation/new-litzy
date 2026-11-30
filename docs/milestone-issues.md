@@ -207,11 +207,12 @@ regression.
 
 R53 requires access for every provider while R10 forbids a provider table, and
 R55 sequences the password form first. An OAuth client needs a registered
-identifier that open discovery documents do not publish. Status: open, tracked
-in S15b and a known limitation of 1.0.0. Evidence: R53, R55 and ADR-0025 keep
-the requirement and trust boundary; this entry stays open until a
-provider-agnostic registration mechanism exists and both front-ends use the
-`OAuthProvider` port.
+identifier that open discovery documents do not publish. Metadata discovery
+landed in S35 and returns a provider-agnostic configuration without a provider
+table, a client identifier or a versioned secret. Status: open, tracked in S15b
+and a known limitation of 1.0.0. Evidence: R53, R55, ADR-0025 and ADR-0041 keep
+the requirement and trust boundary; this entry stays open until dynamic
+registration, both front-ends and XOAUTH2 land.
 
 ## P25 — End-to-end acceptance was absent from continuous integration
 

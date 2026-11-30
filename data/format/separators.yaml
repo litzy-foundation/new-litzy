@@ -183,6 +183,27 @@ discovery:
   autoconfig_mail_path: '/mail/config-v1.1.xml'
   autodiscover_path: '/autodiscover/autodiscover.xml'
 
+oauth:
+  rfc8414_path_template: '/.well-known/oauth-authorization-server{path}'
+  openid_path_template: '/.well-known/openid-configuration{path}'
+  issuer_field: 'issuer'
+  authorization_endpoint_field: 'authorization_endpoint'
+  token_endpoint_field: 'token_endpoint'
+  registration_endpoint_field: 'registration_endpoint'
+  scopes_field: 'scopes_supported'
+  pkce_methods_field: 'code_challenge_methods_supported'
+  pkce_method_s256: 'S256'
+  error_issuer_mismatch: 'issuer_mismatch'
+  error_unsupported_pkce: 'unsupported_pkce'
+  error_discovery_incomplete: 'discovery_incomplete'
+  error_insecure_transport: 'insecure_transport'
+  error_unsafe_redirect: 'unsafe_redirect'
+  error_oversized_document: 'oversized_document'
+  error_unsafe_control_character: 'unsafe_control_character'
+  error_invalid_document: 'invalid_document'
+  error_discovery_failed: 'discovery_failed'
+  error_invalid_domain: 'invalid_domain'
+
 dns:
   system_config_path: '/etc/resolv.conf'
   nameserver_marker: 'nameserver'

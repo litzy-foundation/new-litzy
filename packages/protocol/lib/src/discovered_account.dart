@@ -11,6 +11,7 @@ final class DiscoveredAccount {
     required this.emailAddress,
     required this.imap,
     required this.smtp,
+    this.oauth,
   });
 
   /// Address supplied by the user.
@@ -21,6 +22,11 @@ final class DiscoveredAccount {
 
   /// Endpoint used to submit mail.
   final AccountEndpoint smtp;
+
+  /// Public OAuth metadata when an endpoint advertises bearer authentication.
+  ///
+  /// The value stays null for a password account or when discovery fails.
+  final OAuthConfiguration? oauth;
 
   /// Whether both endpoints were confirmed by an authenticated document.
   bool get verified => imap.verified && smtp.verified;

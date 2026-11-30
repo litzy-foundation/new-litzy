@@ -23,6 +23,7 @@ part 'list_channels_request.dart';
 part 'list_sources_request.dart';
 part 'list_threads_request.dart';
 part 'mail_export_format.dart';
+part 'oauth_configuration.dart';
 part 'remove_source_request.dart';
 part 'run_transfer_rules_request.dart';
 part 'show_thread_request.dart';
