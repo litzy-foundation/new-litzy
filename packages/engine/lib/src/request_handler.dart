@@ -17,7 +17,10 @@ import 'access/discovery_http_client.dart';
 import 'access/dns_srv_resolver.dart';
 import 'access/http_discovery_client.dart';
 import 'access/imap_login_verifier.dart';
+import 'access/http_oauth_registration_client.dart';
 import 'access/oauth_metadata_discovery_service.dart';
+import 'access/oauth_registration_exception.dart';
+import 'access/oauth_registration_service.dart';
 import 'access/setup_exception.dart';
 import 'access/udp_dns_srv_resolver.dart';
 import 'ingestion/audit_service.dart';
@@ -49,6 +52,7 @@ final class EngineRequestHandler {
     DiscoveryHttpClient? discoveryHttp,
     DnsSrvResolver? dns,
     AccountLoginVerifier? loginVerifier,
+    this.registration,
   }) : _policy = accessPolicy,
        _httpClient = discoveryHttp,
        _dnsResolver = dns,
@@ -58,6 +62,9 @@ final class EngineRequestHandler {
   final DiscoveryHttpClient? _httpClient;
   final DnsSrvResolver? _dnsResolver;
   final AccountLoginVerifier? _loginCheck;
+
+  /// Injected registration port, or null to use the configured HTTP client.
+  final OAuthRegistrationPort? registration;
   LocalDatabase? _database;
   BlobStore? _blobs;
 
@@ -83,6 +90,8 @@ final class EngineRequestHandler {
         return _syncImap(request);
       case DiscoverAccountRequest():
         return _discover(request);
+      case RegisterOAuthClientRequest():
+        return _register(request);
       case ConnectAccountRequest():
         return _connect(request);
       case ListAccountsRequest():
@@ -266,6 +275,30 @@ final class EngineRequestHandler {
         request.id,
         'discovery_failed',
         'the mail endpoints could not be derived',
+      );
+    }
+  }
+
+  Future<LmlpResponse> _register(RegisterOAuthClientRequest request) async {
+    try {
+      final policy = _policy ?? AccessPolicyFile.read();
+      final service =
+          registration ??
+          OAuthRegistrationService(
+            policy: policy,
+            http: const HttpOAuthRegistrationClient(),
+          );
+      final result = await service.register(request.request);
+      return RegisterOAuthClientResponse(request.id, result);
+    } on OAuthRegistrationException catch (error) {
+      return ErrorResponse(request.id, error.code, error.message);
+    } on Object {
+      return ErrorResponse(
+        request.id,
+        SeparatorResources.current.text(
+          SeparatorKeys.oauthErrorCodeRegistrationTransportFailed,
+        ),
+        'the client could not be registered',
       );
     }
   }

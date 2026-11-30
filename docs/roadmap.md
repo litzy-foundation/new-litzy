@@ -353,6 +353,21 @@ and focused tests cover the success path and every rejection. Neither
 front-end nor XOAUTH2 is changed, and P24 stays open. R55 keeps password
 access first.
 
+## S39 — Provider-agnostic OAuth front-end sessions
+
+The CLI and the GUI can start one authorization-code session from the OAuth
+metadata discovered for an email address. Status: implemented in this slice.
+The security package owns redirect listening, state generation, public-client
+registration, browser launching, redirect validation and keychain storage. The
+engine answers a typed registration verb through the existing validated
+service. Evidence: ADR-0044 records the decision, every behavioural value is a
+named key in `data/format/separators.yaml`, Fluent messages carry the visible
+text, and focused tests cover successful state-bound redemption, state
+mismatch, an unsafe redirect, cancellation, a keychain failure and the
+unchanged password flow. Compiled CLI and Linux GUI binaries exercise a
+loopback fixture. XOAUTH2 is not part of this slice, so P24 stays open and R55
+keeps password access first.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

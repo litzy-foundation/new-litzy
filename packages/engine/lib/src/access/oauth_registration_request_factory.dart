@@ -10,11 +10,13 @@ import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 
 /// Creates public-client registration requests for discovered issuers.
-final class OAuthRegistrationRequestFactory {
+final class OAuthRegistrationRequestFactory
+    implements OAuthRegistrationRequestFactoryPort {
   /// Creates a stateless factory.
   const OAuthRegistrationRequestFactory();
 
   /// Builds a request for [configuration] and its [redirectUri].
+  @override
   OAuthRegistrationRequest create({
     required OAuthConfiguration configuration,
     required Uri redirectUri,

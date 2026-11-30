@@ -2,6 +2,8 @@
 
 library;
 
+import 'package:core/core.dart';
+
 /// Request identifiers and error codes used by the Flutter client.
 final class AppRequestKeys {
   const AppRequestKeys._();
@@ -20,6 +22,16 @@ final class AppRequestKeys {
 
   /// Marker written when the compiled client opens the account setup gate.
   static const String setupRequired = 'app.setup-required';
+
+  /// Key of one non-secret OAuth stage in acceptance output.
+  static String get oauthStage => SeparatorResources.current.text(
+    SeparatorKeys.oauthFrontendAcceptanceStageKey,
+  );
+
+  /// Key of one non-secret OAuth failure code in acceptance output.
+  static String get oauthFailure => SeparatorResources.current.text(
+    SeparatorKeys.oauthFrontendAcceptanceFailureKey,
+  );
 
   /// Key of the startup error in acceptance output.
   static const String failure = 'app.failure';

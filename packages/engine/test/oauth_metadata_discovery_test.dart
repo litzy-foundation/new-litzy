@@ -92,8 +92,12 @@ String _validDocument({
       ],
 );
 
-String _wellKnownPath(List<String> key) =>
-    SeparatorResources.current.template(key, <String, Object>{'path': ''});
+String _wellKnownPath(List<String> key) {
+  final resources = SeparatorResources.current;
+  return resources.template(key, <String, Object>{
+    resources.text(SeparatorKeys.oauthPathPlaceholder): '',
+  });
+}
 
 Future<void> _expectFailure(Future<Object?> operation, List<String> codeKey) =>
     expectLater(
@@ -146,6 +150,54 @@ void main() {
       http.requested.single.path,
       _wellKnownPath(SeparatorKeys.oauthRfc8414PathTemplate),
     );
+  });
+
+  test('loopback fixtures are discovered over the policy HTTP port', () async {
+    final resources = SeparatorResources.current;
+    final host = resources.text(SeparatorKeys.textLoopbackIpv4);
+    final origin = Uri.http('$host:8877');
+    policy = AccessPolicy.fromYaml(
+      discovery.policyYaml.replaceFirst(
+        'loopback_fixture_http_port: 0',
+        'loopback_fixture_http_port: 8877',
+      ),
+    );
+    service = OAuthMetadataDiscoveryService(policy: policy, http: http);
+    final path = _wellKnownPath(SeparatorKeys.oauthRfc8414PathTemplate);
+    http.documents[path] = (
+      finalUri: origin.replace(path: path),
+      body: _metadata(
+        issuer: origin.toString(),
+        authorizationEndpoint: origin
+            .replace(
+              path: resources.text(SeparatorKeys.oauthAuthorizationFixturePath),
+            )
+            .toString(),
+        tokenEndpoint: origin
+            .replace(path: resources.text(SeparatorKeys.oauthTokenFixturePath))
+            .toString(),
+        registrationEndpoint: origin
+            .replace(
+              path: resources.text(SeparatorKeys.oauthRegistrationFixturePath),
+            )
+            .toString(),
+        scopes: <String>[resources.text(SeparatorKeys.oauthFixtureScope)],
+        pkceMethods: <String>[
+          resources.text(SeparatorKeys.oauthPkceMethodS256),
+        ],
+      ),
+    );
+
+    final configuration = await service.discover(host);
+
+    expect(configuration.issuer, origin);
+    expect(
+      configuration.authorizationEndpoint,
+      origin.replace(
+        path: resources.text(SeparatorKeys.oauthAuthorizationFixturePath),
+      ),
+    );
+    expect(http.requested.single, origin.replace(path: path));
   });
 
   test(

@@ -217,6 +217,10 @@ versioned file or a `.env` file.
     update arrives through a release or an explicit, verified local import.
 72. MPL-2.0 license (R79): the canonical text is in `LICENSE` and the source
     copyright notice remains verbatim.
+73. GitHub-assigned PR numbers (R80): a closed number is never reused; the
+    head is renamed locally and remotely to the number GitHub assigns, the
+    base, single commit, head name and co-author invariants are verified, and
+    no other worktree is touched.
 
 ## Fixed operational rules
 

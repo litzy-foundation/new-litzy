@@ -57,6 +57,20 @@ final class AppMessages {
   static const String _setupError = 'setup-error';
   static const String _setupEndpoints = 'setup-endpoints';
   static const String _setupClearAction = 'setup-clear-action';
+  static const String _oauthRegistering = 'oauth-registering';
+  static const String _oauthAwaitingBrowser = 'oauth-awaiting-browser';
+  static const String _oauthRedeeming = 'oauth-redeeming';
+  static const String _oauthStored = 'oauth-stored';
+  static const String _oauthCancelled = 'oauth-cancelled';
+  static const String _oauthErrorStateMismatch = 'oauth-error-state-mismatch';
+  static const String _oauthErrorUnsafeRedirect = 'oauth-error-unsafe-redirect';
+  static const String _oauthErrorInvalidRedirect =
+      'oauth-error-invalid-redirect';
+  static const String _oauthErrorBrowserFailed = 'oauth-error-browser-failed';
+  static const String _oauthErrorRegistrationFailed =
+      'oauth-error-registration-failed';
+  static const String _oauthErrorStorageFailed = 'oauth-error-storage-failed';
+  static const String _oauthError = 'oauth-error';
   static const String _sourcesTitle = 'sources-title';
   static const String _sourcesDescription = 'sources-description';
   static const String _sourcesEmpty = 'sources-empty';
@@ -240,6 +254,48 @@ final class AppMessages {
 
   /// Label of the action that clears the setup form.
   String get setupClearAction => _catalog.message(_setupClearAction);
+
+  /// Status shown while the application is registered for sign-in.
+  String get oauthRegistering => _catalog.message(_oauthRegistering);
+
+  /// Status shown while the user completes sign-in in a browser.
+  String get oauthAwaitingBrowser => _catalog.message(_oauthAwaitingBrowser);
+
+  /// Status shown while the authorization response is redeemed.
+  String get oauthRedeeming => _catalog.message(_oauthRedeeming);
+
+  /// Status shown after sign-in details are stored securely.
+  String get oauthStored => _catalog.message(_oauthStored);
+
+  /// Status shown when the user cancels sign-in.
+  String get oauthCancelled => _catalog.message(_oauthCancelled);
+
+  /// Diagnostic for an authorization response from another session.
+  String get oauthErrorStateMismatch =>
+      _catalog.message(_oauthErrorStateMismatch);
+
+  /// Diagnostic for an authorization response from an unexpected address.
+  String get oauthErrorUnsafeRedirect =>
+      _catalog.message(_oauthErrorUnsafeRedirect);
+
+  /// Diagnostic for an unusable authorization response.
+  String get oauthErrorInvalidRedirect =>
+      _catalog.message(_oauthErrorInvalidRedirect);
+
+  /// Diagnostic for a browser that cannot be opened.
+  String get oauthErrorBrowserFailed =>
+      _catalog.message(_oauthErrorBrowserFailed);
+
+  /// Diagnostic for a client that cannot be registered.
+  String get oauthErrorRegistrationFailed =>
+      _catalog.message(_oauthErrorRegistrationFailed);
+
+  /// Diagnostic for a secure store that cannot hold sign-in details.
+  String get oauthErrorStorageFailed =>
+      _catalog.message(_oauthErrorStorageFailed);
+
+  /// General diagnostic for a failed OAuth session.
+  String get oauthError => _catalog.message(_oauthError);
 
   /// Heading of the user-owned list management surface.
   String get sourcesTitle => _catalog.message(_sourcesTitle);

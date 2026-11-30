@@ -582,8 +582,10 @@ fixtures, logs and environment variables. ADR-0041 supersedes only the deferred
 scope of this paragraph: provider-agnostic metadata discovery has landed in S35
 without a provider table, a client identifier or a versioned secret. ADR-0042
 records that dynamic registration landed in S37 with the same boundaries and a
-public-client port, but no front-end and no XOAUTH2. The password-first rule,
-P24 and the need for both front-ends and XOAUTH2 remain unchanged.
+public-client port. ADR-0044 records that provider-agnostic front-end sessions
+landed in S39 with one shared redirect flow for the CLI and the GUI, but no
+XOAUTH2. The password-first rule and P24 remain unchanged, and XOAUTH2 is still
+needed before an OAuth-only account can read mail.
 
 ## R56 — Continuous integration on every target
 
@@ -822,6 +824,10 @@ copyright notice required by R12 and R61 remains verbatim on every source file.
 Contributions are accepted under the same license under R71; no other SPDX
 identifier applies to the versioned project without a new maintainer decision.
 S34 records the decision.
+
+## R80 — Pull request numbers come from GitHub
+
+The maintainer stated: "pull request number 93 was used and closed as a superseded XOAUTH2 pull request, so the front-end slice cannot use 93. If GitHub assigns a different number when you open the pull request, rename the local and remote head branch to `pr/<assigned-number>-oauth-frontends` before reporting, and verify `pr-guard`-style invariants: base `pr/92-oauth-registration`, exactly one commit, matching head name, no agent co-author. Do not reuse the closed number and do not modify any other worktree." A closed pull request number is never reused. The number GitHub assigns when the pull request is opened governs the head branch: the agent renames both the local and the remote head to `pr/<assigned-number>-oauth-frontends` before reporting, verifies that the base is `pr/92-oauth-registration`, that the branch contains exactly one commit relative to that base, that the head name matches its number and that no commit carries an agent co-author. This refines R31, R38, R62 and R63 for this slice without weakening their other rules. Work stays in the assigned worktree; no other worktree is modified.
 
 ## Open questions
 

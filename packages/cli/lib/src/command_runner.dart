@@ -3,7 +3,9 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:l10n/l10n.dart';
 import 'package:protocol/protocol.dart';
@@ -39,6 +41,8 @@ Future<CliResult> runCommand(
   SecretStore? secretStore,
   PasswordReader? passwordReader,
   AppMessages? messages,
+  LmlpEngine? engine,
+  OAuthFrontendStarter? oauthStarter,
 }) async {
   if (parsed.command case ConnectCommand(:final emailAddress)) {
     return _connectAccount(
@@ -47,6 +51,8 @@ Future<CliResult> runCommand(
       secretStore: secretStore,
       passwordReader: passwordReader,
       messages: messages,
+      engine: engine,
+      oauthStarter: oauthStarter,
     );
   }
   final List<LmlpRequest> requests;
@@ -55,10 +61,10 @@ Future<CliResult> runCommand(
   } on SnapshotException catch (error) {
     return CliResult(exitCode: 1, error: '$error');
   }
-  final client = await EngineClient.start();
+  final client = engine ?? await EngineClient.start();
   try {
     if (parsed.databasePath != null) {
-      final opened = await client.sendRequest(
+      final opened = await client.send(
         OpenProfileRequest(
           'open',
           parsed.databasePath!,
@@ -71,13 +77,13 @@ Future<CliResult> runCommand(
     }
     LmlpResponse? last;
     for (final request in requests) {
-      final response = await client.sendRequest(request);
+      final response = await client.send(request);
       if (response is ErrorResponse) return _format(response);
       last = response;
     }
     return _format(last!);
   } finally {
-    await client.close();
+    if (engine == null) await client.close();
   }
 }
 
@@ -87,22 +93,22 @@ Future<CliResult> _connectAccount(
   SecretStore? secretStore,
   PasswordReader? passwordReader,
   AppMessages? messages,
+  LmlpEngine? engine,
+  OAuthFrontendStarter? oauthStarter,
 }) async {
   final text = messages ?? CliMessages.read();
   final reader = passwordReader ?? TerminalPasswordReader();
   late final CredentialVault vault;
+  final store = secretStore ?? LibsecretStore();
   try {
-    vault = CredentialVault(
-      store: secretStore ?? LibsecretStore(),
-      providers: const [],
-    );
+    vault = CredentialVault(store: store, providers: const []);
   } on SecretStoreException catch (error) {
     return CliResult(exitCode: 1, error: 'keychain_unavailable: $error');
   }
 
-  final client = await EngineClient.start();
+  final client = engine ?? await EngineClient.start();
   try {
-    final opened = await client.sendRequest(
+    final opened = await client.send(
       OpenProfileRequest(
         'open',
         parsed.databasePath!,
@@ -112,7 +118,7 @@ Future<CliResult> _connectAccount(
     if (opened case ErrorResponse(:final code, :final message)) {
       return CliResult(exitCode: 1, error: '$code: $message');
     }
-    final discovered = await client.sendRequest(
+    final discovered = await client.send(
       DiscoverAccountRequest('discover', emailAddress),
     );
     if (discovered case ErrorResponse(:final code, :final message)) {
@@ -122,6 +128,11 @@ Future<CliResult> _connectAccount(
       return const CliResult(exitCode: 1, error: 'unexpected_response');
     }
     final account = discovered.account;
+    final oauth = account.oauth;
+    if (oauth != null) {
+      final starter = oauthStarter ?? _oauthStarter(client, store);
+      return _formatOAuthStatus(await starter.start(oauth));
+    }
     if (account.imap.authentication != AccountAuthentication.password ||
         account.smtp.authentication != AccountAuthentication.password) {
       return CliResult(exitCode: 1, error: text.accountUnsupportedAuth);
@@ -149,7 +160,7 @@ Future<CliResult> _connectAccount(
     }
 
     try {
-      final connected = await client.sendRequest(
+      final connected = await client.send(
         ConnectAccountRequest(
           'connect',
           emailAddress: emailAddress,
@@ -167,8 +178,35 @@ Future<CliResult> _connectAccount(
       rethrow;
     }
   } finally {
-    await client.close();
+    if (engine == null) await client.close();
   }
+}
+
+OAuthFrontendStarter _oauthStarter(LmlpEngine engine, SecretStore store) =>
+    OAuthFrontendSessionFactory(
+      engine: engine,
+      store: store,
+      registrationFactory: const OAuthRegistrationRequestFactory(),
+      browser: _oauthBrowser(),
+    );
+
+OAuthBrowserLauncher _oauthBrowser() =>
+    Platform.environment[OAuthEnvironmentKeys.acceptanceBrowser] ==
+        OAuthEnvironmentKeys.loopbackBrowser
+    ? const LoopbackOAuthFixtureBrowserLauncher()
+    : const ProcessOAuthBrowserLauncher();
+
+CliResult _formatOAuthStatus(OAuthFrontendStatus status) {
+  final resources = SeparatorResources.current;
+  return CliResult(
+    exitCode: status.stage == OAuthFrontendStage.failed ? 1 : 0,
+    output: jsonEncode(<String, Object>{
+      resources.text(SeparatorKeys.oauthFrontendOutputStage): status.code,
+      if (status.failureCode != null)
+        resources.text(SeparatorKeys.oauthFrontendOutputFailure):
+            status.failureCode!,
+    }),
+  );
 }
 
 Future<List<LmlpRequest>> _requestsOf(ParsedCliCommand parsed) async {
@@ -408,6 +446,10 @@ CliResult _format(LmlpResponse response) => switch (response) {
           )
           .toList(),
     }),
+  ),
+  RegisterOAuthClientResponse() => const CliResult(
+    exitCode: 1,
+    error: 'unexpected_response',
   ),
   ErrorResponse(:final code, :final message) => CliResult(
     exitCode: 1,

@@ -188,6 +188,7 @@ discovery:
 oauth:
   rfc8414_path_template: '/.well-known/oauth-authorization-server{path}'
   openid_path_template: '/.well-known/openid-configuration{path}'
+  path_placeholder: 'path'
   issuer_field: 'issuer'
   authorization_endpoint_field: 'authorization_endpoint'
   token_endpoint_field: 'token_endpoint'
@@ -274,6 +275,67 @@ oauth:
   fixture_domain: 'example.invalid'
   alternate_domain: 'other.invalid'
   fixture_scope: 'mail.read'
+  frontend_stage_registering: 'registering'
+  frontend_stage_awaiting_browser: 'awaiting_browser'
+  frontend_stage_redeeming: 'redeeming'
+  frontend_stage_stored: 'stored'
+  frontend_stage_cancelled: 'cancelled'
+  frontend_stage_failed: 'failed'
+  frontend_error_state_mismatch: 'state_mismatch'
+  frontend_error_unsafe_redirect: 'unsafe_redirect'
+  frontend_error_invalid_redirect: 'invalid_redirect'
+  frontend_error_browser_failed: 'browser_failed'
+  frontend_error_registration_failed: 'registration_failed'
+  frontend_redirect_path: '/oauth/redirect'
+  frontend_redirect_response: 'ok'
+  frontend_redirect_content_type: 'text/plain'
+  frontend_state_prefix: 'litzy-oauth-'
+  frontend_state_bytes: 24
+  frontend_browser_commands:
+    linux: 'xdg-open {url}'
+    macos: 'open {url}'
+    windows: 'cmd /c start {url}'
+    android: 'am start -a android.intent.action.VIEW -d {url}'
+    ios: 'open {url}'
+  frontend_browser_url_placeholder: 'url'
+  frontend_authorization_error_field: 'error'
+  frontend_authorization_cancelled_value: 'access_denied'
+  frontend_engine_request_id: 'oauth.register-client'
+  frontend_output_stage: 'stage'
+  frontend_output_failure: 'failure'
+  frontend_acceptance_browser_environment: 'LITZY_ACCEPTANCE_OAUTH_BROWSER'
+  frontend_acceptance_browser_loopback: 'loopback'
+  frontend_acceptance_email_environment: 'LITZY_ACCEPTANCE_OAUTH_EMAIL'
+  frontend_acceptance_stage_key: 'app.oauth-stage'
+  frontend_acceptance_failure_key: 'app.oauth-failure'
+  frontend_fixture_authentication: 'oauth2'
+  frontend_fixture_client_id: 'client-value'
+  frontend_fixture_code_bytes: 16
+  frontend_fixture_email_local_part: 'user'
+  frontend_autoconfig_content_type: 'text/xml'
+  frontend_autoconfig_host_placeholder: 'host'
+  frontend_autoconfig_port_placeholder: 'port'
+  frontend_autoconfig_authentication_placeholder: 'authentication'
+  frontend_autoconfig_template: |
+    <?xml version="1.0"?>
+    <clientConfig version="1.1">
+      <emailProvider id="loopback.invalid">
+        <incomingServer type="imap">
+          <hostname>{host}</hostname>
+          <port>{port}</port>
+          <socketType>starttls</socketType>
+          <authentication>{authentication}</authentication>
+        </incomingServer>
+        <outgoingServer type="smtp">
+          <hostname>{host}</hostname>
+          <port>{port}</port>
+          <socketType>ssl</socketType>
+          <authentication>{authentication}</authentication>
+        </outgoingServer>
+      </emailProvider>
+    </clientConfig>
+  token_content_type: 'application/json'
+  registration_content_type: 'application/json'
 
 dns:
   system_config_path: '/etc/resolv.conf'

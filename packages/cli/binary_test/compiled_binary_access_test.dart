@@ -13,6 +13,7 @@ import 'package:security/security.dart';
 import 'package:test/test.dart';
 
 import '../../engine/test/imap_fixture.dart';
+import '../../security/test/oauth_loopback_fixture.dart';
 import 'cli_binary_support.dart';
 
 String _autoconfig(int imapPort) =>
@@ -44,7 +45,7 @@ max_document_bytes: 262144
 redirect_budget: 2
 dns_timeout_ms: 3000
 allowed_imap_ports: [143, 993, $imapPort]
-allowed_smtp_ports: [465, 587]
+allowed_smtp_ports: [465, 587, $imapPort]
 allow_loopback_plaintext_fixtures: true
 default_list_id: git
 loopback_fixture_http_port: $httpPort
@@ -153,5 +154,65 @@ void main() {
     expect(await keychain.get(key), isNull);
     expect(fixture.rejectedLogins, 1);
     expect(rejected.error, isNot(contains(rejectedPassword)));
+  });
+
+  test('the compiled CLI binary completes a loopback OAuth session', () async {
+    final root = CliBinarySupport.findRoot();
+    final directory = Directory.systemTemp.createTempSync(
+      'litzy-cli-oauth-access',
+    );
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final executable = await CliBinarySupport.compile(root, directory);
+    final fixture = await OAuthLoopbackFixture.start();
+    addTearDown(fixture.close);
+    final policy = File('${directory.path}${Platform.pathSeparator}policy.yaml')
+      ..writeAsStringSync(
+        _fixturePolicy(httpPort: fixture.port, imapPort: fixture.port),
+      );
+    final resources = SeparatorResources.current;
+    final tokenKey = resources.template(
+      SeparatorKeys.oauthConfiguredTokenKeyTemplate,
+      <String, Object>{
+        resources.text(SeparatorKeys.oauthTemplateIssuerPlaceholder):
+            fixture.host,
+      },
+    );
+    final keychain = LibsecretStore();
+    addTearDown(() => keychain.remove(tokenKey));
+    final environment = Map<String, String>.from(Platform.environment);
+    environment[AccessPolicyEnvironmentKeys.policyPath] = policy.path;
+    environment[OAuthEnvironmentKeys.acceptanceBrowser] = resources.text(
+      SeparatorKeys.oauthFrontendAcceptanceBrowserLoopback,
+    );
+    final database = '${directory.path}${Platform.pathSeparator}litzy.db';
+
+    final result = await CliBinarySupport.run(executable, root, [
+      '--database',
+      database,
+      'connect',
+      fixture.email,
+    ], environment: environment);
+
+    expect(
+      result.exitCode,
+      0,
+      reason: 'stdout: ${result.stdout}\nstderr: ${result.stderr}',
+    );
+    final status = CliBinarySupport.jsonObject(result.stdout);
+    expect(
+      status[resources.text(SeparatorKeys.oauthFrontendOutputStage)],
+      resources.text(SeparatorKeys.oauthFrontendStageStored),
+    );
+    expect(
+      status.containsKey(
+        resources.text(SeparatorKeys.oauthFrontendOutputFailure),
+      ),
+      isFalse,
+    );
+    expect(result.stdout, isNot(contains(fixture.token)));
+    expect(result.stderr, isNot(contains(fixture.token)));
+    final stored = await keychain.get(tokenKey);
+    expect(stored, isNotNull);
+    expect(stored, contains(fixture.token));
   });
 }

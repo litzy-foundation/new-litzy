@@ -6,6 +6,8 @@
 /// and resolves its profile through the platform support directory.
 library;
 
+import 'package:core/core.dart';
+
 /// Names of environment variables understood by the client entry point.
 final class AppEnvironmentKeys {
   const AppEnvironmentKeys._();
@@ -18,6 +20,11 @@ final class AppEnvironmentKeys {
 
   /// Value that enables acceptance output.
   static const String enabled = '1';
+
+  /// Runs one OAuth setup with this address during acceptance startup.
+  static String get oauthEmail => SeparatorResources.current.text(
+    SeparatorKeys.oauthFrontendAcceptanceEmailEnvironment,
+  );
 
   /// Runs one declarative transfer trigger during acceptance startup.
   static const String transferTrigger = 'LITZY_ACCEPTANCE_TRANSFER_TRIGGER';
