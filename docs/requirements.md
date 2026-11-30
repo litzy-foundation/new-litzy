@@ -580,9 +580,10 @@ providers that cannot be connected until that work exists. R53 remains in
 force, including the ban on plaintext credentials in arguments, files,
 fixtures, logs and environment variables. ADR-0041 supersedes only the deferred
 scope of this paragraph: provider-agnostic metadata discovery has landed in S35
-without a provider table, a client identifier or a versioned secret. The
-password-first rule, P24 and the need for registration and XOAUTH2 remain
-unchanged.
+without a provider table, a client identifier or a versioned secret. ADR-0042
+records that dynamic registration landed in S37 with the same boundaries and a
+public-client port, but no front-end and no XOAUTH2. The password-first rule,
+P24 and the need for both front-ends and XOAUTH2 remain unchanged.
 
 ## R56 — Continuous integration on every target
 

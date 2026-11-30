@@ -8,7 +8,10 @@
 /// belong in tests.
 library;
 
+export 'src/configured_oauth_provider.dart';
 export 'src/credential_vault.dart';
 export 'src/libsecret_store.dart';
+export 'src/oauth_code_flow.dart';
 export 'src/oauth_provider.dart';
+export 'src/oauth_token_http_client.dart';
 export 'src/secret_store.dart';
