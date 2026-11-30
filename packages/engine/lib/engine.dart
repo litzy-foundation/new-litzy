@@ -16,6 +16,8 @@ export 'src/access/discovery_http_client.dart';
 export 'src/access/dns_srv_resolver.dart';
 export 'src/access/http_discovery_client.dart';
 export 'src/access/imap_login_verifier.dart';
+export 'src/access/oauth_discovery_exception.dart';
+export 'src/access/oauth_metadata_discovery_service.dart';
 export 'src/access/setup_exception.dart';
 export 'src/access/udp_dns_srv_resolver.dart';
 export 'src/engine_client.dart';

@@ -13,6 +13,8 @@ import 'access_policy.dart';
 import 'discovery_exception.dart';
 import 'discovery_http_client.dart';
 import 'dns_srv_resolver.dart';
+import 'oauth_discovery_exception.dart';
+import 'oauth_metadata_discovery_service.dart';
 
 /// Derives non-secret IMAP and SMTP endpoints from an email address.
 final class AccountDiscoveryService {
@@ -21,6 +23,7 @@ final class AccountDiscoveryService {
     required this.policy,
     required this.http,
     required this.dns,
+    this.oauth,
   });
 
   /// Declarative limits applied to every remote source.
@@ -32,11 +35,38 @@ final class AccountDiscoveryService {
   /// Port that reads DNS service records.
   final DnsSrvResolver dns;
 
+  /// Optional metadata reader used only for OAuth bearer endpoints.
+  final OAuthMetadataDiscoveryService? oauth;
+
   RegExp get _hostname =>
       SeparatorResources.current.pattern(SeparatorKeys.regexHostname);
 
-  /// Derives endpoints for [emailAddress] in the fixed order of trust.
+  /// Derives endpoints for [emailAddress] and attaches OAuth metadata when available.
+  ///
+  /// A metadata failure leaves the password endpoints untouched, as required by
+  /// ADR-0041. A password-only account never triggers a metadata request.
   Future<DiscoveredAccount> discover(String emailAddress) async {
+    final account = await _discoverEndpoints(emailAddress);
+    final oauth = this.oauth;
+    if (oauth == null || !_usesOAuth(account)) return account;
+    final domain = account.emailAddress.split(TextTokens.atSign).last;
+    try {
+      return DiscoveredAccount(
+        emailAddress: account.emailAddress,
+        imap: account.imap,
+        smtp: account.smtp,
+        oauth: await oauth.discover(domain),
+      );
+    } on OAuthDiscoveryException {
+      return account;
+    }
+  }
+
+  bool _usesOAuth(DiscoveredAccount account) =>
+      account.imap.authentication == AccountAuthentication.oauthBearer ||
+      account.smtp.authentication == AccountAuthentication.oauthBearer;
+
+  Future<DiscoveredAccount> _discoverEndpoints(String emailAddress) async {
     final (:localPart, :domain) = _emailParts(emailAddress);
     final address = '$localPart${TextTokens.atSign}$domain';
     final resources = SeparatorResources.current;

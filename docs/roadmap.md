@@ -151,10 +151,11 @@ in P21; OAuth-only providers remain in P24. Evidence: R53, R55, ADR-0025.
 
 ## S15b — Provider-agnostic OAuth
 
-Open under R55 and P24. A PKCE client needs a registered identifier that open
-discovery documents do not publish, and deriving one from a provider name would
-violate R10. Both front-ends must share one port and keep tokens in the OS
-keychain when this lands.
+The metadata discovery slice is implemented in S35. The remaining OAuth client
+work stays open under R55 and P24. A PKCE client needs a registered identifier
+that open discovery documents do not publish, and deriving one from a provider
+name would violate R10. Both front-ends must share one port and keep tokens in
+the OS keychain when this lands.
 
 ## S15a — Named control characters
 
@@ -326,6 +327,17 @@ notice. Status: decided in this slice. Evidence: R79 records Mozilla Public
 License 2.0, the canonical text is in `LICENSE`, `README.md` links to it, and
 Q4 is closed in `docs/requirements.md`. The source-file copyright notice remains
 verbatim.
+
+## S35 — Provider-agnostic OAuth metadata discovery
+
+RFC 8414 and OpenID Connect publish issuer, endpoint, scope and PKCE metadata
+without naming a provider. Status: implemented for metadata only. The engine
+reads RFC 8414 first and OpenID Connect second, validates origin, transport,
+size and control characters, and returns an immutable configuration through the
+typed protocol. A failed or absent OAuth document leaves password discovery
+untouched. Evidence: ADR-0041 records the decision, `data/format/separators.yaml`
+holds every path and field name, P24 stays open until dynamic registration,
+both front-ends and XOAUTH2 land, and R55 keeps password access first.
 
 ## Later work
 

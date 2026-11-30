@@ -17,6 +17,7 @@ import 'access/discovery_http_client.dart';
 import 'access/dns_srv_resolver.dart';
 import 'access/http_discovery_client.dart';
 import 'access/imap_login_verifier.dart';
+import 'access/oauth_metadata_discovery_service.dart';
 import 'access/setup_exception.dart';
 import 'access/udp_dns_srv_resolver.dart';
 import 'ingestion/audit_service.dart';
@@ -246,12 +247,15 @@ final class EngineRequestHandler {
 
   Future<LmlpResponse> _discover(DiscoverAccountRequest request) async {
     try {
+      final policy = _policy ?? AccessPolicyFile.read();
+      final http =
+          _httpClient ??
+          const HttpDiscoveryClient(allowLoopbackPlaintextFixtures: true);
       final service = AccountDiscoveryService(
-        policy: _policy ?? AccessPolicyFile.read(),
-        http:
-            _httpClient ??
-            const HttpDiscoveryClient(allowLoopbackPlaintextFixtures: true),
+        policy: policy,
+        http: http,
         dns: _dnsResolver ?? const UdpDnsSrvResolver(),
+        oauth: OAuthMetadataDiscoveryService(policy: policy, http: http),
       );
       final account = await service.discover(request.emailAddress);
       return DiscoverAccountResponse(request.id, account);
