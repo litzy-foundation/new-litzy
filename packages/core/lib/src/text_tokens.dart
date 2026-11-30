@@ -37,6 +37,13 @@ final class TextTokens {
     SeparatorResources.current.integer(SeparatorKeys.controlNullCodeUnit),
   );
 
+  /// Unit separator used between fields of a SASL XOAUTH2 response.
+  static String get unitSeparator => String.fromCharCode(
+    SeparatorResources.current.integer(
+      SeparatorKeys.controlUnitSeparatorCodeUnit,
+    ),
+  );
+
   /// Line ending used by the IMAP and NNTP wire protocols.
   static String get protocolLineEnding => carriageReturn + lineFeed;
 

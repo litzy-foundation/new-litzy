@@ -339,6 +339,19 @@ untouched. Evidence: ADR-0041 records the decision, `data/format/separators.yaml
 holds every path and field name, P24 stays open until dynamic registration,
 both front-ends and XOAUTH2 land, and R55 keeps password access first.
 
+## S38 — Opt-in XOAUTH2 IMAP transport
+
+The maintainer asked for XOAUTH2 in the engine without adding a front-end
+flow. Status: implemented for the IMAP login verifier and the Mode B client.
+The client derives its mechanism from one credential value, keeps RFC LOGIN as
+the default and sends a validated SASL initial response only for a bearer
+credential. The verifier allows that credential only when the discovered
+endpoint declares OAuth bearer. Evidence: ADR-0043 and R80 record the
+decision, loopback fixture tests cover both mechanisms and the unsafe-input
+failure, all SASL markers and failure codes live in named keys under
+`data/format/separators.yaml`, and P24 stays open until dynamic registration,
+both front-ends and the real OAuth flow land.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

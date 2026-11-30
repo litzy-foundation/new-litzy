@@ -8,6 +8,7 @@ control:
   carriage_return_code_unit: 13
   horizontal_tab_code_unit: 9
   null_code_unit: 0
+  unit_separator_code_unit: 1
 
 text:
   space: ' '
@@ -151,6 +152,12 @@ imap:
   command_capability: 'CAPABILITY'
   command_login_verb: 'LOGIN'
   command_login: 'LOGIN {username} {password}'
+  continuation_prefix: '+'
+  capability_xoauth2: 'AUTH=XOAUTH2'
+  command_authenticate_xoauth2: 'AUTHENTICATE XOAUTH2'
+  xoauth2_user_marker: 'user='
+  xoauth2_bearer_marker: 'auth=Bearer '
+  error_unsafe_credential: 'unsafe_xoauth2_credential'
   command_uid_search_all: 'UID SEARCH ALL'
   command_uid_fetch: 'UID FETCH {uids} (UID RFC822)'
   command_create: 'CREATE {mailbox}'
@@ -203,6 +210,7 @@ oauth:
   error_invalid_document: 'invalid_document'
   error_discovery_failed: 'discovery_failed'
   error_invalid_domain: 'invalid_domain'
+  error_xoauth2_not_declared: 'xoauth2_not_declared'
 
 dns:
   system_config_path: '/etc/resolv.conf'
