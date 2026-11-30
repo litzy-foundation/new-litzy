@@ -152,6 +152,11 @@ A typed plugin system handles sources, filters and agents. Newsletters,
 feeds and lists share one destination and one governance surface. Content
 extracted from a mailbox leaves that mailbox, as required by R15.
 
+The governance surface now exists as versioned, typed declarations for
+sources, filters and local agents under one engine registry. It grants only
+declared, non-writing capabilities, and it has no execution path. Plugin
+execution and the local summarizer remain out of scope.
+
 ## R20 — Paid cloud archiving, parked
 
 Cloud archiving and a paid plan remain a future option. They are frozen at
@@ -170,6 +175,11 @@ never leaves the machine.
 The long-term ambition is one ecosystem around mailing lists, feeds and the
 various kinds of asynchronous junk: several sources, one governance surface,
 optional intelligence and typed extensions.
+
+That single governance surface now loads typed declarations for all three
+plugin kinds from versioned YAML and gates capabilities before any execution
+is considered. The registry is read-only: it cannot write messages, blobs,
+exports or SQLite, and plugin execution remains out of scope.
 
 ## R23 — Zero-infrastructure perimeter
 

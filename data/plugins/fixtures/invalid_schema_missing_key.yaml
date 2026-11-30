@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A plugin governance schema without the kind vocabulary.
+
+version: 1
+
+fields:
+  version: version

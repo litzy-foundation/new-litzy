@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Example plugin declarations. No mailing list or secret is shipped here.
+
+version: 1
+
+declarations:
+  - id: local-feed-source
+    kind: source
+    capabilities:
+      - read-local-source
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml
+  - id: subject-filter
+    kind: filter
+    capabilities:
+      - filter-threads
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml
+  - id: thread-note-agent
+    kind: agent
+    capabilities:
+      - summarize-locally
+    trust_mode: reviewed
+    rule_reference: rulesets/transfer.yaml

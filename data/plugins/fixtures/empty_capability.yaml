@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A declaration with an empty capability value.
+
+version: 1
+
+declarations:
+  - id: empty-capability-source
+    kind: source
+    capabilities:
+      - ''
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml

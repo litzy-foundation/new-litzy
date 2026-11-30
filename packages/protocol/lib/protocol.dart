@@ -8,4 +8,8 @@ library;
 
 export 'src/engine.dart';
 export 'src/message.dart';
+export 'src/plugin_capability.dart';
+export 'src/plugin_declaration.dart';
+export 'src/plugin_kind.dart';
+export 'src/plugin_trust_mode.dart';
 export 'src/transport.dart';

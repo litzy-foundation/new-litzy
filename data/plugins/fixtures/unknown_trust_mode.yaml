@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A declaration with a trust mode outside the versioned vocabulary.
+
+version: 1
+
+declarations:
+  - id: unknown-trust-source
+    kind: source
+    capabilities:
+      - read-local-source
+    trust_mode: remote-reviewed
+    rule_reference: rulesets/transfer.yaml
