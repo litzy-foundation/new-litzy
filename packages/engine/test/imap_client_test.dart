@@ -42,7 +42,7 @@ Future<ImapClient> _connect(
     host: '127.0.0.1',
     port: fixture.port,
     username: username,
-    password: password,
+    credential: AccountCredential.password(password),
     security: ImapTransportSecurity.loopbackPlain,
   );
   await client.connect();
@@ -129,7 +129,7 @@ void main() {
       host: '127.0.0.1',
       port: fixture.port,
       username: 'user@example.invalid',
-      password: 'wrong password',
+      credential: AccountCredential.password('wrong password'),
       security: ImapTransportSecurity.loopbackPlain,
     );
 
@@ -157,7 +157,7 @@ void main() {
       host: '127.0.0.1',
       port: fixture.port,
       username: 'user@example.invalid',
-      password: 'wrong password',
+      credential: AccountCredential.password('wrong password'),
       security: ImapTransportSecurity.loopbackPlain,
     );
 
@@ -266,7 +266,7 @@ void main() {
     final client = ImapClient(
       host: 'mail.example.invalid',
       username: 'user@example.invalid',
-      password: 'correct password',
+      credential: AccountCredential.password('correct password'),
       security: ImapTransportSecurity.loopbackPlain,
     );
 

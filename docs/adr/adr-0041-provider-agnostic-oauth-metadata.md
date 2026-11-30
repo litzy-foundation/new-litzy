@@ -52,8 +52,10 @@ boundary, and `DiscoveredAccount` gains an optional field with a null default so
 existing callers keep compiling.
 
 This slice does not register a client, run an authorization flow, exchange a
-code, implement XOAUTH2 or change either front-end. P24 stays open until dynamic
-registration, both front-ends and XOAUTH2 land.
+code or change either front-end. ADR-0043 and S38 later landed the engine
+XOAUTH2 transport, which uses the configuration discovered here without adding
+a provider table or a credential value to source. P24 stays open until dynamic
+registration, both front-ends and the real OAuth flow land.
 
 ## Consequences
 

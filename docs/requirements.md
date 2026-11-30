@@ -347,7 +347,9 @@ the password through CredentialVault and use RFC LOGIN. OAuth XOAUTH2 can be
 added when provider adapters exist." The front-end reads the password from
 the operating system keychain and passes it only through the typed in-process
 bus to the engine. No password is written to SQLite, a versioned file, a log
-or a `.env` file. XOAUTH2 is deferred until provider adapters exist.
+or a `.env` file. The XOAUTH2 deferral is superseded only for the engine
+transport by R80 and ADR-0043: an endpoint that declares OAuth bearer may use
+XOAUTH2, while RFC LOGIN remains the default and no front-end flow is added.
 
 The maintainer chose: "IMAPS 993, TLS required — Use SecureSocket by default;
 a local test fixture can opt into plain sockets." Every connection to a
@@ -582,8 +584,10 @@ fixtures, logs and environment variables. ADR-0041 supersedes only the deferred
 scope of this paragraph: provider-agnostic metadata discovery has landed in S35
 without a provider table, a client identifier or a versioned secret. ADR-0042
 records that dynamic registration landed in S37 with the same boundaries and a
-public-client port, but no front-end and no XOAUTH2. The password-first rule,
-P24 and the need for both front-ends and XOAUTH2 remain unchanged.
+public-client port. ADR-0043 and R80 land the engine XOAUTH2 transport only, so
+the password-first rule, P24 and the need for both front-ends and a real
+provider authorization remain unchanged. The engine sends a bearer credential
+only when discovery declares OAuth bearer; RFC LOGIN stays the default.
 
 ## R56 — Continuous integration on every target
 
@@ -822,6 +826,29 @@ copyright notice required by R12 and R61 remains verbatim on every source file.
 Contributions are accepted under the same license under R71; no other SPDX
 identifier applies to the versioned project without a new maintainer decision.
 S34 records the decision.
+
+## R80 — Opt-in XOAUTH2 IMAP transport
+
+The maintainer requested an engine-only slice that authenticates an IMAP login
+verifier and a Mode B client with XOAUTH2 when a discovered endpoint declares
+OAuth bearer, while leaving the front-ends and the real OAuth flow unchanged.
+XOAUTH2 must be opt-in from that declaration because R39 keeps RFC LOGIN as the
+default transport. No provider table, provider name, client identifier or
+versioned secret may be introduced, in line with R10, R53 and R55.
+
+The engine builds the SASL initial response from the username and the bearer
+token with named separator and marker keys from versioned data under `data/`.
+It validates control characters with the shared check and fails with a stable
+typed error before any socket write. A token, a password and any other secret
+never appears in an exception message, a debug value or a log. Every command
+verb, field marker, separator value and failure code for this transport lives
+in `data/format/separators.yaml` behind keys in `SeparatorKeys`, as required by
+R57 and R72.
+
+This requirement supersedes only the transport deferral in R39 and the
+XOAUTH2 item left open by ADR-0041. It does not weaken the password-first rule
+in R55, does not add an OAuth choice to the CLI or GUI and does not close P24.
+ADR-0043 records the decision and S38 tracks the implementation.
 
 ## Open questions
 
