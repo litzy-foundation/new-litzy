@@ -72,6 +72,18 @@ void main() {
       messages.setupError,
       messages.setupEndpoints('imap.example.com', 'smtp.example.com'),
       messages.setupClearAction,
+      messages.oauthRegistering,
+      messages.oauthAwaitingBrowser,
+      messages.oauthRedeeming,
+      messages.oauthStored,
+      messages.oauthCancelled,
+      messages.oauthErrorStateMismatch,
+      messages.oauthErrorUnsafeRedirect,
+      messages.oauthErrorInvalidRedirect,
+      messages.oauthErrorBrowserFailed,
+      messages.oauthErrorRegistrationFailed,
+      messages.oauthErrorStorageFailed,
+      messages.oauthError,
     ];
 
     expect(rendered, everyElement(isNotEmpty));

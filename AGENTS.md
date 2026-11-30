@@ -218,8 +218,8 @@ versioned file or a `.env` file.
 72. MPL-2.0 license (R79): the canonical text is in `LICENSE` and the source
     copyright notice remains verbatim.
 73. Opt-in XOAUTH2 transport (R80): IMAP uses XOAUTH2 only when a discovered
-    endpoint declares OAuth bearer; RFC LOGIN stays the default, no secret is
-    logged and no front-end flow is added.
+    endpoint declares OAuth bearer and RFC LOGIN stays the default; S39 adds
+    front-end sessions without changing this transport rule.
 77. Deterministic hosted iOS acceptance (R86): fix instability at the
     simulator lifecycle, prove boot completion through the simulator host
     service, bound each phase with a named failure and remove restart hacks.
@@ -235,6 +235,11 @@ versioned file or a `.env` file.
     `pr/90-thread-branches`; the slice was opened with base
     `pr/82-settle-open-decisions` and is rebased onto `main` after the stack
     merges because PR #86, PR #88 and PR #89 were each taken by another slice.
+81. GitHub-assigned PR numbers (R81): a closed number is never reused; the
+    head is renamed locally and remotely to the number GitHub assigns, the
+    base, single commit, head name and co-author invariants are verified, and
+    no other worktree is touched. PR #92 has merged, so the current base is
+    `main`.
 
 ## Fixed operational rules
 

@@ -908,6 +908,12 @@ final class SeparatorKeys {
     'rfc8414_path_template',
   ];
 
+  /// Placeholder for the issuer path in metadata templates.
+  static const List<String> oauthPathPlaceholder = <String>[
+    'oauth',
+    'path_placeholder',
+  ];
+
   /// OpenID Connect metadata path template.
   static const List<String> oauthOpenIdPathTemplate = <String>[
     'oauth',
@@ -1418,6 +1424,236 @@ final class SeparatorKeys {
   static const List<String> oauthErrorXoauth2NotDeclared = <String>[
     'oauth',
     'error_xoauth2_not_declared',
+  ];
+
+  /// Code of the registration stage of a front-end session.
+  static const List<String> oauthFrontendStageRegistering = <String>[
+    'oauth',
+    'frontend_stage_registering',
+  ];
+
+  /// Code of the browser stage of a front-end session.
+  static const List<String> oauthFrontendStageAwaitingBrowser = <String>[
+    'oauth',
+    'frontend_stage_awaiting_browser',
+  ];
+
+  /// Code of the redemption stage of a front-end session.
+  static const List<String> oauthFrontendStageRedeeming = <String>[
+    'oauth',
+    'frontend_stage_redeeming',
+  ];
+
+  /// Code of the stored stage of a front-end session.
+  static const List<String> oauthFrontendStageStored = <String>[
+    'oauth',
+    'frontend_stage_stored',
+  ];
+
+  /// Code of a cancelled front-end session.
+  static const List<String> oauthFrontendStageCancelled = <String>[
+    'oauth',
+    'frontend_stage_cancelled',
+  ];
+
+  /// Code of a failed front-end session.
+  static const List<String> oauthFrontendStageFailed = <String>[
+    'oauth',
+    'frontend_stage_failed',
+  ];
+
+  /// Failure code for a redirect whose state does not match the session.
+  static const List<String> oauthFrontendErrorStateMismatch = <String>[
+    'oauth',
+    'frontend_error_state_mismatch',
+  ];
+
+  /// Failure code for a redirect outside the session listener.
+  static const List<String> oauthFrontendErrorUnsafeRedirect = <String>[
+    'oauth',
+    'frontend_error_unsafe_redirect',
+  ];
+
+  /// Failure code for a redirect without a usable authorization code.
+  static const List<String> oauthFrontendErrorInvalidRedirect = <String>[
+    'oauth',
+    'frontend_error_invalid_redirect',
+  ];
+
+  /// Failure code for a browser that cannot open the authorization URI.
+  static const List<String> oauthFrontendErrorBrowserFailed = <String>[
+    'oauth',
+    'frontend_error_browser_failed',
+  ];
+
+  /// Failure code for a public client that could not be registered.
+  static const List<String> oauthFrontendErrorRegistrationFailed = <String>[
+    'oauth',
+    'frontend_error_registration_failed',
+  ];
+
+  /// Path of the loopback authorization redirect.
+  static const List<String> oauthFrontendRedirectPath = <String>[
+    'oauth',
+    'frontend_redirect_path',
+  ];
+
+  /// Response body returned to the browser after a redirect.
+  static const List<String> oauthFrontendRedirectResponse = <String>[
+    'oauth',
+    'frontend_redirect_response',
+  ];
+
+  /// Content type returned to the browser after a redirect.
+  static const List<String> oauthFrontendRedirectContentType = <String>[
+    'oauth',
+    'frontend_redirect_content_type',
+  ];
+
+  /// Prefix of a generated authorization state.
+  static const List<String> oauthFrontendStatePrefix = <String>[
+    'oauth',
+    'frontend_state_prefix',
+  ];
+
+  /// Number of random bytes behind one authorization state.
+  static const List<String> oauthFrontendStateBytes = <String>[
+    'oauth',
+    'frontend_state_bytes',
+  ];
+
+  /// Placeholder replaced by the browser URI in the launch command.
+  static const List<String> oauthFrontendBrowserUrlPlaceholder = <String>[
+    'oauth',
+    'frontend_browser_url_placeholder',
+  ];
+
+  /// Query field carrying an authorization error from the issuer.
+  static const List<String> oauthFrontendAuthorizationErrorField = <String>[
+    'oauth',
+    'frontend_authorization_error_field',
+  ];
+
+  /// Value that reports a user-cancelled authorization.
+  static const List<String> oauthFrontendCancelledValue = <String>[
+    'oauth',
+    'frontend_authorization_cancelled_value',
+  ];
+
+  /// Content type of a token request document.
+  static const List<String> oauthTokenContentType = <String>[
+    'oauth',
+    'token_content_type',
+  ];
+
+  /// Content type of a registration request document.
+  static const List<String> oauthRegistrationContentType = <String>[
+    'oauth',
+    'registration_content_type',
+  ];
+
+  /// Mapping of operating system names to browser launch commands.
+  static const List<String> oauthFrontendBrowserCommands = <String>[
+    'oauth',
+    'frontend_browser_commands',
+  ];
+
+  /// Identifier of the typed registration request sent to the engine.
+  static const List<String> oauthFrontendEngineRequestId = <String>[
+    'oauth',
+    'frontend_engine_request_id',
+  ];
+
+  /// Key of the stage in structured front-end output.
+  static const List<String> oauthFrontendOutputStage = <String>[
+    'oauth',
+    'frontend_output_stage',
+  ];
+
+  /// Key of the failure code in structured front-end output.
+  static const List<String> oauthFrontendOutputFailure = <String>[
+    'oauth',
+    'frontend_output_failure',
+  ];
+
+  /// Environment that selects the loopback acceptance browser.
+  static const List<String> oauthFrontendAcceptanceBrowserEnvironment =
+      <String>['oauth', 'frontend_acceptance_browser_environment'];
+
+  /// Value that selects the loopback acceptance browser.
+  static const List<String> oauthFrontendAcceptanceBrowserLoopback = <String>[
+    'oauth',
+    'frontend_acceptance_browser_loopback',
+  ];
+
+  /// Environment that supplies the address for acceptance OAuth setup.
+  static const List<String> oauthFrontendAcceptanceEmailEnvironment = <String>[
+    'oauth',
+    'frontend_acceptance_email_environment',
+  ];
+
+  /// Key of an OAuth stage in compiled client acceptance output.
+  static const List<String> oauthFrontendAcceptanceStageKey = <String>[
+    'oauth',
+    'frontend_acceptance_stage_key',
+  ];
+
+  /// Key of an OAuth failure in compiled client acceptance output.
+  static const List<String> oauthFrontendAcceptanceFailureKey = <String>[
+    'oauth',
+    'frontend_acceptance_failure_key',
+  ];
+
+  /// Authentication token published by a loopback fixture.
+  static const List<String> oauthFrontendFixtureAuthentication = <String>[
+    'oauth',
+    'frontend_fixture_authentication',
+  ];
+
+  /// Client identifier published by a loopback fixture.
+  static const List<String> oauthFrontendFixtureClientId = <String>[
+    'oauth',
+    'frontend_fixture_client_id',
+  ];
+
+  /// Number of random bytes in a loopback fixture code.
+  static const List<String> oauthFrontendFixtureCodeBytes = <String>[
+    'oauth',
+    'frontend_fixture_code_bytes',
+  ];
+
+  /// Local part of the address used by loopback acceptance runs.
+  static const List<String> oauthFrontendFixtureEmailLocalPart = <String>[
+    'oauth',
+    'frontend_fixture_email_local_part',
+  ];
+
+  /// Content type of the autoconfiguration fixture document.
+  static const List<String> oauthFrontendAutoconfigContentType = <String>[
+    'oauth',
+    'frontend_autoconfig_content_type',
+  ];
+
+  /// Placeholder for the host in the autoconfiguration fixture.
+  static const List<String> oauthFrontendAutoconfigHostPlaceholder = <String>[
+    'oauth',
+    'frontend_autoconfig_host_placeholder',
+  ];
+
+  /// Placeholder for the port in the autoconfiguration fixture.
+  static const List<String> oauthFrontendAutoconfigPortPlaceholder = <String>[
+    'oauth',
+    'frontend_autoconfig_port_placeholder',
+  ];
+
+  /// Placeholder for the authentication value in the autoconfiguration fixture.
+  static const List<String> oauthFrontendAutoconfigAuthenticationPlaceholder =
+      <String>['oauth', 'frontend_autoconfig_authentication_placeholder'];
+
+  /// Autoconfiguration document served by a loopback acceptance fixture.
+  static const List<String> oauthFrontendAutoconfigTemplate = <String>[
+    'oauth',
+    'frontend_autoconfig_template',
   ];
 
   /// System resolver configuration path.

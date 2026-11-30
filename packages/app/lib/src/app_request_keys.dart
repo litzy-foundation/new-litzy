@@ -28,6 +28,16 @@ final class AppRequestKeys {
   static String get setupRequired =>
       _text(SeparatorKeys.appRequestSetupRequired);
 
+  /// Key of one non-secret OAuth stage in acceptance output.
+  static String get oauthStage => SeparatorResources.current.text(
+    SeparatorKeys.oauthFrontendAcceptanceStageKey,
+  );
+
+  /// Key of one non-secret OAuth failure code in acceptance output.
+  static String get oauthFailure => SeparatorResources.current.text(
+    SeparatorKeys.oauthFrontendAcceptanceFailureKey,
+  );
+
   /// Key of the startup error in acceptance output.
   static String get failure => _text(SeparatorKeys.appRequestFailure);
 

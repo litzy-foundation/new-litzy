@@ -399,7 +399,37 @@ endpoint declares OAuth bearer. Evidence: ADR-0043 and R80 record the
 decision, loopback fixture tests cover both mechanisms and the unsafe-input
 failure, all SASL markers and failure codes live in named keys under
 `data/format/separators.yaml`, and P24 stays open until both front-ends and a
-real provider authorization land.
+real provider authorization land. S39 later adds the CLI and GUI sessions
+without changing this transport decision.
+
+## S39 — Provider-agnostic OAuth front-end sessions
+
+The CLI and the GUI can start one authorization-code session from the OAuth
+metadata discovered for an email address. Status: implemented in this slice.
+The security package owns redirect listening, state generation, public-client
+registration, browser launching, redirect validation and keychain storage. The
+engine answers a typed registration verb through the existing validated
+service. Evidence: ADR-0044 records the decision, every behavioural value is a
+named key in `data/format/separators.yaml`, Fluent messages carry the visible
+text, and focused tests cover successful state-bound redemption, state
+mismatch, an unsafe redirect, cancellation, a keychain failure and the
+unchanged password flow. Compiled CLI and Linux GUI binaries exercise a
+loopback fixture. The XOAUTH2 transport from S38 is available to the session,
+but no real provider authorization has been exercised, so P24 stays open and R55
+keeps password access first.
+
+The hosted macOS GUI acceptance check in run 46398953084, job 141780103417,
+timed out without publishing the final OAuth stage. The compiled-binary
+acceptance test was changed to fail immediately on a reported OAuth failure and
+to print the sequence of non-secret stages. The next hosted run, 46411947502
+job 141824839150, published `registering`, `awaiting_browser`, `redeeming` and
+`failed`, followed by the non-secret failure code `storage_failed`. The matching
+Linux and Windows GUI checks and the macOS CLI check finished green, so the
+defect is in the compiled GUI keychain adapter on macOS rather than in the
+shared OAuth flow. Status: implemented, open pending hosted evidence. Evidence:
+ADR-0047 records the change to file-based keychain storage with after-first-
+unlock accessibility, and a focused test locks that option in place. No timeout
+was extended and no secret is printed. P49 records the defect.
 
 ## S40 — iOS acceptance closes the engine isolate
 

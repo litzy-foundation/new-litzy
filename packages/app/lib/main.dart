@@ -88,6 +88,26 @@ Future<void> main() async {
       store: FlutterSecureStorageStore(),
       providers: [],
     );
+    final oauthFactory = OAuthFrontendSessionFactory(
+      engine: started,
+      store: vault.store,
+      registrationFactory: const OAuthRegistrationRequestFactory(),
+      browser: _oauthBrowser(environment),
+      onStatus: reporter.reportOAuthStatus,
+    );
+    final acceptanceEmail = environment[AppEnvironmentKeys.oauthEmail];
+    if (reporter.enabled &&
+        acceptanceEmail != null &&
+        acceptanceEmail.isNotEmpty) {
+      final setup = SetupController(
+        source: EngineAccountSource(started),
+        vault: vault,
+        messages: bundle.messages,
+        oauthStarter: oauthFactory,
+      );
+      await setup.submit(acceptanceEmail, '');
+      setup.dispose();
+    }
     runApp(
       LitzyApp(
         engine: engine,
@@ -96,6 +116,7 @@ Future<void> main() async {
         sourceSource: EngineSourceSource(engine),
         transferSource: transfer,
         vault: vault,
+        oauthStarter: oauthFactory,
         bundle: bundle,
         onLoaded: reporter.report,
         onSetupRequired: reporter.reportSetupRequired,
@@ -109,6 +130,12 @@ Future<void> main() async {
     throw mapReadingFailure(error);
   }
 }
+
+OAuthBrowserLauncher _oauthBrowser(Map<String, String> environment) =>
+    environment[OAuthEnvironmentKeys.acceptanceBrowser] ==
+        OAuthEnvironmentKeys.loopbackBrowser
+    ? const LoopbackOAuthFixtureBrowserLauncher()
+    : const ProcessOAuthBrowserLauncher();
 
 TransferTrigger? _acceptanceTrigger(Map<String, String> environment) {
   return switch (environment[AppEnvironmentKeys.transferTrigger]) {

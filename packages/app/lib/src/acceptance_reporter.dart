@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
+import 'package:security/security.dart';
 
 import 'app_request_keys.dart';
 import 'reading_state.dart';
@@ -67,6 +68,17 @@ final class AcceptanceReporter {
   void reportSetupRequired() {
     if (!enabled) return;
     stdout.writeln(AppRequestKeys.setupRequired);
+  }
+
+  /// Reports one non-secret OAuth status from a compiled setup flow.
+  void reportOAuthStatus(OAuthFrontendStatus status) {
+    if (!enabled) return;
+    stdout.writeln(_keyValue(AppRequestKeys.oauthStage, status.code));
+    if (status.failureCode != null) {
+      stdout.writeln(
+        _keyValue(AppRequestKeys.oauthFailure, status.failureCode!),
+      );
+    }
   }
 
   /// Reports a startup exception when acceptance output is enabled.
