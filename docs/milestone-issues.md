@@ -383,9 +383,10 @@ integration-test step because the simulator rebuilt the app with Xcode before
 running the test. Both the first attempt and the retry were cancelled by the
 step timeout, so the check never reached its own assertion. R74 requires the
 defect to be fixed at its source rather than hidden by a rerun. Status:
-addressed in S31. Evidence: the acceptance step budget is fifteen minutes and
-the job budget is forty-five minutes, which covers the observed rebuild, and the
-hosted check on this pull request records the result.
+historical, superseded by P43. Evidence: the acceptance step budget was enlarged
+to fifteen minutes and the job budget to forty-five minutes in S31, but the
+later failure in pull request 96 showed that a longer budget does not establish
+simulator readiness. R86 replaces the budget explanation.
 
 ## P42 — iOS acceptance test kept the engine isolate alive
 
@@ -394,18 +395,21 @@ and then produced no test output. Both the first attempt and the retry reached
 the fifteen minute step timeout. The cause is not the Xcode rebuild addressed
 by P41: the integration test opens a real engine isolate in each case and never
 closes it, so the Flutter test runner cannot finish. R74 requires the defect to
-be fixed at its source. Status: addressed in S40. Evidence: each acceptance
-case now registers a teardown that closes its engine isolate. The problem closes
-only when the hosted iOS acceptance check finishes with green assertions.
+be fixed at its source. Status: addressed in S40. Evidence: each acceptance case
+now registers a teardown that closes its engine isolate. The hosted check on
+pull request 95 finished with two green assertions, but pull request 96 recorded
+a later failure after the same kind of stall, so the teardown is necessary and
+not sufficient. P43 holds the readiness defect. This problem closes only when a
+hosted iOS acceptance check after S41 finishes with green assertions.
 
 ## P46 — Branch slice binary evidence outside Linux
 
 The branch-aware threading slice changes the compiled GUI client and the
 subtree query used by both front-ends. This workstation can build and launch
 the Linux GUI binary, but it cannot launch macOS, Windows, Android or iOS
-binaries. Status: open pending hosted five-target CI in S36. Evidence: the
-Linux compiled acceptance run is recorded in the slice, and the hosted jobs on
-the pull request provide the remaining target evidence.
+binaries. Status: closed by hosted five-target CI. Evidence: the Linux compiled
+acceptance run is recorded in the slice, and the hosted jobs on pull request 90
+finished green before the merge.
 
 ## P47 — Pull request number collision for the branch slice
 
@@ -415,8 +419,9 @@ PR #89 because the ranked-search slice had taken PR #88, and finally corrected
 it to PR #90 because the OAuth metadata slice had taken PR #89. The head is
 `pr/90-thread-branches`. The original stacked base was
 `pr/82-settle-open-decisions`; the current base is `main` after the stack
-merged. Status: recorded in R83, R84 and R85 and applied in S36. Evidence: the requirements summary, agent instructions and roadmap name
-the definitive pull request, and no superseded number is used for this slice.
+merged. Status: recorded in R83, R84 and R85 and applied in S36. Evidence: the
+requirements summary, agent instructions and roadmap name the definitive pull
+request, and no superseded number is used for this slice.
 
 ## P48 — Transient engine open timeout in a parallel full suite
 
@@ -429,3 +434,52 @@ test. Status: closed by the clean rerun in S36, with no product change because
 the fault was not reproducible or attributable to this slice. Evidence: the
 targeted engine run, the failed full run, and the subsequent green full run
 including the Linux GUI and CLI binaries.
+
+## P43 — Hosted iOS launch began before the simulator was ready
+
+The hosted iOS check on pull request 96 failed twice in run 46352698545, job
+141629602337. Both attempts finished the Xcode build and then printed no test
+result until the fifteen minute step timeout. The workflow had booted the device
+in the background, and `bootstatus -b` reported "Device already booted, nothing
+to do" without observing SpringBoard readiness. The restart step called shutdown
+and boot, saw the same message, and repeated the same state instead of resetting
+the simulator. A successful check on pull request 95 in run 46350295448, job
+141622032873, used the same sequence and is not evidence of a stable lifecycle.
+Status: addressed locally and pending hosted evidence. Evidence: ADR-0045 records
+the decision, the workflow proves boot completion through the simulator host
+service before one bounded attempt, the phase runner names and kills a stalled
+command, the integration test bounds and names its own phases, and a local guard
+checks the workflow and the runner. The phase deadline is read from the asset
+bundle before any tracker runs, so a packaged client does not look for a
+workspace separator file. A later hosted attempt hung while listing every
+simulator device after `boot`, so the readiness gate reports the last output if
+it expires. A second hosted attempt, run 46392062051 job 141756691769, timed out
+because `launchctl print system` never lists SpringBoard on the hosted simulator.
+A third hosted attempt, run 46403542273 job 141795888212, failed because
+`simctl spawn` launched the simulator runtime's `/bin/sh` and dyld loaded an
+incompatible `libSystem`. A fourth attempt, run 46409782684 job 141817389476,
+failed the same way with `/bin/launchctl` executed directly inside the device. A
+fifth attempt, run 46414574595 job 141833862474, hung on `simctl listapps` for
+the whole readiness window because the device services were not answering yet.
+The gate now calls `simctl bootstatus` with the device identifier after a
+synchronous boot and starts no host binary in the runtime. R86 forbids a timeout
+extension, a fixed sleep or a rerun as closure.
+
+## P44 — Hosted Android dependency resolution was rate limited
+
+The Android application acceptance job on pull request 87 failed in run
+46392440448, job 141757976529. Gradle could not resolve
+`org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20` because Maven Central
+returned HTTP 429, so the Flutter plugin loader failed and `assembleDebug`
+stopped before acceptance began. The Android binary build job on the same commit
+succeeded later, and the Android files in the pull request were unchanged, so
+the failure was transient external rate limiting rather than a client defect.
+Status: addressed locally and pending hosted evidence. Evidence: R87 and ADR-0046
+record the root-cause fix, the shared setup action restores and saves a Gradle
+dependency cache for both Android jobs, and a bounded retry with an increasing
+delay covers only the dependency-backed build. The first hosted check after that
+change, run 46401050862 job 141787313694, failed before the build because the
+emulator runner split the multiline retry loop into separate shell commands. The
+loop now lives in a standalone POSIX script invoked as one command. This entry
+closes only when a hosted Android application acceptance check finishes green
+after S42.

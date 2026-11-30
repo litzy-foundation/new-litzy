@@ -896,7 +896,35 @@ OAuth metadata slice. Open the thread-branching PR as #90 with head
 therefore uses PR #90 and the head `pr/90-thread-branches`; the stacked base and
 all other requirements remain unchanged. This supersedes only the number and
 head in R83 and R84, and P47 records all three collisions. After the stacked slices merged, the branch is rebased onto `main`; the original base remains part of the recorded directive.
+## R86 — Deterministic hosted iOS acceptance
 
+The maintainer stated: "Do not fix this by extending timeouts or relying on
+reruns." The hosted iOS acceptance instability is corrected where it originates:
+the simulator lifecycle, the readiness check and the missing phase signal. A
+hosted acceptance job observes boot completion through the simulator host
+service before it launches the application, without starting a host binary inside
+the simulator runtime, runs one bounded attempt, and names the phase that failed
+when a command stalls. The maintainer also asked to "Remove the
+ineffective restart hack if a proper fix makes it unnecessary", so a retry that
+shuts down and boots a device without proving the new state is not accepted as a
+fix. Extending a step budget, trusting a fixed sleep or treating a green rerun as
+evidence does not close the defect. This supersedes the timeout-budget explanation
+in S31 and P41 but keeps R74 and R16 in force. S41 records the slice, P43 holds
+the new defect, and ADR-0045 records the lifecycle decision.
+
+## R87 — Cached and bounded hosted dependency resolution
+
+The maintainer asked that failing hosted jobs be corrected at their source for
+every pull request. The Android application acceptance job failed because
+fresh Gradle dependency resolution in many concurrent runners received HTTP 429
+responses from Maven Central, and the Flutter retry repeated the same request
+after only a short wait. Hosted Android jobs therefore restore and save a Gradle
+dependency cache and retry a dependency-backed build with a bounded, increasing
+delay. A retry applies only to the build command that resolves dependencies; it
+never hides a failing test, assertion, format check or analysis result. Extending
+an acceptance timeout or accepting a rerun as closure does not satisfy this
+requirement. ADR-0046 records the continuous-integration decision, S42 tracks
+the slice, and P44 holds the hosted failure until a green Android check exists.
 ## Open questions
 
 | # | Question | Status |

@@ -114,6 +114,7 @@ audits:
       - [app, requests, list_accounts]
       - [app, requests, discover_account]
       - [app, requests, connect_account]
+      - [app, requests, acceptance_phase]
       - [app, error_codes, unexpected_response]
       - [app, error_codes, profile_open_failed]
       - [app, error_codes, transport_timeout]
@@ -138,6 +139,34 @@ audits:
       - packages/app/lib/src/setup_controller.dart
       - packages/app/binary_test/gui_binary_test.dart
       - packages/cli/lib/src/command_runner.dart
+  - kind: text
+    keys:
+      - [app, acceptance_phases, acceptance_directory]
+      - [app, acceptance_phases, binding]
+      - [app, acceptance_phases, startup_resources]
+      - [app, acceptance_phases, asset_bundle]
+      - [app, acceptance_phases, seed_profile]
+      - [app, acceptance_phases, engine_start]
+      - [app, acceptance_phases, profile_open]
+      - [app, acceptance_phases, transfer]
+      - [app, acceptance_phases, settings]
+      - [app, acceptance_phases, widget_load]
+      - [app, acceptance_phases, teardown]
+      - [app, acceptance_status, starting]
+      - [app, acceptance_status, completed]
+      - [app, acceptance_status, failed]
+    sources:
+      - packages/app/lib/main.dart
+      - packages/app/lib/src/acceptance_phase_tracker.dart
+      - packages/app/lib/src/app_acceptance_phases.dart
+      - packages/app/integration_test/app_acceptance_test.dart
+  - kind: integer
+    keys:
+      - [app, acceptance_timeout_ms]
+    sources:
+      - packages/app/lib/main.dart
+      - packages/app/lib/src/acceptance_phase_tracker.dart
+      - packages/app/integration_test/app_acceptance_test.dart
   - kind: integer
     keys:
       - [status, nntp_group]

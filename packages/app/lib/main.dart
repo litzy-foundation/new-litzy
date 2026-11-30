@@ -20,22 +20,33 @@ Future<void> main() async {
   final reporter = AcceptanceReporter(
     environment[AppEnvironmentKeys.acceptance] == AppEnvironmentKeys.enabled,
   );
+  WidgetsFlutterBinding.ensureInitialized();
+  final deadline = await AppAcceptanceLimits.load();
+  final phases = AcceptancePhaseTracker(reporter, deadline);
   try {
-    WidgetsFlutterBinding.ensureInitialized();
-    final startup = await AppStartupResources.load();
-    bundle = await AppBundle.load();
+    final startup = await phases.run(
+      AppAcceptancePhases.startupResources,
+      AppStartupResources.load,
+    );
+    bundle = await phases.run(AppAcceptancePhases.assetBundle, AppBundle.load);
     final profilePath =
         environment[AppEnvironmentKeys.profilePath] ??
         await resolveProfilePath(bundle.profile.databasePath);
-    final started = await EngineClient.start(
-      sqlResources: startup.sqlResources,
-      separatorSource: startup.separatorSource,
-      transferSource: startup.transferSource,
+    final started = await phases.run(
+      AppAcceptancePhases.engineStart,
+      () => EngineClient.start(
+        sqlResources: startup.sqlResources,
+        separatorSource: startup.separatorSource,
+        transferSource: startup.transferSource,
+      ),
     );
     engine = started;
     engineStarted = true;
-    final opened = await started.send(
-      OpenProfileRequest(AppRequestKeys.openProfile, profilePath),
+    final opened = await phases.run(
+      AppAcceptancePhases.profileOpen,
+      () => started.send(
+        OpenProfileRequest(AppRequestKeys.openProfile, profilePath),
+      ),
     );
     if (opened is ErrorResponse) throw ReadingFailure(opened.code);
     if (opened is! AckResponse) {
@@ -47,7 +58,12 @@ Future<void> main() async {
     );
     final acceptanceTrigger = _acceptanceTrigger(environment);
     if (acceptanceTrigger != null) {
-      reporter.reportTransfer(await transfer.run(acceptanceTrigger));
+      reporter.reportTransfer(
+        await phases.run(
+          AppAcceptancePhases.transfer,
+          () => transfer.run(acceptanceTrigger),
+        ),
+      );
     }
     if (environment[AppEnvironmentKeys.settings] ==
         AppEnvironmentKeys.enabled) {
@@ -56,9 +72,11 @@ Future<void> main() async {
         sources: EngineSourceSource(started),
         messages: bundle.messages,
       );
-      await settings.refresh(
-        channelCount: (await EngineReadingSource(started).channels()).length,
-      );
+      await phases.run(AppAcceptancePhases.settings, () async {
+        await settings.refresh(
+          channelCount: (await EngineReadingSource(started).channels()).length,
+        );
+      });
       reporter.reportSettings(
         settings.state.value,
         bundle.theme.styleName,
@@ -85,7 +103,9 @@ Future<void> main() async {
     );
   } on Object catch (error) {
     reporter.reportFailure(error);
-    if (engineStarted) await engine.close();
+    if (engineStarted) {
+      await phases.run(AppAcceptancePhases.teardown, engine.close);
+    }
     throw mapReadingFailure(error);
   }
 }

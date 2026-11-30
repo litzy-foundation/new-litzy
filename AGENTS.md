@@ -220,6 +220,14 @@ versioned file or a `.env` file.
 73. Opt-in XOAUTH2 transport (R80): IMAP uses XOAUTH2 only when a discovered
     endpoint declares OAuth bearer; RFC LOGIN stays the default, no secret is
     logged and no front-end flow is added.
+77. Deterministic hosted iOS acceptance (R86): fix instability at the
+    simulator lifecycle, prove boot completion through the simulator host
+    service, bound each phase with a named failure and remove restart hacks.
+    Extending timeouts or relying on reruns is not a fix; S41 and P43 track the
+    work.
+78. Cached hosted dependency resolution (R87): Android jobs restore and save a
+    Gradle dependency cache and retry only dependency-backed builds with a
+    bounded delay; test and assertion failures are never retried.
 79. Branch-aware threading (R82): subtree reads return depth-first pre-order
     with a bounded, cycle-safe recursive query and declarative traversal keys;
     the GUI adds local branch guides and collapse without changing reading state.

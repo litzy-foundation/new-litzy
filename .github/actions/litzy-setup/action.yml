@@ -7,11 +7,19 @@ inputs:
     description: Install the native libraries needed to build and launch binaries on Linux.
     required: false
     default: 'false'
+  gradle-cache:
+    description: Restore and save the Gradle dependency cache for Android jobs.
+    required: false
+    default: 'false'
 
 runs:
   using: composite
   steps:
     - uses: jdx/mise-action@v2
+
+    - name: Restore and save the Gradle dependency cache
+      if: inputs['gradle-cache'] == 'true'
+      uses: gradle/actions/setup-gradle@v4
 
     - name: Install Linux acceptance dependencies
       if: inputs.linux-dependencies == 'true'

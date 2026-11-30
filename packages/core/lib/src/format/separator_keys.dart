@@ -1997,6 +1997,117 @@ final class SeparatorKeys {
     'connect_account',
   ];
 
+  /// Key of a named acceptance phase in compiled-client output.
+  static const List<String> appRequestAcceptancePhase = <String>[
+    'app',
+    'requests',
+    'acceptance_phase',
+  ];
+
+  /// Name of the acceptance directory phase.
+  static const List<String> appAcceptancePhaseAcceptanceDirectory = <String>[
+    'app',
+    'acceptance_phases',
+    'acceptance_directory',
+  ];
+
+  /// Name of the widget binding phase.
+  static const List<String> appAcceptancePhaseBinding = <String>[
+    'app',
+    'acceptance_phases',
+    'binding',
+  ];
+
+  /// Name of the startup resource phase.
+  static const List<String> appAcceptancePhaseStartupResources = <String>[
+    'app',
+    'acceptance_phases',
+    'startup_resources',
+  ];
+
+  /// Name of the asset bundle phase.
+  static const List<String> appAcceptancePhaseAssetBundle = <String>[
+    'app',
+    'acceptance_phases',
+    'asset_bundle',
+  ];
+
+  /// Name of the profile seeding phase.
+  static const List<String> appAcceptancePhaseSeedProfile = <String>[
+    'app',
+    'acceptance_phases',
+    'seed_profile',
+  ];
+
+  /// Name of the engine start phase.
+  static const List<String> appAcceptancePhaseEngineStart = <String>[
+    'app',
+    'acceptance_phases',
+    'engine_start',
+  ];
+
+  /// Name of the profile open phase.
+  static const List<String> appAcceptancePhaseProfileOpen = <String>[
+    'app',
+    'acceptance_phases',
+    'profile_open',
+  ];
+
+  /// Name of the declarative transfer phase.
+  static const List<String> appAcceptancePhaseTransfer = <String>[
+    'app',
+    'acceptance_phases',
+    'transfer',
+  ];
+
+  /// Name of the settings baseline phase.
+  static const List<String> appAcceptancePhaseSettings = <String>[
+    'app',
+    'acceptance_phases',
+    'settings',
+  ];
+
+  /// Name of the widget loading phase.
+  static const List<String> appAcceptancePhaseWidgetLoad = <String>[
+    'app',
+    'acceptance_phases',
+    'widget_load',
+  ];
+
+  /// Name of the teardown phase.
+  static const List<String> appAcceptancePhaseTeardown = <String>[
+    'app',
+    'acceptance_phases',
+    'teardown',
+  ];
+
+  /// Status written when an acceptance phase starts.
+  static const List<String> appAcceptanceStatusStarting = <String>[
+    'app',
+    'acceptance_status',
+    'starting',
+  ];
+
+  /// Status written when an acceptance phase completes.
+  static const List<String> appAcceptanceStatusCompleted = <String>[
+    'app',
+    'acceptance_status',
+    'completed',
+  ];
+
+  /// Status written when an acceptance phase fails.
+  static const List<String> appAcceptanceStatusFailed = <String>[
+    'app',
+    'acceptance_status',
+    'failed',
+  ];
+
+  /// Deadline applied to one compiled-client acceptance phase.
+  static const List<String> appAcceptanceTimeout = <String>[
+    'app',
+    'acceptance_timeout_ms',
+  ];
+
   /// Code for an unexpected response type.
   static const List<String> appErrorUnexpectedResponse = <String>[
     'app',

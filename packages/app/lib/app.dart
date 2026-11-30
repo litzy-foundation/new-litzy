@@ -5,9 +5,12 @@
 /// messages themselves, as required by R13 and ADR-0022.
 library;
 
+export 'src/acceptance_phase_tracker.dart';
 export 'src/acceptance_reporter.dart';
 export 'src/account_source.dart';
 export 'src/account_source_exception.dart';
+export 'src/app_acceptance_limits.dart';
+export 'src/app_acceptance_phases.dart';
 export 'src/app_asset_keys.dart';
 export 'src/app_bundle.dart';
 export 'src/app_environment_keys.dart';

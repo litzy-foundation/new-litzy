@@ -374,6 +374,24 @@ app:
     list_accounts: 'app.list-accounts'
     discover_account: 'app.discover-account'
     connect_account: 'app.connect-account'
+    acceptance_phase: 'app.acceptance-phase'
+  acceptance_phases:
+    acceptance_directory: acceptance-directory
+    binding: binding
+    startup_resources: startup-resources
+    asset_bundle: asset-bundle
+    seed_profile: seed-profile
+    engine_start: engine-start
+    profile_open: profile-open
+    transfer: transfer
+    settings: settings
+    widget_load: widget-load
+    teardown: teardown
+  acceptance_status:
+    starting: starting
+    completed: completed
+    failed: failed
+  acceptance_timeout_ms: 30000
   error_codes:
     unexpected_response: 'unexpected_response'
     profile_open_failed: 'profile_open_failed'

@@ -308,11 +308,12 @@ The maintainer stated: "quali sono i milestone per la prossima versione ? defini
 ## S31 — iOS acceptance timeout at the source
 
 The hosted iOS application acceptance step timed out after eight minutes while
-Xcode rebuilt the simulator app, and the retry timed out as well. The root cause
-was the step budget rather than a failed assertion. Status: implemented in this
-slice. Evidence: the acceptance step budget is fifteen minutes, the job budget
-is forty-five minutes, P41 records the failure and closure evidence, and R74
-records the root-cause rule.
+Xcode rebuilt the simulator app, and the retry timed out as well. The budget was
+enlarged to fifteen minutes for the step and forty-five minutes for the job.
+Status: superseded by S41. The later hosted failure showed that a longer budget
+does not establish simulator readiness or name a hung phase; P41 keeps the
+historical failure and P43 records the defect that the budget change did not
+fix. R86 replaces the timeout-budget explanation.
 
 ## S32 — Web target remains out of scope
 
@@ -397,10 +398,53 @@ real provider authorization land.
 The hosted iOS acceptance step built the application and then stopped before
 printing any test result. Both attempts were cancelled by the step timeout.
 The integration test started a real engine isolate for each case but never
-closed it, so the Flutter test process could not finish. Status: implemented.
-Evidence: both acceptance cases register a teardown that closes their engine,
-P42 records the hosted failure and the verification needed to close it, and
-R74 keeps the fix in the slice that owns the defect.
+closed it, so the Flutter test process could not finish. Status: implemented but
+not closed. Evidence: both acceptance cases register a teardown that closes
+their engine, and the hosted check on pull request 95 finished with two green
+assertions. Pull request 96 used those results to claim closure, but its own
+hosted iOS check failed after the same kind of stall. P42 therefore stays open
+until a green check after S41 supplies closure evidence.
+
+## S41 — Deterministic hosted iOS acceptance
+
+The hosted iOS check in pull request 96 failed in both attempts after Xcode
+finished its build. The simulator had been booted in the background, and
+`bootstatus -b` only reported that the device was already booted. The restart
+step repeated that state instead of creating a fresh one, so neither attempt
+proved that the simulator was ready to launch the application. Status:
+implemented locally and pending hosted evidence. Evidence: ADR-0045 records the
+lifecycle decision, the workflow observes device services before one bounded
+acceptance attempt, a phase runner names a stalled command and fails on its
+deadline, the integration test bounds and names its own phases, and a local
+guard checks the workflow and the runner. The phase deadline is loaded from the
+asset bundle before any tracker is created and installed, so a packaged client
+never falls back to a workspace separator file. Readiness after `shutdown` and
+`boot` is proved by the simulator host service instead of re-listing every
+simulator device, which hung for a full readiness window in the hosted attempt.
+A later hosted attempt queried the system launchd domain and timed out because
+that domain does not expose SpringBoard. Two further hosted attempts started a
+host binary inside the simulator runtime, first `/bin/sh` and then
+`/bin/launchctl`, and both failed on an incompatible `libSystem`. A later
+`simctl listapps` gate also hung while the device services were unavailable. The
+declarative gate now calls `simctl bootstatus` with the device identifier. P43
+records the defect; P42 remains
+open until the hosted iOS acceptance check is green. R86 records the maintainer's
+decision not to extend timeouts or rely on reruns.
+
+## S42 — Cached and bounded hosted dependency resolution
+
+The Android application acceptance job on pull request 87 failed while Gradle
+resolved Kotlin artifacts because Maven Central replied with HTTP 429. The
+shared setup action cached only the toolchain, so many concurrent jobs fetched
+the same artifacts through shared runner addresses, and Flutter repeated the
+failed request after a short wait. Status: implemented locally and pending
+hosted evidence. Evidence: R87 and ADR-0046 record the decision, the shared
+setup action offers an opt-in Gradle cache that both Android jobs enable, and a
+bounded retry with an increasing delay wraps only the dependency-backed build
+command. A standalone POSIX script keeps the loop intact because the emulator
+runner executes each line of its `script` input separately. The workflow guard
+checks the cache wiring, the retry declarations and the single-command invocation.
+P44 stays open until a hosted Android application acceptance check is green.
 
 ## Later work
 
