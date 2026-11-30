@@ -286,6 +286,10 @@ The maintainer stated: "per tutte le pr procedi a risolvere i job alla radice, p
 
 The maintainer stated: "e procedi tu con tutto". After the merge stack is green, the agent creates and pushes the 1.0.0 tag, verifies that the release workflow publishes artifacts for Linux, macOS, Windows, Android and iOS, deletes the former repository under R59, and records the closure evidence. Status: authorised for execution after the green stack; R75 records the directive and S23 tracks the release gate.
 
+## S30 — Compact plan for the next version
+
+The maintainer stated: "quali sono i milestone per la prossima versione ? definiscili un file md , compattando quindi la docs fatta finora". The next version is planned in `docs/next-version-milestones.md`, with a summary of the state after 1.0.0 and numbered milestones for the closeout, OAuth, the declarative audit, open decisions and reading extensions. Status: implemented in this slice. Evidence: the roadmap's `Later work` section points to the new file, R76 records the directive, and AGENTS.md summarizes it.
+
 ## S31 — iOS acceptance timeout at the source
 
 The hosted iOS application acceptance step timed out after eight minutes while
@@ -297,6 +301,8 @@ records the root-cause rule.
 
 ## Later work
 
-Maildir and mbox import, full-text search polish, remaining platform packages
-and the parked cloud option are tracked here when a slice opens. The open
-questions in `requirements.md` stay open until a decision closes them.
+Milestones for version 1.1.0 are defined in
+`docs/next-version-milestones.md`. This roadmap keeps the detailed history of
+delivered slices, while the milestone file plans the next version and points to
+the requirements, ADRs, problem register and changelog for facts that already
+have a home.

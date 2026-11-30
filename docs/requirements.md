@@ -787,6 +787,10 @@ Conventional Commit per branch, `pr/<number>-<slug>` heads, the required
 the closeout documentation pull request. No credential is passed in arguments,
 environment values, files or logs.
 
+## R76 — Milestones for the next version in one compact file
+
+The maintainer stated: "quali sono i milestone per la prossima versione ? definiscili un file md , compattando quindi la docs fatta finora". The plan for the next version lives in `docs/next-version-milestones.md`: a compact summary of the released state, numbered milestones with closure evidence, and references to the documents that own each fact. The `Later work` section of `docs/roadmap.md` points to that file instead of restating its content. Requirements, ADRs, the problem register and the changelog keep their existing homes, so this compact plan does not duplicate or delete the detailed record. S30 tracks the slice.
+
 ## Open questions
 
 | # | Question | Status |
