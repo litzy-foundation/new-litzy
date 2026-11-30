@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A declaration with a capability outside the versioned vocabulary.
+
+version: 1
+
+declarations:
+  - id: unknown-capability-source
+    kind: source
+    capabilities:
+      - read-unknown-source
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml

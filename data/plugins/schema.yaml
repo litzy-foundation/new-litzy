@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Declarative vocabulary for plugin governance. R19, R22, R57 and R72.
+
+version: 1
+
+fields:
+  version: version
+  declarations: declarations
+  identifier: id
+  kind: kind
+  capabilities: capabilities
+  trust_mode: trust_mode
+  rule_reference: rule_reference
+
+kinds:
+  source: source
+  filter: filter
+  agent: agent
+
+trust_modes:
+  local_only: local-only
+  reviewed: reviewed
+
+capabilities:
+  read_local_source: read-local-source
+  filter_threads: filter-threads
+  summarize_locally: summarize-locally
+
+forbidden_capabilities:
+  - write-messages
+  - write-blobs
+  - write-exports
+  - write-sqlite
+
+errors:
+  invalid_declaration: invalid_plugin_declaration
+  unknown_capability: unknown_plugin_capability
+  forbidden_capability: forbidden_plugin_capability
+  duplicate_declaration: duplicate_plugin_declaration

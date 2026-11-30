@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A declaration without its required identifier.
+
+version: 1
+
+declarations:
+  - kind: source
+    capabilities:
+      - read-local-source
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml

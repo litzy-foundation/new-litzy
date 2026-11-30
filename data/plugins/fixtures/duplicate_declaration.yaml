@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Two declarations claiming the same governance identifier.
+
+version: 1
+
+declarations:
+  - id: repeated-declaration
+    kind: source
+    capabilities:
+      - read-local-source
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml
+  - id: repeated-declaration
+    kind: filter
+    capabilities:
+      - filter-threads
+    trust_mode: local-only
+    rule_reference: rulesets/transfer.yaml
