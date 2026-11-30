@@ -331,12 +331,19 @@ The maintainer stated: "i valori vanno sempre in file yml fuori dal codice,
 tutto parsato, nessun valore deve essere hardcodato". R47, R51, R52 and R57
 covered user-visible text, SQL, control characters and separators, but a new
 tool could still declare option names, paths and prefixes as Dart constants.
-Status: the rule is recorded in R72 and applied to the release news tool;
-tracked in S26 until the remaining source files are audited. Evidence: ADR-0038
-records the boundary, the release tool reads its values from
-`data/format/separators.yaml`, and a guard rejects a hardcoded constant there.
-Q15 closes the boundary at language-level constants; the audit follows the
-1.0.0 tag.
+Status: open. The rule is recorded in R72 and applied to the release news tool
+and to the first post-release audit slice. Evidence: ADR-0038 records the
+boundary, the release tool reads its values from `data/format/separators.yaml`,
+and its guard rejects a hardcoded constant there. The audit slice reads the
+NNTP, IMAPS, SMTP submission and DNS ports and the access policy location
+through `SeparatorKeys`; `data/quality/declarative_audit_guard.yaml` names the
+audited values and files, and `packages/core/test/declarative_audit_guard_test.dart`
+rejects a migrated literal in those files or a missing resource value. Q15 closes the boundary at
+language-level constants. The problem stays open because the command names and
+options in the CLI, the request markers and error codes in the app, the
+protocol status codes, and the remaining limits and timeouts in the engine
+have not been audited. Test fixtures also keep local literals that are outside
+this guard's source set.
 
 ## P39 — List-specific values in SQL and live documentation
 

@@ -92,10 +92,13 @@ final class ModeCSyncService {
     final authority = pieces.first.split(
       SeparatorResources.current.text(SeparatorKeys.uriAuthoritySeparator),
     );
+    final defaultPort = SeparatorResources.current.integer(
+      SeparatorKeys.nntpDefaultPort,
+    );
     final host = authority.first;
     final port = authority.length > 1
-        ? int.tryParse(authority.last) ?? 119
-        : 119;
+        ? int.tryParse(authority.last) ?? defaultPort
+        : defaultPort;
     final newsgroup = pieces.sublist(1).join(pathSeparator);
     final client = NntpClient(host, port);
     try {

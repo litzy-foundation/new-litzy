@@ -278,7 +278,7 @@ final class AccountDiscoveryService {
         host: resources.template(SeparatorKeys.discoveryDerivedImapTemplate, {
           'domain': domain,
         }),
-        port: 993,
+        port: resources.integer(SeparatorKeys.networkImapsDefaultPort),
         transport: AccountTransport.imap,
         socketType: 'ssl',
         authentication: 'unspecified',
@@ -289,7 +289,7 @@ final class AccountDiscoveryService {
         host: resources.template(SeparatorKeys.discoveryDerivedSmtpTemplate, {
           'domain': domain,
         }),
-        port: 465,
+        port: resources.integer(SeparatorKeys.networkSmtpSubmissionDefaultPort),
         transport: AccountTransport.smtp,
         socketType: 'ssl',
         authentication: 'unspecified',

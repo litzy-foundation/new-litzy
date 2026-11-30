@@ -16,8 +16,10 @@ import 'access_policy_environment_keys.dart';
 final class AccessPolicyFile {
   const AccessPolicyFile._();
 
-  /// Repository-relative location of the policy.
-  static const String relativeLocation = 'data/access/policy.yaml';
+  /// Returns the repository-relative location of the policy.
+  static String relativeLocation() => SeparatorResources.current.text(
+    SeparatorKeys.networkAccessPolicyLocation,
+  );
 
   /// Reads and parses the policy, failing explicitly when it is missing.
   static AccessPolicy read() {
@@ -29,14 +31,14 @@ final class AccessPolicyFile {
     final override =
         Platform.environment[AccessPolicyEnvironmentKeys.policyPath];
     if (override != null && override.isNotEmpty) return File(override);
-    final parents = SeparatorResources.current.strings(
-      SeparatorKeys.resourceParents,
-    );
+    final resources = SeparatorResources.current;
+    final parents = resources.strings(SeparatorKeys.resourceParents);
+    final location = relativeLocation();
     final candidates = <File>[
       for (final parent in parents)
-        File.fromUri(Platform.script.resolve('$parent$relativeLocation')),
+        File.fromUri(Platform.script.resolve('$parent$location')),
       for (final parent in parents.sublist(0, parents.length - 1))
-        File('$parent$relativeLocation'),
+        File('$parent$location'),
     ];
     for (final candidate in candidates) {
       if (candidate.existsSync()) return candidate;

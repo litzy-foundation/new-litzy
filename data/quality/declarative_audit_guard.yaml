@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Audited behavioural values for the M3 declarative value audit.
+
+version: 1
+
+audits:
+  - key: [nntp, default_port]
+    kind: integer
+    source: packages/engine/lib/src/ingestion/catalog.dart
+  - key: [nntp, default_port]
+    kind: integer
+    source: packages/engine/lib/src/ingestion/mode_c_sync_service.dart
+  - key: [network, imaps_default_port]
+    kind: integer
+    source: packages/engine/lib/src/ingestion/imap_client.dart
+  - key: [network, imaps_default_port]
+    kind: integer
+    source: packages/engine/lib/src/access/account_discovery_service.dart
+  - key: [network, imaps_default_port]
+    kind: integer
+    source: packages/protocol/lib/src/message.dart
+  - key: [network, smtp_submission_default_port]
+    kind: integer
+    source: packages/engine/lib/src/access/account_discovery_service.dart
+  - key: [network, dns_server_port]
+    kind: integer
+    source: packages/engine/lib/src/access/udp_dns_srv_resolver.dart
+  - key: [network, access_policy_location]
+    kind: text
+    source: packages/engine/lib/src/access/access_policy_file.dart

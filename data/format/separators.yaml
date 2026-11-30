@@ -188,6 +188,12 @@ dns:
   nameserver_marker: 'nameserver'
   name_terminator_byte: 0
 
+network:
+  imaps_default_port: 993
+  smtp_submission_default_port: 465
+  dns_server_port: 53
+  access_policy_location: 'data/access/policy.yaml'
+
 purge:
   digest_record_separator: '|'
 

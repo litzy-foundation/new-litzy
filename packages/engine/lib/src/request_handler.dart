@@ -251,7 +251,7 @@ final class EngineRequestHandler {
         http:
             _httpClient ??
             const HttpDiscoveryClient(allowLoopbackPlaintextFixtures: true),
-        dns: _dnsResolver ?? const UdpDnsSrvResolver(),
+        dns: _dnsResolver ?? UdpDnsSrvResolver(),
       );
       final account = await service.discover(request.emailAddress);
       return DiscoverAccountResponse(request.id, account);

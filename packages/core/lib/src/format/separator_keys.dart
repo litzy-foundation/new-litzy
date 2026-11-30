@@ -830,6 +830,30 @@ final class SeparatorKeys {
     'name_terminator_byte',
   ];
 
+  /// Default port for implicit TLS IMAP.
+  static const List<String> networkImapsDefaultPort = <String>[
+    'network',
+    'imaps_default_port',
+  ];
+
+  /// Default port for SMTP submission over implicit TLS.
+  static const List<String> networkSmtpSubmissionDefaultPort = <String>[
+    'network',
+    'smtp_submission_default_port',
+  ];
+
+  /// Default UDP port of a DNS resolver.
+  static const List<String> networkDnsServerPort = <String>[
+    'network',
+    'dns_server_port',
+  ];
+
+  /// Workspace-relative location of the declarative access policy.
+  static const List<String> networkAccessPolicyLocation = <String>[
+    'network',
+    'access_policy_location',
+  ];
+
   /// Separator between purge digest records.
   static const List<String> purgeDigestRecordSeparator = <String>[
     'purge',
