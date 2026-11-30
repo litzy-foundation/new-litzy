@@ -254,7 +254,7 @@ final class EngineRequestHandler {
       final service = AccountDiscoveryService(
         policy: policy,
         http: http,
-        dns: _dnsResolver ?? const UdpDnsSrvResolver(),
+        dns: _dnsResolver ?? UdpDnsSrvResolver(),
         oauth: OAuthMetadataDiscoveryService(policy: policy, http: http),
       );
       final account = await service.discover(request.emailAddress);

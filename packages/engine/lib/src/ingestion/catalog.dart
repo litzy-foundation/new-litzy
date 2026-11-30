@@ -4,6 +4,7 @@ library;
 
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:protocol/protocol.dart';
 import 'package:yaml/yaml.dart';
 
@@ -50,12 +51,17 @@ final class CatalogLoader {
     }
     final nntp = protocols['nntp'];
     final inbox = protocols['public_inbox'];
+    final defaultNntpPort = SeparatorResources.current.integer(
+      SeparatorKeys.nntpDefaultPort,
+    );
     return SourceDefinition(
       id: id,
       label: value['label'] as String? ?? id,
       listId: listId,
       nntpHost: nntp is YamlMap ? nntp['host'] as String? ?? '' : '',
-      nntpPort: nntp is YamlMap ? nntp['port'] as int? ?? 119 : 119,
+      nntpPort: nntp is YamlMap
+          ? nntp['port'] as int? ?? defaultNntpPort
+          : defaultNntpPort,
       newsgroup: nntp is YamlMap ? nntp['newsgroup'] as String? ?? '' : '',
       inboxBaseUrl: inbox is YamlMap ? inbox['base_url'] as String? ?? '' : '',
     );

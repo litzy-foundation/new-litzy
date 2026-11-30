@@ -214,11 +214,11 @@ final class ThreadRequest extends LmlpRequest {
 /// The password is supplied by the front-end after it reads the operating
 /// system keychain. It crosses the in-process bus in memory only.
 final class ImapSyncRequest extends LmlpRequest {
-  /// Creates a Mode B sync request for [listId] at [host].
+  /// Creates a Mode B sync request for [listId] at [host] on [port].
   const ImapSyncRequest(
     super.id, {
     required this.host,
-    this.port = 993,
+    required this.port,
     required this.username,
     required this.password,
     required this.listId,
