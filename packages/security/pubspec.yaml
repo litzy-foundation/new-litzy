@@ -5,6 +5,11 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
+  core:
+    path: ../core
+  crypto: ^3.0.6
   ffi: ^2.1.4
+  protocol:
+    path: ../protocol
 dev_dependencies:
   test: ">=1.32.0 <1.33.0"

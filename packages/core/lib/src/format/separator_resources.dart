@@ -70,6 +70,15 @@ final class SeparatorResources {
   /// Returns the duration in seconds stored under [key].
   Duration duration(List<String> key) => Duration(seconds: integer(key));
 
+  /// Returns the boolean stored under [key].
+  bool boolean(List<String> key) {
+    final value = _value(key);
+    if (value is! bool) {
+      throw StateError('separator key $key is not a boolean');
+    }
+    return value;
+  }
+
   /// Returns the string list stored under [key].
   List<String> strings(List<String> key) {
     final value = _value(key);
