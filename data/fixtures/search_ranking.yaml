@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Ranking and snippet expectations for the FTS5 search polish tests.
+
+version: 1
+terms: 'needle'
+invalid_terms: '('
+list_id: 'git@vger.kernel.org'
+from_address: 'dev@example.invalid'
+date_epoch: 1000
+messages:
+  - id: 'ranked-more@example.invalid'
+    subject: 'ranked subject with repeats'
+    body: 'needle one two needle three four needle five six needle seven eight needle nine'
+  - id: 'ranked-less@example.invalid'
+    subject: 'ranked subject with one match'
+    body: 'needle filler'
+expected_order:
+  - 'ranked-more@example.invalid'
+  - 'ranked-less@example.invalid'

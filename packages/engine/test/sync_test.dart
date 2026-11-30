@@ -148,7 +148,9 @@ Future<void> _expectSyncedThread(EngineClient client, String requestId) async {
   final found = await client.sendRequest(
     SearchRequest(requestId, 'first body line'),
   );
-  expect((found as SearchResponse).messageIds, ['m1@example.invalid']);
+  expect((found as SearchResponse).hits.map((hit) => hit.id).toList(), [
+    'm1@example.invalid',
+  ]);
   final thread = await client.sendRequest(
     const ThreadRequest('thread', 'm1@example.invalid'),
   );
@@ -245,6 +247,9 @@ void main() {
 
     expect(response, isA<ErrorResponse>());
     expect((response as ErrorResponse).code, 'sync_failed');
-    expect((found as SearchResponse).messageIds, isEmpty);
+    expect(
+      (found as SearchResponse).hits.map((hit) => hit.id).toList(),
+      isEmpty,
+    );
   });
 }

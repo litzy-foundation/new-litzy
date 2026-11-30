@@ -42,7 +42,9 @@ void main() {
       );
       expect((ingested as IngestResponse).count, 2);
       final found = await client.sendRequest(const SearchRequest('s1', 'zstd'));
-      expect((found as SearchResponse).messageIds, ['root']);
+      expect((found as SearchResponse).hits.map((hit) => hit.id).toList(), [
+        'root',
+      ]);
       final thread = await client.sendRequest(
         const ThreadRequest('t1', 'root'),
       );
@@ -113,7 +115,7 @@ void main() {
 
       expect(response, isA<ErrorResponse>());
       expect((response as ErrorResponse).code, 'ingest_failed');
-      expect((search as SearchResponse).messageIds, isEmpty);
+      expect((search as SearchResponse).hits, isEmpty);
     },
   );
 }

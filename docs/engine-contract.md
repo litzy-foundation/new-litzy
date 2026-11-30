@@ -18,6 +18,16 @@ boundary. The message vocabulary remains a sealed union inside the engine so
 the analyzer can check every case, but a front-end calls methods rather than
 constructing framed requests.
 
+## Search results
+
+A search returns typed `SearchHit` values rather than bare identifiers. Each
+hit carries the message identifier, a numeric FTS5 `bm25()` rank and a body
+snippet. Hits are ordered by rank and then by identifier, so a repeated search
+over an unchanged profile always returns the same sequence. The snippet
+highlight markers, ellipsis and token limit come from the declarative separator
+resource, not from Dart or SQL literals. A malformed full-text query fails with
+the deterministic `search_failed` code and returns no hits.
+
 ## Local delivery
 
 `InProcessLmlpTransport` owns a `SendPort` to the peer isolate and a

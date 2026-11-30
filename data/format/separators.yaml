@@ -28,6 +28,12 @@ format:
   template_close: '}'
   key_value_separator: '='
 
+search:
+  snippet_open: '<'
+  snippet_close: '>'
+  snippet_ellipsis: '…'
+  snippet_max_tokens: 12
+
 resource:
   file: 'data/format/separators.yaml'
   parents: ['', '../', '../../', '../../../']

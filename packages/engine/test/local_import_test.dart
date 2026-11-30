@@ -132,7 +132,10 @@ From: Author <author@example.invalid>
     );
 
     expect((imported as ImportResponse).count, 2);
-    expect((found as SearchResponse).messageIds, hasLength(2));
+    expect(
+      (found as SearchResponse).hits.map((hit) => hit.id).toList(),
+      hasLength(2),
+    );
     expect((thread as ThreadResponse).messages.map((message) => message.id), [
       'm1@example.invalid',
       'm2@example.invalid',
@@ -162,7 +165,9 @@ From: Author <author@example.invalid>
     );
 
     expect((imported as ImportResponse).count, 1);
-    expect((found as SearchResponse).messageIds, ['a@example.invalid']);
+    expect((found as SearchResponse).hits.map((hit) => hit.id).toList(), [
+      'a@example.invalid',
+    ]);
   });
 
   test('a repeated import does not duplicate messages', () async {
@@ -236,6 +241,9 @@ From: Author <author@example.invalid>
         'invalid_mail',
       ),
     );
-    expect((found as SearchResponse).messageIds, isEmpty);
+    expect(
+      (found as SearchResponse).hits.map((hit) => hit.id).toList(),
+      isEmpty,
+    );
   });
 }

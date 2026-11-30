@@ -4,6 +4,7 @@ library;
 
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:test/test.dart';
 
 import 'cli_binary_support.dart';
@@ -26,10 +27,12 @@ void main() {
     final channels = await run(['channels']);
     final listed = await run(['list']);
     final shown = await run(['show', 'm1@example.invalid']);
+    final searched = await run(['search', 'first body line']);
 
     expect(channels.exitCode, 0, reason: channels.stderr as String);
     expect(listed.exitCode, 0, reason: listed.stderr as String);
     expect(shown.exitCode, 0, reason: shown.stderr as String);
+    expect(searched.exitCode, 0, reason: searched.stderr as String);
     final channel =
         CliBinarySupport.jsonList(channels.stdout, 'channels').single
             as Map<String, Object?>;
@@ -40,6 +43,20 @@ void main() {
     expect(summary['messageCount'], 2);
     final messages = CliBinarySupport.jsonList(shown.stdout, 'messages');
     expect(messages, hasLength(2));
+    final hits = CliBinarySupport.jsonList(searched.stdout, 'hits');
+    expect(hits, hasLength(1));
+    final hit = hits.single as Map<String, Object?>;
+    expect(hit['id'], 'm1@example.invalid');
+    expect(hit['rank'], isA<num>());
+    final resources = SeparatorResources.current;
+    expect(
+      hit['snippet'],
+      contains(resources.text(SeparatorKeys.searchSnippetOpen)),
+    );
+    expect(
+      hit['snippet'],
+      contains(resources.text(SeparatorKeys.searchSnippetClose)),
+    );
   });
 
   test('the compiled CLI binary exports a verified thread', () async {

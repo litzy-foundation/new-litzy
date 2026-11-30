@@ -231,7 +231,7 @@ void main() {
     expect((first as SyncResponse).count, 2);
     expect((second as SyncResponse).count, 0);
     expect((third as SyncResponse).count, 1);
-    expect((found as SearchResponse).messageIds, hasLength(3));
+    expect((found as SearchResponse).hits, hasLength(3));
   });
 
   test('a public-inbox cursor skips threads already fetched', () async {

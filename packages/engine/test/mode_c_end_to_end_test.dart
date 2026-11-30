@@ -183,7 +183,10 @@ void main() {
       harness.database.subtree('m1@example.invalid').map((record) => record.id),
       ['m1@example.invalid', 'm2@example.invalid'],
     );
-    expect(harness.database.search('first body line'), ['m1@example.invalid']);
+    expect(
+      harness.database.search('first body line').map((hit) => hit.id).toList(),
+      ['m1@example.invalid'],
+    );
     final root = harness.database.subtree('m1@example.invalid').first;
     expect(harness.blobs.verify(root.checksum), isTrue);
     expect(harness.database.channelOf('git'), channel);
