@@ -349,10 +349,10 @@ both front-ends and XOAUTH2 land, and R55 keeps password access first.
 The hosted iOS acceptance step built the application and then stopped before
 printing any test result. Both attempts were cancelled by the step timeout.
 The integration test started a real engine isolate for each case but never
-closed it, so the Flutter test process could not finish. Status: implemented.
+closed it, so the Flutter test process could not finish. Status: closed.
 Evidence: both acceptance cases register a teardown that closes their engine,
-P42 records the hosted failure and the verification needed to close it, and
-R74 keeps the fix in the slice that owns the defect.
+the hosted iOS acceptance check passed on pull request #95, P42 records the
+failure and its closure, and R74 keeps the fix in the slice that owns the defect.
 
 ## Later work
 

@@ -384,6 +384,6 @@ and then produced no test output. Both the first attempt and the retry reached
 the fifteen minute step timeout. The cause is not the Xcode rebuild addressed
 by P41: the integration test opens a real engine isolate in each case and never
 closes it, so the Flutter test runner cannot finish. R74 requires the defect to
-be fixed at its source. Status: addressed in S40. Evidence: each acceptance
-case now registers a teardown that closes its engine isolate. The problem closes
-only when the hosted iOS acceptance check finishes with green assertions.
+be fixed at its source. Status: closed by S40. Evidence: each acceptance case
+registers a teardown that closes its engine isolate, and the hosted iOS
+application acceptance check on pull request #95 finished green.
