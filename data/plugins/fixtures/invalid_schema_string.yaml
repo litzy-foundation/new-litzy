@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# A plugin governance schema with a non-string forbidden capability.
+
+version: 1
+
+forbidden_capabilities:
+  - 1

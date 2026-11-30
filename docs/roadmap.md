@@ -212,8 +212,16 @@ Historical scope, superseded by S11.
 
 ## S7 — Plugins and local agent
 
-Open: restore the typed plugin surface for sources and filters, then the local
-summarizer behind the same boundary, under R19 and R22.
+Decision: sources, filters and local agents share one versioned, typed
+governance surface. This slice prepared immutable protocol declarations, a
+declarative catalogue under `data/plugins`, a typed loader that rejects missing
+fields, unknown capabilities and forbidden write capabilities, and a read-only
+engine registry with capability, duplicate and no-write tests. Fixtures now also
+cover unknown kinds and trust modes, unsupported versions, malformed entries,
+empty capability values and malformed schema resources. The registry
+never writes messages, blobs, exports or SQLite outside the verified services.
+Status: governance ready in pull request #87; plugin execution and the local
+summarizer remain out of scope. Evidence: R19, R22, R48, ADR-0011, ADR-0033.
 
 ## S8 — Outbound and export
 
