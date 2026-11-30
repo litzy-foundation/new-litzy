@@ -350,6 +350,21 @@ untouched. Evidence: ADR-0041 records the decision, `data/format/separators.yaml
 holds every path and field name, P24 stays open until dynamic registration,
 both front-ends and XOAUTH2 land, and R55 keeps password access first.
 
+## S36 — Branch-aware thread ordering and GUI affordances
+
+Decision: a bounded recursive subtree read returns true depth-first pre-order
+through a transient traversal key built from named separator and format values,
+and the GUI adds a declarative branch guide with local collapse. The flat
+`ThreadResponse` API stays unchanged. Status: implemented on branch
+`pr/90-thread-branches`, opened as PR #90 after earlier pull request numbers
+were taken by other slices. Engine tests cover contiguous siblings, the depth
+bound, cyclic and broken parent links; widget tests cover guide rendering,
+collapse and unchanged reading state. The full local suite, including the
+compiled Linux GUI and CLI binaries, is green after the transient timeout
+recorded in P48. Hosted CI will provide the macOS, Windows, Android and iOS
+binary evidence that this workstation cannot produce, recorded in P46. Evidence:
+R82 through R85, ADR-0005 and the targeted and full test runs.
+
 ## S37 — Provider-agnostic OAuth dynamic registration
 
 RFC 7591 lets a client obtain an identifier from the registration endpoint

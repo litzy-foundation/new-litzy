@@ -220,6 +220,13 @@ versioned file or a `.env` file.
 73. Opt-in XOAUTH2 transport (R80): IMAP uses XOAUTH2 only when a discovered
     endpoint declares OAuth bearer; RFC LOGIN stays the default, no secret is
     logged and no front-end flow is added.
+79. Branch-aware threading (R82): subtree reads return depth-first pre-order
+    with a bounded, cycle-safe recursive query and declarative traversal keys;
+    the GUI adds local branch guides and collapse without changing reading state.
+80. Branch slice pull request (R83, R84 and R85, superseded by R85): the head is
+    `pr/90-thread-branches`; the slice was opened with base
+    `pr/82-settle-open-decisions` and is rebased onto `main` after the stack
+    merges because PR #86, PR #88 and PR #89 were each taken by another slice.
 
 ## Fixed operational rules
 

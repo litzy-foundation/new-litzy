@@ -28,6 +28,14 @@ void main() {
 
     expect(resources.text(SeparatorKeys.textSpace), isNotEmpty);
     expect(
+      resources.text(SeparatorKeys.threadTraversalKeySeparator),
+      isNotEmpty,
+    );
+    expect(
+      resources.text(SeparatorKeys.threadTraversalKeyTemplate),
+      isNotEmpty,
+    );
+    expect(
       resources.integer(SeparatorKeys.controlLineFeedCodeUnit),
       TextTokens.lineFeed.codeUnitAt(0),
     );

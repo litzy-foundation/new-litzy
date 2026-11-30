@@ -7,13 +7,19 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:engine/engine.dart';
 
-MessageRecord record(String id, String? parent, String subject, String body) {
+MessageRecord record(
+  String id,
+  String? parent,
+  String subject,
+  String body, {
+  int dateEpoch = 1000,
+}) {
   return MessageRecord(
     id: id,
     listId: 'git@vger.kernel.org',
     subject: subject,
     fromAddress: 'dev@example.invalid',
-    dateEpoch: 1000,
+    dateEpoch: dateEpoch,
     parentId: parent,
     threadRootId: 'root',
     body: body,
@@ -49,6 +55,68 @@ void main() {
       'root',
       'a',
     ]);
+  });
+
+  test('sibling branches are contiguous in depth-first order', () {
+    final db = LocalDatabase.inMemory();
+    addTearDown(db.close);
+    db.insertMessages([
+      record('root', null, 'series', 'cover letter', dateEpoch: 1000),
+      record('a', 'root', 'first branch', 'a', dateEpoch: 2000),
+      record('a1', 'a', 'first reply', 'a1', dateEpoch: 4000),
+      record('b', 'root', 'second branch', 'b', dateEpoch: 1500),
+      record('b1', 'b', 'second reply', 'b1', dateEpoch: 3000),
+    ]);
+
+    expect(db.subtree('root').map((message) => message.id), [
+      'root',
+      'b',
+      'b1',
+      'a',
+      'a1',
+    ]);
+  });
+
+  test('equal dates use the identifier as a deterministic tie-breaker', () {
+    final db = LocalDatabase.inMemory();
+    addTearDown(db.close);
+    db.insertMessages([
+      record('root', null, 'series', 'cover letter'),
+      record('b', 'root', 'second branch', 'b', dateEpoch: 2000),
+      record('a', 'root', 'first branch', 'a', dateEpoch: 2000),
+    ]);
+
+    expect(db.subtree('root').map((message) => message.id), ['root', 'a', 'b']);
+  });
+
+  test('the depth bound keeps sibling branches intact', () {
+    final db = LocalDatabase.inMemory();
+    addTearDown(db.close);
+    db.insertMessages([
+      record('root', null, 'series', 'cover letter', dateEpoch: 1000),
+      record('a', 'root', 'first branch', 'a', dateEpoch: 2000),
+      record('a1', 'a', 'first reply', 'a1', dateEpoch: 3000),
+      record('b', 'root', 'second branch', 'b', dateEpoch: 4000),
+    ]);
+
+    expect(db.subtree('root', maxDepth: 1).map((message) => message.id), [
+      'root',
+      'a',
+      'b',
+    ]);
+  });
+
+  test('broken and cyclic parent links cannot duplicate a reachable row', () {
+    final db = LocalDatabase.inMemory();
+    addTearDown(db.close);
+    db.insertMessages([
+      record('root', 'a', 'series', 'cover letter', dateEpoch: 1000),
+      record('a', 'root', 'first branch', 'a', dateEpoch: 2000),
+      record('b', 'root', 'second branch', 'b', dateEpoch: 3000),
+      record('orphan', 'missing', 'unreachable', 'orphan'),
+    ]);
+
+    expect(db.subtree('root').map((message) => message.id), ['root', 'a', 'b']);
   });
 
   test('full-text search finds words in bodies', () {

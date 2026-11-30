@@ -94,6 +94,18 @@ final class SeparatorKeys {
     'loopback_ipv6',
   ];
 
+  /// Separator between segments of a thread traversal key.
+  static const List<String> threadTraversalKeySeparator = <String>[
+    'thread',
+    'traversal_key_separator',
+  ];
+
+  /// Printf template for one segment of a thread traversal key.
+  static const List<String> threadTraversalKeyTemplate = <String>[
+    'thread',
+    'traversal_key_template',
+  ];
+
   /// Opening marker of a named template placeholder.
   static const List<String> formatTemplateOpen = <String>[
     'format',

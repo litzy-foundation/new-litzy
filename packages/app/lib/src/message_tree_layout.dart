@@ -33,4 +33,44 @@ final class MessageTreeLayout {
     }
     return Map.unmodifiable(depths);
   }
+
+  /// Returns identifiers that have a child in [messages].
+  Set<String> parentIdsWithChildren(List<MessageData> messages) {
+    final ids = messages.map((message) => message.id).toSet();
+    final parents = <String>{};
+    for (final message in messages) {
+      final parentId = message.parentId;
+      if (parentId != null && ids.contains(parentId)) {
+        parents.add(parentId);
+      }
+    }
+    return Set<String>.unmodifiable(parents);
+  }
+
+  /// Returns [messages] without descendants of the identifiers in [collapsed].
+  ///
+  /// A collapsed message remains visible so its branch can be expanded again.
+  List<MessageData> visibleFor(
+    List<MessageData> messages,
+    Set<String> collapsed,
+  ) {
+    final blocked = collapsed.toSet();
+    final hidden = <String>{};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final message in messages) {
+        final parentId = message.parentId;
+        if (parentId != null &&
+            blocked.contains(parentId) &&
+            blocked.add(message.id)) {
+          hidden.add(message.id);
+          changed = true;
+        }
+      }
+    }
+    return List<MessageData>.unmodifiable(
+      messages.where((message) => !hidden.contains(message.id)),
+    );
+  }
 }

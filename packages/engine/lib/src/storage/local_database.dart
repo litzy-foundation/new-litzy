@@ -438,12 +438,17 @@ final class LocalDatabase {
 
   /// Reads a whole thread in pre-order with a bounded recursive query.
   List<MessageRecord> subtree(String rootId, {int? maxDepth}) {
+    final separators = SeparatorResources.current;
     final depth =
-        maxDepth ??
-        SeparatorResources.current.integer(SeparatorKeys.engineSubtreeMaxDepth);
+        maxDepth ?? separators.integer(SeparatorKeys.engineSubtreeMaxDepth);
     final rows = _database.select(
       SqlResources.statement(SqlKeys.selectSubtree),
-      [rootId, depth],
+      [
+        separators.text(SeparatorKeys.threadTraversalKeyTemplate),
+        separators.text(SeparatorKeys.threadTraversalKeySeparator),
+        rootId,
+        depth,
+      ],
     );
     return rows.map(_toRecord).toList();
   }
