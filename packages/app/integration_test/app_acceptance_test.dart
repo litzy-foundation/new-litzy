@@ -56,20 +56,27 @@ Future<({String channelId, int topicCount})> _seedProfile(
 Future<EngineClient> _openEngine(
   String databasePath,
   AppStartupResources startup,
+  AcceptancePhaseTracker phases,
 ) async {
-  final engine = await EngineClient.start(
-    sqlResources: startup.sqlResources,
-    separatorSource: startup.separatorSource,
+  final engine = await phases.run(
+    AppAcceptancePhases.engineStart,
+    () => EngineClient.start(
+      sqlResources: startup.sqlResources,
+      separatorSource: startup.separatorSource,
+    ),
   );
-  final opened = await engine.send(
-    OpenProfileRequest(AppRequestKeys.openProfile, databasePath),
+  final opened = await phases.run(
+    AppAcceptancePhases.profileOpen,
+    () => engine.send(
+      OpenProfileRequest(AppRequestKeys.openProfile, databasePath),
+    ),
   );
   if (opened is ErrorResponse) {
-    await engine.close();
+    await phases.run(AppAcceptancePhases.teardown, engine.close);
     throw StateError('${opened.code}: ${opened.message}');
   }
   if (opened is! AckResponse) {
-    await engine.close();
+    await phases.run(AppAcceptancePhases.teardown, engine.close);
     throw StateError(AppRequestKeys.unexpectedResponse);
   }
   return engine;
@@ -77,36 +84,59 @@ Future<EngineClient> _openEngine(
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const reporter = AcceptanceReporter(true);
 
   testWidgets('the compiled mobile client loads a real Git profile', (
     tester,
   ) async {
-    final startup = await AppStartupResources.load();
-    final directory = await _acceptanceDirectory();
-    addTearDown(() => directory.deleteSync(recursive: true));
-    final profile = await _seedProfile(directory);
-    final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
-    final engine = await _openEngine(databasePath, startup);
-    addTearDown(() => engine.close());
-    final loaded = Completer<ReadingState>();
-    final bundle = await AppBundle.load();
-
-    await tester.pumpWidget(
-      LitzyApp(
-        engine: engine,
-        source: EngineReadingSource(engine),
-        bundle: bundle,
-        onLoaded: (state) => loaded.complete(state),
-      ),
+    final deadline = await AppAcceptanceLimits.load();
+    final phases = AcceptancePhaseTracker(reporter, deadline);
+    final directory = await phases.run(
+      AppAcceptancePhases.acceptanceDirectory,
+      _acceptanceDirectory,
     );
-    final state =
-        await tester.runAsync(
-          () => loaded.future.timeout(const Duration(seconds: 30)),
-        ) ??
-        (throw StateError(
-          'the compiled client did not publish a loaded state',
-        ));
-    await tester.pumpAndSettle();
+    addTearDown(
+      () => phases.run(AppAcceptancePhases.teardown, () async {
+        directory.deleteSync(recursive: true);
+      }),
+    );
+    final startup = await phases.run(
+      AppAcceptancePhases.startupResources,
+      AppStartupResources.load,
+    );
+    final profile = await phases.run(
+      AppAcceptancePhases.seedProfile,
+      () => _seedProfile(directory),
+    );
+    final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
+    final engine = await _openEngine(databasePath, startup, phases);
+    addTearDown(() => phases.run(AppAcceptancePhases.teardown, engine.close));
+    final loaded = Completer<ReadingState>();
+    final bundle = await phases.run(
+      AppAcceptancePhases.assetBundle,
+      AppBundle.load,
+    );
+
+    final state = await phases.run<ReadingState>(
+      AppAcceptancePhases.widgetLoad,
+      () async {
+        await tester.pumpWidget(
+          LitzyApp(
+            engine: engine,
+            source: EngineReadingSource(engine),
+            bundle: bundle,
+            onLoaded: (value) => loaded.complete(value),
+          ),
+        );
+        final value =
+            await tester.runAsync(() => loaded.future.timeout(deadline)) ??
+            (throw StateError(
+              'the compiled client did not publish a loaded state',
+            ));
+        await tester.pumpAndSettle();
+        return value;
+      },
+    );
 
     expect(
       state.channels.map((channel) => channel.id),
@@ -119,33 +149,48 @@ void main() {
   testWidgets(
     'the compiled mobile client opens account setup without an account',
     (tester) async {
-      final startup = await AppStartupResources.load();
-      final directory = await _acceptanceDirectory();
-      addTearDown(() => directory.deleteSync(recursive: true));
+      final deadline = await AppAcceptanceLimits.load();
+      final phases = AcceptancePhaseTracker(reporter, deadline);
+      final directory = await phases.run(
+        AppAcceptancePhases.acceptanceDirectory,
+        _acceptanceDirectory,
+      );
+      addTearDown(
+        () => phases.run(AppAcceptancePhases.teardown, () async {
+          directory.deleteSync(recursive: true);
+        }),
+      );
+      final startup = await phases.run(
+        AppAcceptancePhases.startupResources,
+        AppStartupResources.load,
+      );
       final databasePath = '${directory.path}${Platform.pathSeparator}litzy.db';
       LocalDatabase.open(databasePath).close();
-      final engine = await _openEngine(databasePath, startup);
-      addTearDown(() => engine.close());
+      final engine = await _openEngine(databasePath, startup, phases);
+      addTearDown(() => phases.run(AppAcceptancePhases.teardown, engine.close));
       final setup = Completer<void>();
-      final bundle = await AppBundle.load();
+      final bundle = await phases.run(
+        AppAcceptancePhases.assetBundle,
+        AppBundle.load,
+      );
 
-      await tester.pumpWidget(
-        LitzyApp(
-          engine: engine,
-          source: EngineReadingSource(engine),
-          accountSource: EngineAccountSource(engine),
-          vault: const CredentialVault(
-            store: FlutterSecureStorageStore(),
-            providers: [],
+      await phases.run<void>(AppAcceptancePhases.widgetLoad, () async {
+        await tester.pumpWidget(
+          LitzyApp(
+            engine: engine,
+            source: EngineReadingSource(engine),
+            accountSource: EngineAccountSource(engine),
+            vault: const CredentialVault(
+              store: FlutterSecureStorageStore(),
+              providers: [],
+            ),
+            bundle: bundle,
+            onSetupRequired: () => setup.complete(),
           ),
-          bundle: bundle,
-          onSetupRequired: () => setup.complete(),
-        ),
-      );
-      await tester.runAsync(
-        () => setup.future.timeout(const Duration(seconds: 30)),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.runAsync(() => setup.future.timeout(deadline));
+        await tester.pumpAndSettle();
+      });
 
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));

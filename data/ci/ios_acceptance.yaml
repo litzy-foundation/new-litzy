@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Alessio Attilio and the litzy contributors
+# Declarative settings for deterministic hosted iOS acceptance.
+
+version: 1
+
+simulator:
+  command: xcrun
+  subcommand: simctl
+  list_devices_arguments: [list, devices, available, -j]
+  shutdown_arguments: [shutdown]
+  boot_arguments: [boot]
+  readiness_arguments: [bootstatus, -b]
+  readiness_device_index: 1
+  booted_state: Booted
+  shutdown_state: Shutdown
+  udid_key: udid
+  state_key: state
+  devices_key: devices
+  availability_key: isAvailable
+
+acceptance:
+  command: flutter
+  arguments: [test, integration_test/app_acceptance_test.dart, --timeout, 5m]
+  device_option: '-d'
+  prepare_command: dart
+  prepare_arguments: [run, tool/prepare_assets.dart]
+
+readiness:
+  poll_interval_ms: 1000
+  state_timeout_ms: 60000
+  shutdown_timeout_ms: 30000
+  boot_timeout_ms: 60000
+  readiness_timeout_ms: 60000
+  phase_timeout_ms: 600000
+  termination_grace_ms: 1000
+
+phases:
+  device_state: simctl-device-state
+  shutdown: simctl-shutdown
+  shutdown_state: simctl-shutdown-state
+  boot: simctl-boot
+  boot_state: simctl-boot-state
+  readiness: device-services
+  prepare_assets: prepare-assets
+  integration_test: flutter-integration-test
+
+reporting:
+  phase_start: ios-phase-start
+  phase_complete: ios-phase-complete
+  phase_failed: ios-phase-failed
+  phase_timeout: ios-phase-timeout
+  last_output: ios-last-output
+  status_starting: starting
+  status_completed: completed
+  status_failed: failed
+  status_timed_out: timed-out
+  key_value_separator: '='
+  phase_status_separator: ':'
+  tail_lines: 20

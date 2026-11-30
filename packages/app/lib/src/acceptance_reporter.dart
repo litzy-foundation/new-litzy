@@ -74,4 +74,14 @@ final class AcceptanceReporter {
     if (!enabled) return;
     stderr.writeln(_keyValue(AppRequestKeys.failure, error));
   }
+
+  /// Reports the status of one named acceptance phase.
+  void reportPhase(String phase, String status, [Object? error]) {
+    if (!enabled) return;
+    final separator = SeparatorResources.current.text(SeparatorKeys.textColon);
+    stdout.writeln(
+      _keyValue(AppRequestKeys.acceptancePhase, '$phase$separator$status'),
+    );
+    if (error != null) reportFailure(error);
+  }
 }

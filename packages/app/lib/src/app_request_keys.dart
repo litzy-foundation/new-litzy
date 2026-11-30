@@ -94,6 +94,10 @@ final class AppRequestKeys {
   static String get connectAccount =>
       _text(SeparatorKeys.appRequestConnectAccount);
 
+  /// Key of a named acceptance phase in compiled-client output.
+  static String get acceptancePhase =>
+      _text(SeparatorKeys.appRequestAcceptancePhase);
+
   /// Code used when the engine returns an unexpected response type.
   static String get unexpectedResponse =>
       _text(SeparatorKeys.appErrorUnexpectedResponse);
