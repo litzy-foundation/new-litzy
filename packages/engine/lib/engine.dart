@@ -18,6 +18,7 @@ export 'src/access/http_discovery_client.dart';
 export 'src/access/imap_login_verifier.dart';
 export 'src/access/oauth_discovery_exception.dart';
 export 'src/access/oauth_metadata_discovery_service.dart';
+export 'src/access/http_oauth_registration_client.dart';
 export 'src/access/oauth_registration_exception.dart';
 export 'src/access/oauth_registration_http_client.dart';
 export 'src/access/oauth_registration_request_factory.dart';

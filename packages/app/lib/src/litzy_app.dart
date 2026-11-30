@@ -36,6 +36,8 @@ final class LitzyApp extends StatefulWidget {
     required this.bundle,
     this.accountSource,
     this.vault,
+    this.oauthStarter,
+    this.onOAuthStatus,
     this.sourceSource,
     this.transferSource,
     this.onLoaded,
@@ -56,6 +58,12 @@ final class LitzyApp extends StatefulWidget {
 
   /// Keychain vault used by the setup surface.
   final CredentialVault? vault;
+
+  /// Shared OAuth session used when discovery reports bearer access.
+  final OAuthFrontendStarter? oauthStarter;
+
+  /// Optional observer of the final non-secret OAuth status.
+  final void Function(OAuthFrontendStatus status)? onOAuthStatus;
 
   /// Typed list port used to add and remove user-owned mailing lists.
   final SourceSource? sourceSource;
@@ -92,6 +100,8 @@ final class _LitzyAppState extends State<LitzyApp> {
         source: widget.accountSource!,
         vault: widget.vault!,
         messages: widget.bundle.messages,
+        oauthStarter: widget.oauthStarter,
+        onOAuthStatus: widget.onOAuthStatus,
       );
       unawaited(
         widget.accountSource!

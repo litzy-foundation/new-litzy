@@ -10,7 +10,9 @@ import 'package:app/app.dart';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:security/security.dart';
 
+import '../../security/test/oauth_loopback_fixture.dart';
 import 'binary_test_environment.dart';
 
 String _keyValue(String key, Object value) {
@@ -76,6 +78,20 @@ void _createEmptyProfile(Directory directory) {
   );
   database.close();
 }
+
+String _oauthFixturePolicy(int port) =>
+    '''
+version: 1
+http_timeout_ms: 5000
+max_document_bytes: 262144
+redirect_budget: 2
+dns_timeout_ms: 3000
+allowed_imap_ports: [143, 993, $port]
+allowed_smtp_ports: [465, 587, $port]
+allow_loopback_plaintext_fixtures: true
+default_list_id: git
+loopback_fixture_http_port: $port
+''';
 
 Future<Process> _launchBinary(
   Directory root,
@@ -331,6 +347,95 @@ void main() {
         lines,
         contains(_keyValue(AppRequestKeys.settingsSync, SyncStage.idle.name)),
       );
+    } finally {
+      await subscription.cancel();
+      await _stopProcess(process);
+    }
+  });
+
+  test('the compiled GUI binary completes a loopback OAuth session', () async {
+    final root = _litzyRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-gui-oauth');
+    addTearDown(() => _deleteDirectory(directory));
+    _createEmptyProfile(directory);
+    final fixture = await OAuthLoopbackFixture.start();
+    addTearDown(fixture.close);
+    final resources = SeparatorResources.current;
+    final policy = File('${directory.path}${Platform.pathSeparator}policy.yaml')
+      ..writeAsStringSync(_oauthFixturePolicy(fixture.port));
+    final process = await _launchBinary(root, directory, <String, String>{
+      AccessPolicyEnvironmentKeys.policyPath: policy.path,
+      OAuthEnvironmentKeys.acceptanceBrowser: resources.text(
+        SeparatorKeys.oauthFrontendAcceptanceBrowserLoopback,
+      ),
+      AppEnvironmentKeys.oauthEmail: fixture.email,
+    });
+    final lines = <String>[];
+    final reported = Completer<void>();
+    final failed = Completer<void>();
+    final stderr = StringBuffer();
+    final stagePrefix = _keyValue(AppRequestKeys.oauthStage, '');
+    final failurePrefix = _keyValue(AppRequestKeys.oauthFailure, '');
+    final expectedStage = _keyValue(
+      AppRequestKeys.oauthStage,
+      resources.text(SeparatorKeys.oauthFrontendStageStored),
+    );
+    process.stderr.transform(utf8.decoder).listen(stderr.write);
+    final subscription = process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          lines.add(line);
+          if (!reported.isCompleted && line == expectedStage) {
+            reported.complete();
+          }
+          if (!failed.isCompleted && line.startsWith(failurePrefix)) {
+            failed.complete();
+          }
+        });
+    try {
+      final completed = await Future.any<bool?>(<Future<bool?>>[
+        reported.future.then((_) => true),
+        failed.future.then((_) => false),
+      ]).timeout(const Duration(seconds: 30), onTimeout: () => null);
+      if (completed != true) {
+        final status = lines
+            .where(
+              (line) =>
+                  line.startsWith(stagePrefix) ||
+                  line.startsWith(failurePrefix),
+            )
+            .join('\n');
+        fail(
+          'the GUI binary did not complete OAuth: $status ${stderr.toString()}',
+        );
+      }
+      expect(
+        lines,
+        contains(
+          _keyValue(
+            AppRequestKeys.oauthStage,
+            resources.text(SeparatorKeys.oauthFrontendStageRegistering),
+          ),
+        ),
+      );
+      expect(
+        lines,
+        contains(
+          _keyValue(
+            AppRequestKeys.oauthStage,
+            resources.text(SeparatorKeys.oauthFrontendStageAwaitingBrowser),
+          ),
+        ),
+      );
+      expect(
+        lines.where(
+          (line) => line.startsWith(_keyValue(AppRequestKeys.oauthFailure, '')),
+        ),
+        isEmpty,
+      );
+      expect(lines.join(), isNot(contains(fixture.token)));
+      expect(stderr.toString(), isNot(contains(fixture.token)));
     } finally {
       await subscription.cancel();
       await _stopProcess(process);

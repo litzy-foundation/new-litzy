@@ -1,10 +1,10 @@
 /// Copyright (c) 2026 Alessio Attilio and the litzy contributors
 /// Orchestrates account setup between the GUI and the secure ports.
 ///
-/// From one address and one obscured password the controller derives endpoints,
-/// stores the secret in the keychain, verifies the login and removes the secret
-/// when verification fails. The published state never holds password material
-/// (ADR-0025 and R55).
+/// From one address the controller derives endpoints and chooses the access
+/// flow. Password accounts use one obscured field and the keychain; accounts
+/// that publish bearer metadata use the shared OAuth session. The published
+/// state never holds password, code or token material (ADR-0025 and R55).
 library;
 
 import 'dart:async';
@@ -27,6 +27,8 @@ final class SetupController {
     required this.source,
     required this.vault,
     required this.messages,
+    this.oauthStarter,
+    this.onOAuthStatus,
   });
 
   /// Typed account operations provided by the engine.
@@ -38,6 +40,12 @@ final class SetupController {
   /// Localized text published to the setup surface.
   final AppMessages messages;
 
+  /// Optional shared OAuth session used when discovery reports bearer access.
+  final OAuthFrontendStarter? oauthStarter;
+
+  /// Optional observer of the final non-secret OAuth status.
+  final void Function(OAuthFrontendStatus status)? onOAuthStatus;
+
   /// Published snapshot of the current attempt.
   final ValueNotifier<SetupState> state = ValueNotifier(const SetupState());
 
@@ -46,10 +54,6 @@ final class SetupController {
     final address = email.trim().toLowerCase();
     if (!_validAddress(address)) {
       _fail(address, null, messages.setupInvalidAddress);
-      return;
-    }
-    if (password.isEmpty) {
-      _fail(address, null, messages.passwordRequired);
       return;
     }
     state.value = SetupState(
@@ -65,6 +69,15 @@ final class SetupController {
       return;
     } on Object {
       _fail(address, null, messages.setupError);
+      return;
+    }
+    final oauth = discovered.oauth;
+    if (oauth != null) {
+      await _oauth(address, discovered, oauth);
+      return;
+    }
+    if (password.isEmpty) {
+      _fail(address, discovered, messages.passwordRequired);
       return;
     }
     if (discovered.imap.authentication != AccountAuthentication.password ||
@@ -126,6 +139,65 @@ final class SetupController {
 
   /// Releases the published notifier.
   void dispose() => state.dispose();
+
+  Future<void> _oauth(
+    String email,
+    DiscoveredAccount discovered,
+    OAuthConfiguration configuration,
+  ) async {
+    final starter = oauthStarter;
+    if (starter == null) {
+      _fail(email, discovered, messages.oauthError);
+      return;
+    }
+    state.value = SetupState(
+      stage: SetupStage.connecting,
+      email: email,
+      discovered: discovered,
+      message: messages.oauthRegistering,
+    );
+    final status = await starter.start(configuration);
+    onOAuthStatus?.call(status);
+    state.value = SetupState(
+      stage: switch (status.stage) {
+        OAuthFrontendStage.stored => SetupStage.connected,
+        OAuthFrontendStage.cancelled ||
+        OAuthFrontendStage.failed => SetupStage.failed,
+        _ => SetupStage.connecting,
+      },
+      email: email,
+      discovered: discovered,
+      message: _oauthMessage(status),
+    );
+  }
+
+  String _oauthMessage(OAuthFrontendStatus status) => switch (status.stage) {
+    OAuthFrontendStage.registering => messages.oauthRegistering,
+    OAuthFrontendStage.awaitingBrowser => messages.oauthAwaitingBrowser,
+    OAuthFrontendStage.redeeming => messages.oauthRedeeming,
+    OAuthFrontendStage.stored => messages.oauthStored,
+    OAuthFrontendStage.cancelled => messages.oauthCancelled,
+    OAuthFrontendStage.failed => _oauthFailureMessage(status.failureCode),
+  };
+
+  String _oauthFailureMessage(String? code) {
+    final resources = SeparatorResources.current;
+    final messagesByCode = <String, String>{
+      resources.text(SeparatorKeys.oauthFrontendErrorStateMismatch):
+          messages.oauthErrorStateMismatch,
+      resources.text(SeparatorKeys.oauthFrontendErrorUnsafeRedirect):
+          messages.oauthErrorUnsafeRedirect,
+      resources.text(SeparatorKeys.oauthFrontendErrorInvalidRedirect):
+          messages.oauthErrorInvalidRedirect,
+      resources.text(SeparatorKeys.oauthFrontendErrorBrowserFailed):
+          messages.oauthErrorBrowserFailed,
+      resources.text(SeparatorKeys.oauthFrontendErrorRegistrationFailed):
+          messages.oauthErrorRegistrationFailed,
+      resources.text(SeparatorKeys.oauthErrorCodeVaultStorageFailed):
+          messages.oauthErrorStorageFailed,
+    };
+    return messagesByCode[code] ?? messages.oauthError;
+  }
 
   void _fail(String email, DiscoveredAccount? discovered, String message) {
     state.value = SetupState(

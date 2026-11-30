@@ -598,6 +598,11 @@ public-client port. ADR-0043 and R80 land the engine XOAUTH2 transport only, so
 the password-first rule, P24 and the need for both front-ends and a real
 provider authorization remain unchanged. The engine sends a bearer credential
 only when discovery declares OAuth bearer; RFC LOGIN stays the default.
+ADR-0044 records that provider-agnostic front-end sessions landed in S39 with
+one shared redirect flow for the CLI and the GUI and a keychain-backed token,
+but no real provider authorization has been exercised. The password-first rule
+and P24 remain unchanged, and an authorized OAuth-only account is still needed
+before the flow can be called closed.
 
 ## R56 — Continuous integration on every target
 
@@ -844,7 +849,9 @@ verifier and a Mode B client with XOAUTH2 when a discovered endpoint declares
 OAuth bearer, while leaving the front-ends and the real OAuth flow unchanged.
 XOAUTH2 must be opt-in from that declaration because R39 keeps RFC LOGIN as the
 default transport. No provider table, provider name, client identifier or
-versioned secret may be introduced, in line with R10, R53 and R55.
+versioned secret may be introduced, in line with R10, R53 and R55. S39 adds the
+front-end sessions that obtain a bearer token, but this requirement governs only
+the IMAP transport.
 
 The engine builds the SASL initial response from the username and the bearer
 token with named separator and marker keys from versioned data under `data/`.
@@ -858,7 +865,12 @@ R57 and R72.
 This requirement supersedes only the transport deferral in R39 and the
 XOAUTH2 item left open by ADR-0041. It does not weaken the password-first rule
 in R55, does not add an OAuth choice to the CLI or GUI and does not close P24.
-ADR-0043 records the decision and S38 tracks the implementation.
+ADR-0043 records the decision and S38 tracks the implementation. S39 adds the
+provider-agnostic front-end sessions without changing this transport boundary.
+
+## R81 — Pull request numbers come from GitHub
+
+The maintainer stated: "pull request number 93 was used and closed as a superseded XOAUTH2 pull request, so the front-end slice cannot use 93. If GitHub assigns a different number when you open the pull request, rename the local and remote head branch to `pr/<assigned-number>-oauth-frontends` before reporting, and verify `pr-guard`-style invariants: base `pr/92-oauth-registration`, exactly one commit, matching head name, no agent co-author. Do not reuse the closed number and do not modify any other worktree." A closed pull request number is never reused. The number GitHub assigns when the pull request is opened governs the head branch: the agent renames both the local and the remote head to `pr/<assigned-number>-oauth-frontends` before reporting, verifies that the base is `main` after PR #92 merged, that the branch contains exactly one commit relative to that base, that the head name matches its number and that no commit carries an agent co-author. This refines R31, R38, R62 and R63 for this slice without weakening their other rules. Work stays in the assigned worktree; no other worktree is modified.
 
 ## R82 — Deterministic branch pre-order and local collapse
 

@@ -212,12 +212,16 @@ landed in S35 and returns a provider-agnostic configuration without a provider
 table, a client identifier or a versioned secret. Dynamic registration landed
 in S37 with a public-client port, S256 PKCE and keychain storage for a secret
 returned at run time. The XOAUTH2 transport landed in S38 and is available only
-when a discovered endpoint declares OAuth bearer. Status: open, tracked in S15b
-and a known limitation of 1.0.0. Evidence: R53, R55, ADR-0025, ADR-0041 and
-ADR-0042 keep the requirement and registration boundary, and ADR-0043 and R80
-define the transport boundary. The CLI flow, the GUI flow and a real provider
-authorization remain open, so this entry stays open until an authorization flow
-reaches both front-ends.
+when a discovered endpoint declares OAuth bearer. Provider-agnostic front-end
+sessions landed in S39 with one state-bound redirect flow in the CLI and the
+GUI, a typed registration verb and a loopback redirect listener. Status: open,
+tracked in S15b and a known limitation of 1.0.0. Evidence: R53, R55, ADR-0025 and
+ADR-0041 keep the requirement and trust boundary, ADR-0042 records
+dynamic registration, and ADR-0043 and R80 define the transport boundary while
+ADR-0044 records the shared front-end flow. Compiled binaries prove the loopback
+fixture on Linux, but a real provider authorization has not been exercised. The
+entry stays open until XOAUTH2 connects an OAuth-only account through both
+front-ends with evidence that no secret reaches an argument, file or log.
 
 ## P25 — End-to-end acceptance was absent from continuous integration
 
@@ -483,3 +487,21 @@ emulator runner split the multiline retry loop into separate shell commands. The
 loop now lives in a standalone POSIX script invoked as one command. This entry
 closes only when a hosted Android application acceptance check finishes green
 after S42.
+## P49 — macOS GUI OAuth acceptance stopped without a final stage
+
+The macOS GUI acceptance check on pull request 98 failed in run 46398953084,
+job 141780103417. The compiled client published four unrelated acceptance lines
+and then waited until the test deadline without reporting that OAuth had been
+stored. The Linux and Windows GUI checks and the macOS CLI check in the same run
+finished green, so the shared OAuth flow and the loopback fixture are not the
+cause by themselves. The next hosted run, 46411947502 job 141824839150, reported
+the stages `registering`, `awaiting_browser`, `redeeming` and `failed`, followed
+by the non-secret failure code `storage_failed`. The GUI keychain adapter used
+the data protection keychain with accessibility limited to an unlocked device,
+which a non-interactive hosted session without a keychain sharing entitlement
+cannot provide. Status: open pending hosted evidence. Evidence: R16 and R74
+require the failure to be observed rather than retried or timed out more
+generously. ADR-0047 records the change to file-based keychain storage with
+after-first-unlock accessibility, and the focused test fails if that option is
+removed. A hosted run after this change must report the stored stage and finish
+green before this entry can close.

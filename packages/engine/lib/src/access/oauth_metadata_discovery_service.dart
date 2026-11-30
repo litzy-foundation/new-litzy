@@ -47,16 +47,16 @@ final class OAuthMetadataDiscoveryService {
         'the email domain is not a valid discovery host',
       );
     }
-    final origin = Uri.https(normalized);
+    final origin = _origin(normalized);
     OAuthDiscoveryException? firstFailure;
     for (final pathKey in const [
       SeparatorKeys.oauthRfc8414PathTemplate,
       SeparatorKeys.oauthOpenIdPathTemplate,
     ]) {
       final path = resources.template(pathKey, <String, Object>{
-        'path': origin.path,
+        resources.text(SeparatorKeys.oauthPathPlaceholder): origin.path,
       });
-      final uri = Uri.https(normalized, path);
+      final uri = origin.replace(path: path);
       try {
         return _parse(await _read(uri, origin));
       } on OAuthDiscoveryException catch (error) {
@@ -234,14 +234,29 @@ final class OAuthMetadataDiscoveryService {
         message,
       );
 
+  Uri _origin(String domain) {
+    if (policy.allowLoopbackPlaintextFixtures &&
+        policy.loopbackFixtureHttpPort > 0 &&
+        _isLoopback(domain)) {
+      return Uri.http('$domain:${policy.loopbackFixtureHttpPort}');
+    }
+    return Uri.https(domain);
+  }
+
+  bool _isLoopback(String host) {
+    final resources = SeparatorResources.current;
+    return host == resources.text(SeparatorKeys.textLocalhost) ||
+        host == resources.text(SeparatorKeys.textLoopbackIpv4) ||
+        host == resources.text(SeparatorKeys.textLoopbackIpv6);
+  }
+
   bool _isSecure(Uri uri) {
-    if (uri.scheme == 'https') return true;
+    if (uri.scheme ==
+        SeparatorResources.current.text(SeparatorKeys.oauthSecureScheme)) {
+      return true;
+    }
     if (!policy.allowLoopbackPlaintextFixtures) return false;
-    final host = uri.host.toLowerCase();
-    return host ==
-            SeparatorResources.current.text(SeparatorKeys.textLocalhost) ||
-        host == '127.0.0.1' ||
-        host == '::1';
+    return _isLoopback(uri.host.toLowerCase());
   }
 
   bool _isRemote(OAuthDiscoveryException error) {
