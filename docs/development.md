@@ -25,6 +25,10 @@ file for PostgreSQL, MinIO or other services is not part of this repository.
 | `dart run melos run test:core` | Run only the tests of `core` |
 | `dart run melos run test:protocol` | Run only the tests of `protocol` |
 | `dart run melos run test:engine` | Run only the tests of `engine` |
+| `dart run melos run test:security` | Run only the tests of `security` |
+| `dart run melos run test:l10n` | Run only the tests of `l10n` |
+| `dart run melos run test:cli` | Run only the tests of `cli` |
+| `dart run melos run test:app` | Run only the Flutter widget tests of `app` |
 | `dart run melos run test:binary` | Build and launch the CLI and Linux GUI binaries |
 | `dart run melos run prepare:app_assets` | Copy the standalone engine SQL files into the client bundle |
 | `dart run melos run build:gui-linux` | Build the Linux GUI binary used by acceptance |
