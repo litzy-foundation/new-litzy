@@ -960,6 +960,44 @@ cause, and no rerun, longer budget or skipped job counts as evidence. A stacked
 branch that is rebased before its merge keeps the tree of the reviewed commit,
 and every pull request keeps exactly one commit.
 
+## R89 — An unlocked keychain for the hosted macOS session
+
+The maintainer stated: "procedi" on 3 December 2026, after the plugin governance
+stack merged with P49 still open. The macOS GUI acceptance job ran the compiled
+client in a session that never unlocked a keychain, while the Linux GUI job
+starts a keyring daemon and a D-Bus session before the same test, and the write
+of the OAuth token failed with the non-secret `storage_failed` status while
+every earlier stage passed. A hosted macOS acceptance job therefore prepares a
+keychain inside its own session: an ephemeral keychain with an empty password,
+no lock timeout, unlocked, set as the default keychain and as the only user
+search list, printed through `security show-keychain-info`. The empty password
+keeps every credential out of arguments, environment values, files and logs, as
+R56 requires, and the client keeps storing secrets in the operating system
+keychain under R35 and R37. The job still runs the compiled binary once, so R74
+and R86 stay in force and no rerun, longer budget or skipped job counts as
+evidence. A local guard test in `packages/core` checks the preparation, its
+order before acceptance and the absence of a password variable. ADR-0049 records
+the decision, S48 tracks the slice, and P49 stays open until a hosted run reports
+the stored stage.
+
+## R90 — Screenshot-based iOS simulator readiness
+
+The maintainer stated: "continua, vedo due job falliti inoltre, risolvili alla
+radice e apri un pr per cil" on 3 December 2026, after the macOS keychain slice
+was opened and the iOS acceptance job still stopped in the device services phase.
+The readiness gate from ADR-0045 used `simctl bootstatus`, which stalls on the
+hosted runner without returning a line, so the failure could not be attributed
+to a named cause. The launch gate now observes a screenshot through `simctl io
+<device> screenshot -`, which returns once the simulator framebuffer is available
+and fails quickly on a half-booted device, and the job warms CoreSimulator with
+`simctl list runtimes` and `simctl list devices available -j` before it resolves
+the device identifier. The probe, its arguments and the device identifier
+position come from `data/ci/ios_acceptance.yaml`, the runner still kills the
+probe on its deadline, and no rerun, longer budget, fixed sleep or skipped job
+counts as evidence under R74 and R86. ADR-0050 records the decision, S49 tracks
+the slice, and P43 stays open until a hosted run reaches the integration test
+phase.
+
 ## Open questions
 
 | # | Question | Status |

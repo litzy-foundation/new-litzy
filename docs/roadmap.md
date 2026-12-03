@@ -557,6 +557,37 @@ red. P49 records the macOS failure code `app.oauth-failure=storage_failed`, P42
 with P43 records the iOS device services stall, and R88 records the instruction
 that allowed the merge with those entries open. Neither entry closes here.
 
+## S48 — Unlocked keychain for the hosted macOS session
+
+Four hosted logs reported `app.oauth-failure=storage_failed` after the stages
+`registering`, `awaiting_browser` and `redeeming` had passed. The compiled-binary
+acceptance test, the GUI keychain adapter and the two hosted GUI jobs were read
+against each other. The Linux job starts a keyring daemon and a D-Bus session
+before it runs the same acceptance test, and the macOS job started no keychain at
+all, so the token write failed in a session that never unlocked one. The macOS job now
+creates an ephemeral keychain with an empty password, disables its lock timeout,
+unlocks it, makes it the default keychain and the only user search list, and
+prints its settings before acceptance runs. Status: addressed locally and
+pending hosted evidence. Evidence: R89 and ADR-0049 record the decision, and the
+workflow guard test in `packages/core` fails if the preparation disappears or
+moves after acceptance. P49 closes only when a hosted macOS GUI acceptance run
+reports the stored stage.
+
+## S49 — Screenshot-based iOS simulator readiness
+
+The readiness gate from ADR-0045 used `simctl bootstatus`, which stalled on the
+hosted runner without returning a line, so the failure could not be attributed
+to a named cause. The launch gate now observes a screenshot through `simctl io
+<device> screenshot -`, which returns once the simulator framebuffer is available
+and fails quickly on a half-booted device, and the job warms CoreSimulator with
+`simctl list runtimes` and `simctl list devices available -j` before it resolves
+the device identifier. Status: addressed locally and pending hosted evidence.
+Evidence: R90 and ADR-0050 record the decision, the guard test in
+`packages/core` requires the screenshot probe and the warm-up command and still
+forbids `bootstatus` in the workflow text, and the runner still kills the probe
+on its deadline. P43 closes only when a hosted run reaches the integration test
+phase.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

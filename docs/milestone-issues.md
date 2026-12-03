@@ -469,6 +469,18 @@ The gate now calls `simctl bootstatus` with the device identifier after a
 synchronous boot and starts no host binary in the runtime. R86 forbids a timeout
 extension, a fixed sleep or a rerun as closure.
 
+The stall recurred on pull request 105 with the same empty tail, so `bootstatus`
+itself is the cause and not the boot sequence. The launch gate now observes a
+screenshot through `simctl io <device> screenshot -`, which returns once the
+simulator framebuffer is available and fails quickly on a half-booted device, and
+the job warms CoreSimulator with `simctl list runtimes` and `simctl list devices
+available -j` before it resolves the device identifier. Status: addressed locally
+and pending hosted evidence. Evidence: R90 and ADR-0050 record the decision, the
+guard test in `packages/core` requires the screenshot probe and the warm-up
+command and still forbids `bootstatus` in the workflow text, and the runner
+still kills the probe on its deadline. This entry closes only when a hosted run
+reaches the integration test phase.
+
 The stall recurred on the plugin governance stack after this change. Run
 47107479798 job 144272705376 and run 47109068313 job 144262598129 printed
 `ios-phase-start=device-services` and then `ios-phase-timeout=device-services`,
@@ -521,6 +533,23 @@ requests 101, 102 and 103 in runs 47107479798, 47109068313 and 47109198056. The
 plugin governance stack merged with the defect open under R88, so this entry
 stays open and a later slice must find the remaining cause in the compiled
 macOS client rather than in the workflow.
+
+That later slice read the compiled-binary acceptance test, the GUI keychain
+adapter and the two hosted GUI jobs against each other and found an asymmetry:
+the Linux job starts a keyring daemon and a D-Bus session before it runs the same
+test, and the macOS job started no keychain at all. With file-based storage the
+security framework adds a new item to the default keychain of the running
+session, and a macOS session that never unlocked a keychain answers with a
+failure even when the desktop reports it unlocked. The adapter already converts
+that failure to the non-secret `storage_failed` status, so the operating system
+status itself is not printed and the cause recorded here stays a hypothesis.
+Status: addressed locally and pending hosted evidence. Evidence: R89 and
+ADR-0049 record the decision, `macos-gui-e2e` creates an ephemeral keychain with
+an empty password, unlocks it in the session that runs the client, makes it the
+default keychain and the only user search list, and the workflow guard test in
+`packages/core` fails if that preparation disappears or moves after acceptance.
+This entry closes only when a hosted macOS GUI acceptance check reports the
+stored stage and finishes green.
 
 ## P50 — Plugin governance was unreachable from a front-end
 
