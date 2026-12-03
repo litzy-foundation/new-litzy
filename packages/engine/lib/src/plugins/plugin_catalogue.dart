@@ -6,12 +6,11 @@
 /// every direct write capability before a declaration reaches governance.
 library;
 
-import 'dart:io';
-
 import 'package:protocol/protocol.dart';
 import 'package:yaml/yaml.dart';
 
 import 'plugin_exception.dart';
+import 'plugin_resources.dart';
 import 'plugin_schema.dart';
 import 'plugin_schema_keys.dart';
 
@@ -38,17 +37,16 @@ final class PluginCatalogue {
     return PluginCatalogue._(declarations);
   }
 
-  /// Reads and validates the shipped plugin catalogue from the workspace.
+  /// Reads and validates the shipped plugin catalogue of this installation.
   factory PluginCatalogue.loadFromWorkspace() {
     final schema = PluginSchema.loadFromWorkspace();
-    final source = _readWorkspace(workspaceCataloguePath);
-    return PluginCatalogue.fromYaml(schema: schema, source: source);
+    return PluginCatalogue.fromYaml(
+      schema: schema,
+      source: PluginResources.catalogueSource,
+    );
   }
 
   const PluginCatalogue._(this._declarations);
-
-  /// Workspace-relative path of the shipped plugin catalogue.
-  static const String workspaceCataloguePath = 'data/plugins/catalogue.yaml';
 
   final List<PluginDeclaration> _declarations;
 
@@ -164,16 +162,4 @@ final class PluginCatalogue {
         schema.text(PluginSchemaKeys.errorInvalidDeclaration),
         message,
       );
-
-  static String _readWorkspace(String path) {
-    var directory = Directory.current;
-    while (true) {
-      final candidate = File.fromUri(directory.uri.resolve(path));
-      if (candidate.existsSync()) return candidate.readAsStringSync();
-      final parent = directory.parent;
-      if (parent.path == directory.path) break;
-      directory = parent;
-    }
-    throw StateError('$path is missing from the workspace');
-  }
 }

@@ -32,16 +32,35 @@ final class PluginGovernanceRegistry {
     return PluginGovernanceRegistry._(
       catalogue.declarations,
       schema.strings(PluginSchemaKeys.forbiddenCapabilityValues).toSet(),
+      schema
+          .valuesOf(PluginSchemaKeys.capabilityValues)
+          .where(
+            (value) => !schema
+                .strings(PluginSchemaKeys.forbiddenCapabilityValues)
+                .contains(value),
+          )
+          .map<PluginCapability>((value) => PluginCapability(value))
+          .toList(growable: false),
     );
   }
 
   const PluginGovernanceRegistry._(
     this._declarations,
     this._forbiddenCapabilities,
+    this._permittedCapabilities,
   );
 
   final List<PluginDeclaration> _declarations;
   final Set<String> _forbiddenCapabilities;
+  final List<PluginCapability> _permittedCapabilities;
+
+  /// Every validated declaration in catalogue order.
+  List<PluginDeclaration> get declarations =>
+      List<PluginDeclaration>.unmodifiable(_declarations);
+
+  /// Capabilities this installation permits after the forbidden writes.
+  List<PluginCapability> get permittedCapabilities =>
+      List<PluginCapability>.unmodifiable(_permittedCapabilities);
 
   /// Returns the granted capabilities for [identifier] in catalogue order.
   ///

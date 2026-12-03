@@ -505,3 +505,17 @@ generously. ADR-0047 records the change to file-based keychain storage with
 after-first-unlock accessibility, and the focused test fails if that option is
 removed. A hosted run after this change must report the stored stage and finish
 green before this entry can close.
+
+## P50 — Plugin governance was unreachable from a front-end
+
+The governed plugin surface existed only inside the engine: a validated
+catalogue, a schema and a read-only registry that no protocol verb, CLI command
+or screen could read, and two Dart constants named the versioned file paths. R19
+and R22 require one governance surface, and M5 lists a documented plugin contract
+as closure evidence. Status: addressed for the terminal client in S43, with the
+graphical surface open. Evidence: ADR-0048 records the decision, R72 removes the
+two path constants in favour of keys in `data/format/separators.yaml`,
+`docs/plugin-contract.md` states the contract, `plugin_governance_verb_test.dart`
+drives the real engine isolate and the typed forbidden-capability error, and the
+compiled CLI acceptance lists the surface of an installation. This entry stays
+open only for the graphical governance screen, which is a separate slice.

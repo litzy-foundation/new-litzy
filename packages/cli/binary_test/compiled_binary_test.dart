@@ -5,6 +5,7 @@ library;
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 import 'cli_binary_support.dart';
@@ -139,6 +140,39 @@ void main() {
       '${Platform.pathSeparator}local-mbox-1.mbox',
     ).readAsStringSync();
     expect(exported, contains('Message-ID: <watch1@example.invalid>'));
+  });
+
+  test('the compiled CLI binary reports the governed plugin surface', () async {
+    final root = CliBinarySupport.findRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-cli-plugins');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final executable = await CliBinarySupport.compile(root, directory);
+
+    final result = await CliBinarySupport.run(executable, root, ['plugins']);
+
+    expect(result.exitCode, 0, reason: result.stderr as String);
+    final forbidden = PluginSchema.loadFromWorkspace().strings(
+      PluginSchemaKeys.forbiddenCapabilityValues,
+    );
+    final permitted = CliBinarySupport.jsonList(
+      result.stdout,
+      'permittedCapabilities',
+    );
+    final declarations = CliBinarySupport.jsonList(
+      result.stdout,
+      'declarations',
+    );
+
+    expect(declarations, isNotEmpty);
+    expect(permitted, isNotEmpty);
+    expect(permitted, everyElement(isNot(isIn(forbidden))));
+    for (final entry in declarations) {
+      final declaration = entry! as Map<String, Object?>;
+      expect(declaration['id'], isA<String>());
+      expect(declaration['kind'], isA<String>());
+      expect(declaration['trustMode'], isA<String>());
+      expect(declaration['capabilities'], everyElement(isNot(isIn(forbidden))));
+    }
   });
 
   test(

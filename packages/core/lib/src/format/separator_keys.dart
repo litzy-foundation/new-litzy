@@ -178,6 +178,12 @@ final class SeparatorKeys {
     'path_posix_separator',
   ];
 
+  /// Name of the versioned data directory at the workspace root.
+  static const List<String> resourceDataDirectory = <String>[
+    'resource',
+    'data_directory',
+  ];
+
   /// Separator used inside asset keys.
   static const List<String> resourceAssetPathSeparator = <String>[
     'resource',
@@ -362,6 +368,24 @@ final class SeparatorKeys {
   static const List<String> transferResourceFileName = <String>[
     'transfer',
     'resource_file_name',
+  ];
+
+  /// Directory under `data` that holds the plugin governance resources.
+  static const List<String> pluginDataDirectory = <String>[
+    'plugins',
+    'data_directory',
+  ];
+
+  /// File name of the declarative plugin governance schema.
+  static const List<String> pluginSchemaFileName = <String>[
+    'plugins',
+    'schema_file_name',
+  ];
+
+  /// File name of the declarative plugin declaration catalogue.
+  static const List<String> pluginCatalogueFileName = <String>[
+    'plugins',
+    'catalogue_file_name',
   ];
 
   /// Separator inside one transfer state key.
@@ -1951,6 +1975,13 @@ final class SeparatorKeys {
     'cli',
     'commands',
     'audit',
+  ];
+
+  /// Plugin governance command name.
+  static const List<String> cliCommandPlugins = <String>[
+    'cli',
+    'commands',
+    'plugins',
   ];
 
   /// Read flag name.

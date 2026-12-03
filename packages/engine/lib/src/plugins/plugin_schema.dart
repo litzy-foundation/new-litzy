@@ -6,10 +6,9 @@
 /// named key so no behavioural literal enters Dart logic.
 library;
 
-import 'dart:io';
-
 import 'package:yaml/yaml.dart';
 
+import 'plugin_resources.dart';
 import 'plugin_schema_keys.dart';
 
 /// Immutable snapshot of `data/plugins/schema.yaml`.
@@ -23,27 +22,11 @@ final class PluginSchema {
     return PluginSchema._(parsed);
   }
 
-  /// Reads the plugin schema from the current workspace.
-  factory PluginSchema.loadFromWorkspace() {
-    var directory = Directory.current;
-    while (true) {
-      final candidate = File.fromUri(
-        directory.uri.resolve(workspaceSchemaPath),
-      );
-      if (candidate.existsSync()) {
-        return PluginSchema.fromYaml(candidate.readAsStringSync());
-      }
-      final parent = directory.parent;
-      if (parent.path == directory.path) break;
-      directory = parent;
-    }
-    throw StateError('the plugin schema is missing from the workspace');
-  }
+  /// Reads the plugin schema of this installation.
+  factory PluginSchema.loadFromWorkspace() =>
+      PluginSchema.fromYaml(PluginResources.schemaSource);
 
   const PluginSchema._(this._root);
-
-  /// Workspace-relative path of the plugin schema resource.
-  static const String workspaceSchemaPath = 'data/plugins/schema.yaml';
 
   final YamlMap _root;
 

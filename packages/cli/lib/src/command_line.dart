@@ -15,6 +15,7 @@ part 'discover_command.dart';
 part 'export_command.dart';
 part 'list_command.dart';
 part 'list_sources_command.dart';
+part 'plugins_command.dart';
 part 'remove_source_command.dart';
 part 'show_command.dart';
 part 'transfer_command.dart';
@@ -255,9 +256,11 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
     throw const CliUsageException('triage flags belong to the triage command');
   }
   final database = options[CliKeys.database];
-  if (name != CliKeys.ping &&
+  final needsProfile =
+      name != CliKeys.ping &&
       name != CliKeys.discover &&
-      (database == null || database.isEmpty)) {
+      name != CliKeys.plugins;
+  if (needsProfile && (database == null || database.isEmpty)) {
     throw CliUsageException(
       '${optionPrefix}database is required for data commands',
     );
@@ -388,6 +391,16 @@ ParsedCliCommand parseCommandLine(List<String> arguments) {
       databasePath: database,
       blobsDirectory: blobs,
       command: const ListSourcesCommand(),
+    );
+  }
+  if (name == CliKeys.plugins) {
+    if (argument != null) {
+      throw const CliUsageException('plugins takes no argument');
+    }
+    return ParsedCliCommand(
+      databasePath: database,
+      blobsDirectory: blobs,
+      command: const PluginsCommand(),
     );
   }
   if (name == CliKeys.channels) {

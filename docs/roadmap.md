@@ -484,6 +484,24 @@ runner executes each line of its `script` input separately. The workflow guard
 checks the cache wiring, the retry declarations and the single-command invocation.
 P44 stays open until a hosted Android application acceptance check is green.
 
+## S43 — Plugin governance through the engine
+
+Decision: the governed plugin surface of M5 is reachable from a front-end
+through the typed engine contract instead of engine internals. The protocol
+carries a `PluginGovernanceRequest` and a `PluginGovernanceResponse` with the
+validated declarations and the permitted capabilities, the engine builds them
+from `PluginSchema` and `PluginCatalogue` read through a new `PluginResources`
+locator, and the terminal client exposes them as `litzy plugins`. The `data`
+directory, the plugin directory and both file names became keys in
+`data/format/separators.yaml`, so the two former Dart path constants are gone.
+Status: implemented for the terminal client, with the graphical surface open.
+Evidence: ADR-0048 records the decision, `docs/plugin-contract.md` documents the
+contract, `plugin_governance_verb_test.dart` drives the real isolate for the
+accepted path and the typed error for a forbidden write capability, the CLI
+parse test covers a command that needs no profile, and the compiled CLI
+acceptance lists the surface of an installation. R19, R22 and R72 stay in
+force, and plugin execution remains outside S7.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

@@ -18,6 +18,13 @@ void main() {
     expect(parsed.command, isA<PingCommand>());
   });
 
+  test('plugins reads versioned declarations without a profile', () {
+    final parsed = parseCommandLine([CliKeys.plugins]);
+
+    expect(parsed.databasePath, isNull);
+    expect(parsed.command, isA<PluginsCommand>());
+  });
+
   test('a database path and a sync source are parsed', () {
     final resources = SeparatorResources.current;
     final blobsDirectory = resources.text(

@@ -235,6 +235,7 @@ Future<List<LmlpRequest>> _requestsOf(ParsedCliCommand parsed) async {
     AccountsCommand() => [ListAccountsRequest(id)],
     AddSourceCommand(:final definition) => [AddSourceRequest(id, definition)],
     ListSourcesCommand() => [ListSourcesRequest(id)],
+    PluginsCommand() => [PluginGovernanceRequest(id)],
     RemoveSourceCommand(:final sourceId) => [RemoveSourceRequest(id, sourceId)],
     ChannelsCommand() => [ListChannelsRequest(id)],
     ListCommand(:final channelId) => [ListThreadsRequest(id, channelId)],
@@ -381,6 +382,28 @@ CliResult _format(LmlpResponse response) => switch (response) {
     exitCode: 0,
     output: jsonEncode({'imported': imported, 'exported': exported}),
   ),
+  PluginGovernanceResponse(:final declarations, :final permittedCapabilities) =>
+    CliResult(
+      exitCode: 0,
+      output: jsonEncode({
+        'permittedCapabilities': permittedCapabilities
+            .map((capability) => capability.value)
+            .toList(),
+        'declarations': declarations
+            .map(
+              (declaration) => {
+                'id': declaration.identifier,
+                'kind': declaration.kind.value,
+                'trustMode': declaration.trustMode.value,
+                'ruleReference': declaration.ruleReference,
+                'capabilities': declaration.capabilities
+                    .map((capability) => capability.value)
+                    .toList(),
+              },
+            )
+            .toList(),
+      }),
+    ),
   TriageResponse(:final messageId, :final read, :final starred) => CliResult(
     exitCode: 0,
     output: jsonEncode({'id': messageId, 'read': read, 'starred': starred}),

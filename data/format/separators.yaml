@@ -52,6 +52,7 @@ resource:
   package_directory_name: 'packages'
   engine_package_name: 'engine'
   app_asset_directory: 'assets'
+  data_directory: 'data'
 
 theme:
   color_prefix: '#'
@@ -98,6 +99,7 @@ cli:
     connect: 'connect'
     accounts: 'accounts'
     audit: 'audit'
+    plugins: 'plugins'
   boolean_options:
     read: 'read'
     unread: 'unread'
@@ -132,6 +134,11 @@ transfer:
   export_file_name_template: '{rule}-{index}{extension}'
   resource_file_name: 'transfer.yaml'
   state_key_separator: '|'
+
+plugins:
+  data_directory: 'plugins'
+  schema_file_name: 'schema.yaml'
+  catalogue_file_name: 'catalogue.yaml'
 
 profile:
   default_blobs_folder: 'blobs'
