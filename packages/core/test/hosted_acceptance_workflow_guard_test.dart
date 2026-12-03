@@ -58,6 +58,7 @@ void main() {
       expect(job, contains('tool/ios_acceptance.dart drive'));
       expect(job, isNot(contains('nohup')));
       expect(job, isNot(contains('bootstatus')));
+      expect(job, contains('simctl list runtimes'));
       expect(job, isNot(contains('sleep ')));
       expect(job, isNot(contains('continue-on-error')));
       expect(job, isNot(contains('timeout-minutes: 15')));
@@ -101,8 +102,10 @@ void main() {
 
     expect(simulator['booted_state'], 'Booted');
     expect(simulator['shutdown_state'], 'Shutdown');
-    expect(simulator['readiness_arguments'], contains('bootstatus'));
-    expect(simulator['readiness_arguments'], contains('-b'));
+    expect(simulator['readiness_arguments'], contains('io'));
+    expect(simulator['readiness_arguments'], contains('screenshot'));
+    expect(simulator['readiness_arguments'], contains('-'));
+    expect(simulator['readiness_arguments'], isNot(contains('bootstatus')));
     expect(simulator['readiness_device_index'], 1);
     expect(simulator, isNot(contains('spawn_arguments')));
     expect(simulator, isNot(contains('launchctl_command')));

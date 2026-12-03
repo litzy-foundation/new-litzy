@@ -399,6 +399,11 @@ jobs:
       - uses: ./.github/actions/litzy-setup
       - name: Build the iOS simulator application
         run: mise exec -- flutter pub run melos run build:ios
+      - name: Warm up CoreSimulator
+        run: |
+          set -euo pipefail
+          xcrun simctl list runtimes
+          xcrun simctl list devices available -j > /dev/null
       - name: Prepare an iPhone simulator deterministically
         id: simulator
         working-directory: packages/app

@@ -469,6 +469,18 @@ The gate now calls `simctl bootstatus` with the device identifier after a
 synchronous boot and starts no host binary in the runtime. R86 forbids a timeout
 extension, a fixed sleep or a rerun as closure.
 
+The stall recurred on pull request 105 with the same empty tail, so `bootstatus`
+itself is the cause and not the boot sequence. The launch gate now observes a
+screenshot through `simctl io <device> screenshot -`, which returns once the
+simulator framebuffer is available and fails quickly on a half-booted device, and
+the job warms CoreSimulator with `simctl list runtimes` and `simctl list devices
+available -j` before it resolves the device identifier. Status: addressed locally
+and pending hosted evidence. Evidence: R90 and ADR-0050 record the decision, the
+guard test in `packages/core` requires the screenshot probe and the warm-up
+command and still forbids `bootstatus` in the workflow text, and the runner
+still kills the probe on its deadline. This entry closes only when a hosted run
+reaches the integration test phase.
+
 The stall recurred on the plugin governance stack after this change. Run
 47107479798 job 144272705376 and run 47109068313 job 144262598129 printed
 `ios-phase-start=device-services` and then `ios-phase-timeout=device-services`,

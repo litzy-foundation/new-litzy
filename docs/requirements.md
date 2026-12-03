@@ -980,6 +980,24 @@ order before acceptance and the absence of a password variable. ADR-0049 records
 the decision, S48 tracks the slice, and P49 stays open until a hosted run reports
 the stored stage.
 
+## R90 — Screenshot-based iOS simulator readiness
+
+The maintainer stated: "continua, vedo due job falliti inoltre, risolvili alla
+radice e apri un pr per cil" on 3 December 2026, after the macOS keychain slice
+was opened and the iOS acceptance job still stopped in the device services phase.
+The readiness gate from ADR-0045 used `simctl bootstatus`, which stalls on the
+hosted runner without returning a line, so the failure could not be attributed
+to a named cause. The launch gate now observes a screenshot through `simctl io
+<device> screenshot -`, which returns once the simulator framebuffer is available
+and fails quickly on a half-booted device, and the job warms CoreSimulator with
+`simctl list runtimes` and `simctl list devices available -j` before it resolves
+the device identifier. The probe, its arguments and the device identifier
+position come from `data/ci/ios_acceptance.yaml`, the runner still kills the
+probe on its deadline, and no rerun, longer budget, fixed sleep or skipped job
+counts as evidence under R74 and R86. ADR-0050 records the decision, S49 tracks
+the slice, and P43 stays open until a hosted run reaches the integration test
+phase.
+
 ## Open questions
 
 | # | Question | Status |

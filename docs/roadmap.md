@@ -573,6 +573,21 @@ workflow guard test in `packages/core` fails if the preparation disappears or
 moves after acceptance. P49 closes only when a hosted macOS GUI acceptance run
 reports the stored stage.
 
+## S49 — Screenshot-based iOS simulator readiness
+
+The readiness gate from ADR-0045 used `simctl bootstatus`, which stalled on the
+hosted runner without returning a line, so the failure could not be attributed
+to a named cause. The launch gate now observes a screenshot through `simctl io
+<device> screenshot -`, which returns once the simulator framebuffer is available
+and fails quickly on a half-booted device, and the job warms CoreSimulator with
+`simctl list runtimes` and `simctl list devices available -j` before it resolves
+the device identifier. Status: addressed locally and pending hosted evidence.
+Evidence: R90 and ADR-0050 record the decision, the guard test in
+`packages/core` requires the screenshot probe and the warm-up command and still
+forbids `bootstatus` in the workflow text, and the runner still kills the probe
+on its deadline. P43 closes only when a hosted run reaches the integration test
+phase.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

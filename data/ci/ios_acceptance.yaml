@@ -9,7 +9,7 @@ simulator:
   list_devices_arguments: [list, devices, available, -j]
   shutdown_arguments: [shutdown]
   boot_arguments: [boot]
-  readiness_arguments: [bootstatus, -b]
+  readiness_arguments: [io, screenshot, '-']
   readiness_device_index: 1
   booted_state: Booted
   shutdown_state: Shutdown
