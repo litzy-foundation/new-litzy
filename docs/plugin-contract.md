@@ -12,7 +12,10 @@ field names, kinds, trust modes, capabilities and error codes live in
 `data/plugins/schema.yaml`, and the engine reads both files through the
 separator resource rather than from a Dart constant. A packaged client installs
 the same texts before its first request, so the vocabulary cannot drift between
-a checkout and a shipped application.
+a checkout and a shipped application: it loads both files from its asset bundle
+during startup and hands them to the engine isolate through
+`EngineClient.start`, as S44 records. A checkout falls back to the workspace
+only when no text was installed.
 
 A declaration carries five values: an identifier that must be unique in the
 catalogue, a kind, a list of capabilities, a trust mode and a reference to the

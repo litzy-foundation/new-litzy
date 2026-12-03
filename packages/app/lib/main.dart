@@ -38,6 +38,8 @@ Future<void> main() async {
         sqlResources: startup.sqlResources,
         separatorSource: startup.separatorSource,
         transferSource: startup.transferSource,
+        pluginSchemaSource: startup.pluginSchemaSource,
+        pluginCatalogueSource: startup.pluginCatalogueSource,
       ),
     );
     engine = started;

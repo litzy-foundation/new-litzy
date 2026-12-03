@@ -25,6 +25,31 @@ void main() {
     expect(SchemaFile.statements(), isNotEmpty);
   });
 
+  test('startup installs the plugin resources of a packaged client', () async {
+    final startup = await AppStartupResources.load();
+    addTearDown(PluginResources.clear);
+    final previous = Directory.current;
+    final temporary = Directory.systemTemp.createTempSync('litzy_plugins_');
+    addTearDown(() {
+      Directory.current = previous;
+      temporary.deleteSync(recursive: true);
+    });
+    Directory.current = temporary;
+
+    final registry = const PluginGovernanceService().registry();
+
+    expect(startup.pluginSchemaSource, isNotEmpty);
+    expect(startup.pluginCatalogueSource, isNotEmpty);
+    expect(
+      registry.declarations.map((declaration) => declaration.identifier),
+      contains('local-feed-source'),
+    );
+    expect(
+      registry.permittedCapabilities.map((capability) => capability.value),
+      contains('read-local-source'),
+    );
+  });
+
   test(
     'startup installs separator resources before deriving asset keys',
     () async {
