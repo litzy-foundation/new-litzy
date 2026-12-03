@@ -3,10 +3,11 @@
 ///
 /// R86 forbids an iOS acceptance fix that only extends a budget or repeats an
 /// unchecked launch. R87 requires a cached and bounded Android dependency build.
-/// The guard reads the declarative settings, the workflow and the standalone
-/// Android scripts so a reintroduced background boot, split shell loop,
-/// swallowed failure or unbounded retry fails a local test before a hosted check
-/// is attempted.
+/// R89 requires an unlocked keychain in the session that runs the compiled
+/// macOS client. The guard reads the declarative settings, the workflow and the
+/// standalone Android scripts so a reintroduced background boot, split shell
+/// loop, swallowed failure, unbounded retry or missing keychain preparation
+/// fails a local test before a hosted check is attempted.
 library;
 
 import 'dart:io';
@@ -64,6 +65,32 @@ void main() {
       expect(job, isNot(contains('Repeat acceptance')));
     },
   );
+
+  test('the macOS GUI job unlocks a keychain inside its own session', () {
+    final job = workflow
+        .split('  macos-gui-e2e:')
+        .last
+        .split('  windows-cli-e2e:')
+        .first;
+    final build = job.indexOf('melos run build:gui-macos');
+    final keychain = job.indexOf('security create-keychain');
+    final acceptance = job.indexOf('melos run test:binary:gui');
+
+    expect(build, isNot(-1));
+    expect(keychain, greaterThan(build));
+    expect(acceptance, greaterThan(keychain));
+    for (final line in <String>[
+      "security create-keychain -p ''",
+      "security unlock-keychain -p ''",
+      'security default-keychain -s',
+      'security list-keychains -d user -s',
+      'security set-keychain-settings',
+    ]) {
+      expect(job, contains(line), reason: 'macOS acceptance needs $line');
+    }
+    expect(job, isNot(contains('KEYCHAIN_PASSWORD')));
+    expect(job, isNot(contains('continue-on-error')));
+  });
 
   test('the declarative settings name every readiness phase and marker', () {
     expect(settings['version'], 1);

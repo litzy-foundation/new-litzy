@@ -960,6 +960,26 @@ cause, and no rerun, longer budget or skipped job counts as evidence. A stacked
 branch that is rebased before its merge keeps the tree of the reviewed commit,
 and every pull request keeps exactly one commit.
 
+## R89 — An unlocked keychain for the hosted macOS session
+
+The maintainer stated: "procedi" on 3 December 2026, after the plugin governance
+stack merged with P49 still open. The macOS GUI acceptance job ran the compiled
+client in a session that never unlocked a keychain, while the Linux GUI job
+starts a keyring daemon and a D-Bus session before the same test, and the write
+of the OAuth token failed with the non-secret `storage_failed` status while
+every earlier stage passed. A hosted macOS acceptance job therefore prepares a
+keychain inside its own session: an ephemeral keychain with an empty password,
+no lock timeout, unlocked, set as the default keychain and as the only user
+search list, printed through `security show-keychain-info`. The empty password
+keeps every credential out of arguments, environment values, files and logs, as
+R56 requires, and the client keeps storing secrets in the operating system
+keychain under R35 and R37. The job still runs the compiled binary once, so R74
+and R86 stay in force and no rerun, longer budget or skipped job counts as
+evidence. A local guard test in `packages/core` checks the preparation, its
+order before acceptance and the absence of a password variable. ADR-0049 records
+the decision, S48 tracks the slice, and P49 stays open until a hosted run reports
+the stored stage.
+
 ## Open questions
 
 | # | Question | Status |

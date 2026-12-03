@@ -306,6 +306,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/litzy-setup
       - run: mise exec -- flutter pub run melos run build:gui-macos
+      - name: Prepare an unlocked keychain for the acceptance session
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/litzy-acceptance.keychain-db"
+          security delete-keychain "$keychain" 2>/dev/null || true
+          security create-keychain -p '' "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p '' "$keychain"
+          security default-keychain -s "$keychain"
+          security list-keychains -d user -s "$keychain"
+          security show-keychain-info "$keychain"
       - run: mise exec -- flutter pub run melos run test:binary:gui
 
   windows-cli-e2e:
