@@ -61,10 +61,18 @@ connects an account.
 reference and capabilities. The command takes no argument and needs no
 `--database` option.
 
+## The graphical client shows the surface
+
+The client reaches the same typed verb through a `PluginGovernanceSource` port.
+The read-only screen behind the `plugins` action lists every declaration with
+its kind, trust mode, rule reference and capabilities, and it lists the
+capabilities this installation permits. It offers no action, because governance
+is metadata: a front-end cannot grant or widen a capability, and every visible
+sentence comes from the Fluent catalogue. The compiled client reports the same
+surface during binary acceptance, as S45 records.
+
 ## What is not covered
 
 Plugin execution and the local summariser of R21 remain outside this contract.
-The graphical client has no plugin screen yet, so the typed verb is reachable
-from the terminal client and from tests only. Adding either is a new slice, and
-neither may widen the capabilities listed here without a decision recorded in the
-requirements and an ADR.
+Adding either is a new slice, and neither may widen the capabilities listed here
+without a decision recorded in the requirements and an ADR.

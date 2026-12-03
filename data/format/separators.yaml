@@ -444,6 +444,10 @@ app:
     discover_account: 'app.discover-account'
     connect_account: 'app.connect-account'
     acceptance_phase: 'app.acceptance-phase'
+    plugin_governance: 'app.plugin-governance'
+    plugin_declaration: 'app.plugin-declaration'
+    plugin_capability: 'app.plugin-capability'
+    plugin_declaration_count: 'app.plugin-declaration-count'
   acceptance_phases:
     acceptance_directory: acceptance-directory
     binding: binding
@@ -454,6 +458,7 @@ app:
     profile_open: profile-open
     transfer: transfer
     settings: settings
+    plugins: plugins
     widget_load: widget-load
     teardown: teardown
   acceptance_status:

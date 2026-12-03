@@ -9,6 +9,7 @@ import 'package:protocol/protocol.dart';
 import 'package:security/security.dart';
 
 import 'app_request_keys.dart';
+import 'plugin_governance_state.dart';
 import 'reading_state.dart';
 import 'settings_state.dart';
 import 'sync_status_state.dart';
@@ -62,6 +63,28 @@ final class AcceptanceReporter {
       _keyValue(AppRequestKeys.settingsChannels, state.channelCount),
     );
     stdout.writeln(_keyValue(AppRequestKeys.settingsSync, stage.name));
+  }
+
+  /// Reports the governed plugin surface read by the compiled client.
+  void reportPluginGovernance(PluginGovernanceState state) {
+    if (!enabled) return;
+    stdout.writeln(AppRequestKeys.pluginGovernance);
+    for (final declaration in state.declarations) {
+      stdout.writeln(
+        _keyValue(AppRequestKeys.pluginDeclaration, declaration.identifier),
+      );
+    }
+    for (final capability in state.permittedCapabilities) {
+      stdout.writeln(
+        _keyValue(AppRequestKeys.pluginCapability, capability.value),
+      );
+    }
+    stdout.writeln(
+      _keyValue(
+        AppRequestKeys.pluginDeclarationCount,
+        state.declarations.length,
+      ),
+    );
   }
 
   /// Reports that the client opened account setup instead of the reader.

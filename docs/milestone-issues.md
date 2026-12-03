@@ -512,10 +512,13 @@ The governed plugin surface existed only inside the engine: a validated
 catalogue, a schema and a read-only registry that no protocol verb, CLI command
 or screen could read, and two Dart constants named the versioned file paths. R19
 and R22 require one governance surface, and M5 lists a documented plugin contract
-as closure evidence. Status: addressed for the terminal client in S43, with the
-graphical surface open. Evidence: ADR-0048 records the decision, R72 removes the
-two path constants in favour of keys in `data/format/separators.yaml`,
-`docs/plugin-contract.md` states the contract, `plugin_governance_verb_test.dart`
-drives the real engine isolate and the typed forbidden-capability error, and the
-compiled CLI acceptance lists the surface of an installation. This entry stays
-open only for the graphical governance screen, which is a separate slice.
+as closure evidence. Status: closed. Evidence: ADR-0048 records the decision, R72
+removes the two path constants in favour of keys in
+`data/format/separators.yaml`, `docs/plugin-contract.md` states the contract,
+`plugin_governance_verb_test.dart` drives the real engine isolate and the typed
+forbidden-capability error, the compiled CLI acceptance lists the surface of an
+installation, S44 makes the governance resources travel with a packaged client,
+and S45 adds the read-only graphical screen behind the `plugins` action. The
+compiled Linux client now reports the same surface during binary acceptance,
+which the prior run of `gui_binary_test.dart` proves together with the three
+widget cases of `plugin_governance_screen_test.dart`.

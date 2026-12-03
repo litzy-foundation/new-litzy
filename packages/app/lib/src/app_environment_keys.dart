@@ -37,4 +37,7 @@ final class AppEnvironmentKeys {
 
   /// Reports the settings baseline from the compiled client.
   static const String settings = 'LITZY_ACCEPTANCE_SETTINGS';
+
+  /// Reports the governed plugin surface from the compiled client.
+  static const String plugins = 'LITZY_ACCEPTANCE_PLUGINS';
 }

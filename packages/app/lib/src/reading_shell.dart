@@ -21,6 +21,7 @@ final class ReadingShell extends StatelessWidget {
     required this.bundle,
     this.onManageSources,
     this.onManageTransfers,
+    this.onManagePlugins,
     required this.onManageSettings,
   });
 
@@ -35,6 +36,9 @@ final class ReadingShell extends StatelessWidget {
 
   /// Called with the shell context when the user opens local transfer.
   final void Function(BuildContext context)? onManageTransfers;
+
+  /// Called with the shell context when the user opens plugin governance.
+  final void Function(BuildContext context)? onManagePlugins;
 
   /// Called with the shell context when the user opens settings.
   final void Function(BuildContext context) onManageSettings;
@@ -60,6 +64,14 @@ final class ReadingShell extends StatelessWidget {
               onPressed: () => onManageSources!(context),
               tooltip: bundle.messages.sourcesOpenAction,
               child: const Icon(Icons.list_alt),
+            ),
+          if (onManagePlugins != null)
+            FloatingActionButton(
+              key: const Key('open.plugins'),
+              heroTag: 'plugins',
+              onPressed: () => onManagePlugins!(context),
+              tooltip: bundle.messages.pluginsOpenAction,
+              child: const Icon(Icons.extension),
             ),
           FloatingActionButton(
             key: const Key('open.settings'),
