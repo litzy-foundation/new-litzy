@@ -45,6 +45,9 @@ final class AppAcceptancePhases {
   /// Phase that reads the settings baseline.
   static String get settings => _text(SeparatorKeys.appAcceptancePhaseSettings);
 
+  /// Phase that reads the governed plugin surface.
+  static String get plugins => _text(SeparatorKeys.appAcceptancePhasePlugins);
+
   /// Phase that pumps and loads the client widget tree.
   static String get widgetLoad =>
       _text(SeparatorKeys.appAcceptancePhaseWidgetLoad);

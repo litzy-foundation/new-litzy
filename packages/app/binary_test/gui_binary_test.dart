@@ -441,4 +441,67 @@ void main() {
       await _stopProcess(process);
     }
   });
+
+  test('the compiled GUI binary reports the governed plugin surface', () async {
+    final root = _litzyRoot();
+    final directory = Directory.systemTemp.createTempSync('litzy-gui-plugins');
+    addTearDown(() => _deleteDirectory(directory));
+    _createEmptyProfile(directory);
+    final process = await _launchBinary(root, directory, <String, String>{
+      AppEnvironmentKeys.plugins: AppEnvironmentKeys.enabled,
+    });
+    final lines = <String>[];
+    final reported = Completer<void>();
+    final stderr = StringBuffer();
+    process.stderr.transform(utf8.decoder).listen(stderr.write);
+    final subscription = process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          lines.add(line);
+          if (!reported.isCompleted &&
+              line.startsWith(
+                _keyValue(AppRequestKeys.pluginDeclarationCount, ''),
+              )) {
+            reported.complete();
+          }
+        });
+    try {
+      await reported.future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () =>
+            fail('the GUI binary did not report plugin governance: $stderr'),
+      );
+      expect(lines, contains(AppRequestKeys.pluginGovernance));
+      expect(
+        lines,
+        contains(_keyValue(AppRequestKeys.pluginDeclarationCount, 3)),
+      );
+      expect(
+        lines,
+        contains(_keyValue(AppRequestKeys.pluginDeclaration, 'subject-filter')),
+      );
+      expect(
+        lines,
+        contains(
+          _keyValue(AppRequestKeys.pluginDeclaration, 'local-feed-source'),
+        ),
+      );
+      expect(
+        lines,
+        contains(
+          _keyValue(AppRequestKeys.pluginCapability, 'summarize-locally'),
+        ),
+      );
+      expect(
+        lines.where(
+          (line) => line.startsWith(_keyValue(AppRequestKeys.failure, '')),
+        ),
+        isEmpty,
+      );
+    } finally {
+      await subscription.cancel();
+      await _stopProcess(process);
+    }
+  });
 }

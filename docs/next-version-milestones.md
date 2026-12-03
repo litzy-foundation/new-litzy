@@ -97,10 +97,14 @@ Closure evidence is engine tests for search and threading, real binary
 acceptance of the reading flows on the five targets, and a documented plugin
 contract. References: R19, R22, R25, R48, S7 and ADR-0011.
 
-Status: ranking, branch ordering and the governance declarations are landed,
-and S43 now serves plugin governance through the typed engine contract with
-`docs/plugin-contract.md` as its documentation. The graphical governance screen
-is still open, so this milestone is implemented rather than closed.
+Status: ranking, branch ordering and the governance declarations are landed.
+S43 serves plugin governance through the typed engine contract with
+`docs/plugin-contract.md` as its documentation, S44 makes the governance
+resources travel with a packaged client, and S45 adds the read-only graphical
+surface, so both front-ends now reach the same verb and P50 closes. Hosted
+five-target acceptance of the reading flows remains the evidence this
+workstation cannot produce, so the milestone records implemented evidence rather
+than hosted closure.
 
 ## Documentation homes
 

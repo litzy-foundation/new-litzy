@@ -109,6 +109,15 @@ final class AppMessages {
   static const String _syncSucceeded = 'sync-succeeded';
   static const String _syncFailed = 'sync-failed';
   static const String _syncRetryAction = 'sync-retry-action';
+  static const String _pluginsTitle = 'plugins-title';
+  static const String _pluginsDescription = 'plugins-description';
+  static const String _pluginsOpenAction = 'plugins-open-action';
+  static const String _pluginsEmpty = 'plugins-empty';
+  static const String _pluginsDeclaration = 'plugins-declaration';
+  static const String _pluginsCapability = 'plugins-capability';
+  static const String _pluginsPermittedTitle = 'plugins-permitted-title';
+  static const String _pluginsPermittedEmpty = 'plugins-permitted-empty';
+  static const String _pluginsError = 'plugins-error';
 
   final FluentCatalog _catalog;
 
@@ -431,4 +440,42 @@ final class AppMessages {
 
   /// Label of the action that repeats the last sync.
   String get syncRetryAction => _catalog.message(_syncRetryAction);
+
+  /// Heading of the plugin governance surface.
+  String get pluginsTitle => _catalog.message(_pluginsTitle);
+
+  /// Explanation of the read-only plugin governance surface.
+  String get pluginsDescription => _catalog.message(_pluginsDescription);
+
+  /// Tooltip that opens plugin governance.
+  String get pluginsOpenAction => _catalog.message(_pluginsOpenAction);
+
+  /// Message shown when the installation declares no plugin.
+  String get pluginsEmpty => _catalog.message(_pluginsEmpty);
+
+  /// Description of one declared plugin.
+  String pluginDeclaration({
+    required String identifier,
+    required String kind,
+    required String trust,
+    required String rules,
+  }) => _catalog.message(_pluginsDeclaration, {
+    'identifier': identifier,
+    'kind': kind,
+    'trust': trust,
+    'rules': rules,
+  });
+
+  /// Description of one plugin capability.
+  String pluginCapability(String capability) =>
+      _catalog.message(_pluginsCapability, {'capability': capability});
+
+  /// Heading of the capabilities this installation permits.
+  String get pluginsPermittedTitle => _catalog.message(_pluginsPermittedTitle);
+
+  /// Message shown when the installation permits no capability.
+  String get pluginsPermittedEmpty => _catalog.message(_pluginsPermittedEmpty);
+
+  /// Diagnostic shown when the governance surface cannot be read.
+  String get pluginsError => _catalog.message(_pluginsError);
 }

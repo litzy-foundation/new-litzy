@@ -517,6 +517,19 @@ in `packages/app/pubspec.yaml`, `AppAssetKeys` derives both paths from the
 `app_startup_resources_test.dart` proves that the registry answers after the
 workspace has been left. R19, R22 and R57 stay in force.
 
+## S45 — Plugin governance in the graphical client
+
+Decision: the graphical client reaches the same typed verb as the terminal
+client instead of reading engine internals, so R19 and R22 hold on both
+front-ends. The client gains a `PluginGovernanceSource` port with an
+engine-backed implementation, a controller that publishes immutable state, and a
+read-only screen that lists every declaration and the permitted capabilities
+from the Fluent catalogue. Status: implemented, and P50 closes with this slice.
+Evidence: `plugin_governance_screen_test.dart` covers a populated installation,
+an empty one and a typed failure, `litzy_app.dart` opens the surface through the
+`open.plugins` action, and the compiled Linux client reports the surface during
+binary acceptance. The screen offers no write action, so no capability widens.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

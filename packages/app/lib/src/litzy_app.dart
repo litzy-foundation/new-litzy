@@ -10,6 +10,9 @@ import 'package:security/security.dart';
 
 import 'account_source.dart';
 import 'app_bundle.dart';
+import 'plugin_governance_controller.dart';
+import 'plugin_governance_screen.dart';
+import 'plugin_governance_source.dart';
 import 'reading_controller.dart';
 import 'reading_source.dart';
 import 'reading_shell.dart';
@@ -40,6 +43,7 @@ final class LitzyApp extends StatefulWidget {
     this.onOAuthStatus,
     this.sourceSource,
     this.transferSource,
+    this.pluginGovernanceSource,
     this.onLoaded,
     this.onSetupRequired,
   });
@@ -70,6 +74,9 @@ final class LitzyApp extends StatefulWidget {
 
   /// Typed port used to start declarative local transfer passes.
   final TransferSource? transferSource;
+
+  /// Typed port that reads the governed plugin surface.
+  final PluginGovernanceSource? pluginGovernanceSource;
 
   /// Optional observer called with the state after the first load.
   final void Function(ReadingState state)? onLoaded;
@@ -165,6 +172,9 @@ final class _LitzyAppState extends State<LitzyApp> {
               onManageTransfers: widget.transferSource == null
                   ? null
                   : _openTransfers,
+              onManagePlugins: widget.pluginGovernanceSource == null
+                  ? null
+                  : _openPlugins,
               onManageSettings: _openSettings,
             ),
     );
@@ -197,6 +207,27 @@ final class _LitzyAppState extends State<LitzyApp> {
           .push<void>(
             MaterialPageRoute<void>(
               builder: (_) => TransferScreen(
+                controller: controller,
+                theme: widget.bundle.theme,
+              ),
+            ),
+          )
+          .whenComplete(controller.dispose),
+    );
+  }
+
+  void _openPlugins(BuildContext context) {
+    final source = widget.pluginGovernanceSource;
+    if (source == null) return;
+    final controller = PluginGovernanceController(
+      source,
+      widget.bundle.messages,
+    );
+    unawaited(
+      Navigator.of(context)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => PluginGovernanceScreen(
                 controller: controller,
                 theme: widget.bundle.theme,
               ),

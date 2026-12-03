@@ -86,6 +86,15 @@ Future<void> main() async {
       );
       settings.dispose();
     }
+    if (environment[AppEnvironmentKeys.plugins] == AppEnvironmentKeys.enabled) {
+      final governance = PluginGovernanceController(
+        EnginePluginGovernanceSource(started),
+        bundle.messages,
+      );
+      await phases.run(AppAcceptancePhases.plugins, governance.load);
+      reporter.reportPluginGovernance(governance.state.value);
+      governance.dispose();
+    }
     const vault = CredentialVault(
       store: FlutterSecureStorageStore(),
       providers: [],
@@ -117,6 +126,7 @@ Future<void> main() async {
         accountSource: EngineAccountSource(engine),
         sourceSource: EngineSourceSource(engine),
         transferSource: transfer,
+        pluginGovernanceSource: EnginePluginGovernanceSource(engine),
         vault: vault,
         oauthStarter: oauthFactory,
         bundle: bundle,

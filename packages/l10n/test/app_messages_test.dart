@@ -84,6 +84,20 @@ void main() {
       messages.oauthErrorRegistrationFailed,
       messages.oauthErrorStorageFailed,
       messages.oauthError,
+      messages.pluginsTitle,
+      messages.pluginsDescription,
+      messages.pluginsOpenAction,
+      messages.pluginsEmpty,
+      messages.pluginDeclaration(
+        identifier: 'local-feed-source',
+        kind: 'source',
+        trust: 'local-only',
+        rules: 'rulesets/transfer.yaml',
+      ),
+      messages.pluginCapability('read-local-source'),
+      messages.pluginsPermittedTitle,
+      messages.pluginsPermittedEmpty,
+      messages.pluginsError,
     ];
 
     expect(rendered, everyElement(isNotEmpty));

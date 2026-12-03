@@ -84,6 +84,22 @@ final class AppRequestKeys {
   /// Key of the sync stage in settings acceptance output.
   static String get settingsSync => _text(SeparatorKeys.appRequestSettingsSync);
 
+  /// Identifier of the governed plugin surface request.
+  static String get pluginGovernance =>
+      _text(SeparatorKeys.appRequestPluginGovernance);
+
+  /// Key of one declared plugin identifier in acceptance output.
+  static String get pluginDeclaration =>
+      _text(SeparatorKeys.appRequestPluginDeclaration);
+
+  /// Key of one permitted plugin capability in acceptance output.
+  static String get pluginCapability =>
+      _text(SeparatorKeys.appRequestPluginCapability);
+
+  /// Key that ends one governance report with its declaration count.
+  static String get pluginDeclarationCount =>
+      _text(SeparatorKeys.appRequestPluginDeclarationCount);
+
   /// Prefix of channel list requests.
   static String get listChannels => _text(SeparatorKeys.appRequestListChannels);
 

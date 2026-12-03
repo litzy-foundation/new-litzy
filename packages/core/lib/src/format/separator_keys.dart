@@ -2265,6 +2265,34 @@ final class SeparatorKeys {
   ];
 
   /// Key of a named acceptance phase in compiled-client output.
+  static const List<String> appRequestPluginGovernance = <String>[
+    'app',
+    'requests',
+    'plugin_governance',
+  ];
+
+  /// Plugin declaration marker.
+  static const List<String> appRequestPluginDeclaration = <String>[
+    'app',
+    'requests',
+    'plugin_declaration',
+  ];
+
+  /// Plugin capability marker.
+  static const List<String> appRequestPluginCapability = <String>[
+    'app',
+    'requests',
+    'plugin_capability',
+  ];
+
+  /// Plugin declaration count marker that ends one governance report.
+  static const List<String> appRequestPluginDeclarationCount = <String>[
+    'app',
+    'requests',
+    'plugin_declaration_count',
+  ];
+
+  /// Acceptance phase marker.
   static const List<String> appRequestAcceptancePhase = <String>[
     'app',
     'requests',
@@ -2332,6 +2360,13 @@ final class SeparatorKeys {
     'app',
     'acceptance_phases',
     'settings',
+  ];
+
+  /// Name of the plugin governance phase.
+  static const List<String> appAcceptancePhasePlugins = <String>[
+    'app',
+    'acceptance_phases',
+    'plugins',
   ];
 
   /// Name of the widget loading phase.
