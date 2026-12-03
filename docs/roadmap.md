@@ -11,8 +11,9 @@ R69; the full narrative remains in git history.
 The repository was rebuilt from zero on 2026-11-28 after the former tree was
 copied to a local backup. Documentation lands before code, and every change
 reaches `main` through a stacked pull request with one Conventional Commit.
-Version 1.0.0 is gated on S12, S16 and green five-target CI, as recorded in
-P35.
+Version 1.0.0 shipped with six verified artifacts and green five-target CI, as
+recorded in P35, and the next version is planned in
+`docs/next-version-milestones.md`.
 
 ## S0 — Foundation documentation, current slice
 
@@ -529,6 +530,18 @@ Evidence: `plugin_governance_screen_test.dart` covers a populated installation,
 an empty one and a typed failure, `litzy_app.dart` opens the surface through the
 `open.plugins` action, and the compiled Linux client reports the surface during
 binary acceptance. The screen offers no write action, so no capability widens.
+
+## S46 — Live documentation matches the shipped tree
+
+Decision: a live document describes what the repository contains today, and a
+historical statement stays only where the text marks it as history. The package
+reference now lists all seven workspace packages and describes how the two
+front-ends reach the engine, the development guide names every package test
+script that exists, and the roadmap opens with the shipped 1.0.0 gate instead of
+the condition that preceded it. Status: closed. Evidence: `docs/packages.md`,
+`docs/development.md` and this file were checked against `pubspec.yaml`, against
+the Melos scripts and against P35, and no live page still calls a shipped
+package planned. R3 and R11 stay in force, and no requirement changes.
 
 ## Later work
 
