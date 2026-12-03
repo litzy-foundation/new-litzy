@@ -29,6 +29,24 @@ final class AppAssetKeys {
   /// Declarative transfer rules under `data/rulesets`.
   static const String transferRules = 'data/rulesets/transfer.yaml';
 
+  /// Declarative plugin governance schema under `data/plugins`.
+  static String get pluginSchema =>
+      _pluginResource(SeparatorKeys.pluginSchemaFileName);
+
+  /// Declarative plugin declaration catalogue under `data/plugins`.
+  static String get pluginCatalogue =>
+      _pluginResource(SeparatorKeys.pluginCatalogueFileName);
+
+  static String _pluginResource(List<String> fileNameKey) {
+    final separators = SeparatorResources.current;
+    final slash = separators.text(SeparatorKeys.resourceAssetPathSeparator);
+    return <String>[
+      separators.text(SeparatorKeys.resourceDataDirectory),
+      separators.text(SeparatorKeys.pluginDataDirectory),
+      separators.text(fileNameKey),
+    ].join(slash);
+  }
+
   /// Generated copy of the engine schema inside the client asset bundle.
   static String get sqlSchema {
     final separators = SeparatorResources.current;

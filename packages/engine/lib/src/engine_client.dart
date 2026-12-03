@@ -22,11 +22,15 @@ final class EngineClient implements LmlpEngine {
   ///
   /// A packaged client passes [sqlResources] and [separatorSource] so the
   /// isolate reads the same standalone texts that the front-end loaded from
-  /// its assets.
+  /// its assets. It passes [pluginSchemaSource] and [pluginCatalogueSource]
+  /// for the same reason, because a packaged installation has no developer
+  /// workspace for the governance resources of ADR-0048.
   static Future<EngineClient> start({
     SqlResourceSet? sqlResources,
     String? separatorSource,
     String? transferSource,
+    String? pluginSchemaSource,
+    String? pluginCatalogueSource,
   }) async {
     final readyPort = ReceivePort();
     final isolate = await Isolate.spawn(engineIsolateEntry, (
@@ -34,6 +38,8 @@ final class EngineClient implements LmlpEngine {
       sqlResources: sqlResources,
       separatorSource: separatorSource,
       transferSource: transferSource,
+      pluginSchemaSource: pluginSchemaSource,
+      pluginCatalogueSource: pluginCatalogueSource,
     ));
     final transport = InProcessLmlpTransport(
       sendPort: readyPort.sendPort,

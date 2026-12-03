@@ -2,10 +2,10 @@
 /// Declarative resources installed before the client opens a profile.
 ///
 /// A packaged client has no developer workspace, so it reads the separator
-/// resource, every standalone SQL file and the transfer catalogue from its
-/// asset bundle. Loading them once here lets both the UI isolate and the
-/// engine isolate use the same texts, as required by R48, R51, R57 and
-/// ADR-0024.
+/// resource, every standalone SQL file, the transfer catalogue and the plugin
+/// governance resources from its asset bundle. Loading them once here lets
+/// both the UI isolate and the engine isolate use the same texts, as required
+/// by R48, R51, R57, ADR-0024 and ADR-0048.
 library;
 
 import 'package:core/core.dart';
@@ -21,6 +21,8 @@ final class AppStartupResources {
     required this.separatorSource,
     required this.sqlResources,
     required this.transferSource,
+    required this.pluginSchemaSource,
+    required this.pluginCatalogueSource,
   });
 
   /// Reads every startup resource from [bundle], or from the root bundle.
@@ -37,6 +39,16 @@ final class AppStartupResources {
       AppAssetKeys.transferRules,
     );
     TransferCatalogue.install(transferSource);
+    final pluginSchemaSource = await selected.loadString(
+      AppAssetKeys.pluginSchema,
+    );
+    final pluginCatalogueSource = await selected.loadString(
+      AppAssetKeys.pluginCatalogue,
+    );
+    PluginResources.install(
+      schema: pluginSchemaSource,
+      catalogue: pluginCatalogueSource,
+    );
     final statements = <String, String>{};
     for (final key in SqlKeys.values) {
       statements[key] = await selected.loadString(
@@ -56,6 +68,8 @@ final class AppStartupResources {
       separatorSource: separatorSource,
       sqlResources: sql,
       transferSource: transferSource,
+      pluginSchemaSource: pluginSchemaSource,
+      pluginCatalogueSource: pluginCatalogueSource,
     );
   }
 
@@ -67,4 +81,10 @@ final class AppStartupResources {
 
   /// Text of the declarative transfer rule catalogue.
   final String transferSource;
+
+  /// Text of the declarative plugin governance schema.
+  final String pluginSchemaSource;
+
+  /// Text of the declarative plugin declaration catalogue.
+  final String pluginCatalogueSource;
 }

@@ -42,5 +42,7 @@ flutter:
     - data/fixtures/catalog.yaml
     - data/format/separators.yaml
     - data/rulesets/transfer.yaml
+    - data/plugins/schema.yaml
+    - data/plugins/catalogue.yaml
     - assets/engine/
     - assets/engine/sql/

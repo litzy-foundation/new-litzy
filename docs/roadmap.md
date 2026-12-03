@@ -502,6 +502,21 @@ parse test covers a command that needs no profile, and the compiled CLI
 acceptance lists the surface of an installation. R19, R22 and R72 stay in
 force, and plugin execution remains outside S7.
 
+## S44 — Plugin governance reaches a packaged client
+
+Decision: the governance resources of ADR-0048 travel with the client instead
+of being looked up in a developer workspace. The client reads
+`data/plugins/schema.yaml` and `data/plugins/catalogue.yaml` from its asset
+bundle during startup, installs them in the UI isolate through
+`PluginResources` and hands both texts to the engine isolate through
+`EngineClient.start`, exactly as it already does for the SQL statements and the
+transfer catalogue. Status: implemented; the graphical surface that reads the
+verb remains open in P50. Evidence: the two former asset-only gaps are declared
+in `packages/app/pubspec.yaml`, `AppAssetKeys` derives both paths from the
+`plugins` keys of `data/format/separators.yaml` instead of a Dart literal, and
+`app_startup_resources_test.dart` proves that the registry answers after the
+workspace has been left. R19, R22 and R57 stay in force.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in
