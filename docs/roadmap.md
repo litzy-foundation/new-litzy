@@ -543,6 +543,20 @@ the condition that preceded it. Status: closed. Evidence: `docs/packages.md`,
 the Melos scripts and against P35, and no live page still calls a shipped
 package planned. R3 and R11 stay in force, and no requirement changes.
 
+## S47 — Bottom-up merge of the plugin governance stack
+
+The maintainer stated: "procedi con i merge". Pull requests 100, 101, 102 and
+103 were merged into `main` in order, each as a two-parent merge commit whose
+subject names the pull request: `0fbaa36`, `0086692`, `8882b10` and `b53a335`.
+Every stacked branch was retargeted to `main` and rebased onto the merged base
+before its own merge, so `pr-guard` still saw exactly one commit and the head
+kept the `pr/<number>-<slug>` name. The tree of each rebased commit is the tree
+that was reviewed, which an empty `git diff --stat` between the original and the
+rebased commit shows. Status: merged, with two hosted acceptance checks still
+red. P49 records the macOS failure code `app.oauth-failure=storage_failed`, P42
+with P43 records the iOS device services stall, and R88 records the instruction
+that allowed the merge with those entries open. Neither entry closes here.
+
 ## Later work
 
 Milestones for version 1.1.0 are defined in

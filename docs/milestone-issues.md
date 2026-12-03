@@ -469,6 +469,14 @@ The gate now calls `simctl bootstatus` with the device identifier after a
 synchronous boot and starts no host binary in the runtime. R86 forbids a timeout
 extension, a fixed sleep or a rerun as closure.
 
+The stall recurred on the plugin governance stack after this change. Run
+47107479798 job 144272705376 and run 47109068313 job 144262598129 printed
+`ios-phase-start=device-services` and then `ios-phase-timeout=device-services`,
+and the iOS job on pull request 100, job 144255440968 in run 47107024098, was
+cancelled at its deadline during the same preparation. The stack merged with the
+defect open under R88. This entry stays open, and R86 still forbids closing it
+through a longer budget, a fixed sleep or a rerun.
+
 ## P44 — Hosted Android dependency resolution was rate limited
 
 The Android application acceptance job on pull request 87 failed in run
@@ -505,6 +513,14 @@ generously. ADR-0047 records the change to file-based keychain storage with
 after-first-unlock accessibility, and the focused test fails if that option is
 removed. A hosted run after this change must report the stored stage and finish
 green before this entry can close.
+
+The file-based adapter did not end the failure. Run 47107024098 job 144255440439
+on pull request 100 reported `app.oauth-failure=storage_failed` and finished with
+four passing cases and one failing case, and the same job failed on pull
+requests 101, 102 and 103 in runs 47107479798, 47109068313 and 47109198056. The
+plugin governance stack merged with the defect open under R88, so this entry
+stays open and a later slice must find the remaining cause in the compiled
+macOS client rather than in the workflow.
 
 ## P50 — Plugin governance was unreachable from a front-end
 

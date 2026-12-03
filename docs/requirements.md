@@ -947,6 +947,19 @@ never hides a failing test, assertion, format check or analysis result. Extendin
 an acceptance timeout or accepting a rerun as closure does not satisfy this
 requirement. ADR-0046 records the continuous-integration decision, S42 tracks
 the slice, and P44 holds the hosted failure until a green Android check exists.
+## R88 — Merging a stack while a tracked acceptance defect is open
+
+The maintainer stated: "procedi con i merge" on 3 December 2026. Pull requests
+100 to 103, the plugin governance stack, were merged into `main` bottom-up
+although the macOS GUI acceptance check still fails with
+`app.oauth-failure=storage_failed` and the iOS application acceptance check
+still stops in the device services phase. The instruction waives the green
+precondition of R74 for this stack only. It closes neither P49 nor P42 and P43:
+those entries stay open in the problem register until a later slice corrects the
+cause, and no rerun, longer budget or skipped job counts as evidence. A stacked
+branch that is rebased before its merge keeps the tree of the reviewed commit,
+and every pull request keeps exactly one commit.
+
 ## Open questions
 
 | # | Question | Status |
