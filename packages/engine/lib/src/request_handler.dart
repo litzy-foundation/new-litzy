@@ -31,6 +31,8 @@ import 'ingestion/local_import_service.dart';
 import 'ingestion/local_mail_parser.dart';
 import 'ingestion/mode_b_sync_service.dart';
 import 'ingestion/mode_c_sync_service.dart';
+import 'plugins/plugin_exception.dart';
+import 'plugins/plugin_governance_service.dart';
 import 'storage/blob_store.dart';
 import 'storage/legacy_blob_migrator.dart';
 import 'storage/local_blob_store.dart';
@@ -118,6 +120,8 @@ final class EngineRequestHandler {
         return _export(request);
       case RunTransferRulesRequest():
         return _transfer(request);
+      case PluginGovernanceRequest():
+        return _plugins(request);
       case SetTriageRequest():
         return _setTriage(request);
       case GetTriageRequest():
@@ -600,6 +604,25 @@ final class EngineRequestHandler {
         request.id,
         'transfer_failed',
         'the declarative transfer could not run',
+      );
+    }
+  }
+
+  LmlpResponse _plugins(PluginGovernanceRequest request) {
+    try {
+      final registry = const PluginGovernanceService().registry();
+      return PluginGovernanceResponse(
+        request.id,
+        registry.declarations,
+        registry.permittedCapabilities,
+      );
+    } on PluginException catch (error) {
+      return ErrorResponse(request.id, error.code, error.message);
+    } catch (_) {
+      return ErrorResponse(
+        request.id,
+        'plugin_governance_failed',
+        'the governed plugin surface could not be read',
       );
     }
   }

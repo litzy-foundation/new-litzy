@@ -97,6 +97,11 @@ Closure evidence is engine tests for search and threading, real binary
 acceptance of the reading flows on the five targets, and a documented plugin
 contract. References: R19, R22, R25, R48, S7 and ADR-0011.
 
+Status: ranking, branch ordering and the governance declarations are landed,
+and S43 now serves plugin governance through the typed engine contract with
+`docs/plugin-contract.md` as its documentation. The graphical governance screen
+is still open, so this milestone is implemented rather than closed.
+
 ## Documentation homes
 
 `docs/requirements.md` is the home of every directive and open question.

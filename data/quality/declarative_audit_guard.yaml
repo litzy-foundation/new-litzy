@@ -46,6 +46,7 @@ audits:
       - [cli, commands, connect]
       - [cli, commands, accounts]
       - [cli, commands, audit]
+      - [cli, commands, plugins]
       - [cli, boolean_options, read]
       - [cli, boolean_options, unread]
       - [cli, boolean_options, star]

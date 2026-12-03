@@ -4,6 +4,9 @@ library;
 
 import 'dart:isolate';
 
+import 'plugin_capability.dart';
+import 'plugin_declaration.dart';
+
 part 'account_credential.dart';
 part 'account_endpoint.dart';
 part 'account_list_response.dart';
@@ -31,6 +34,8 @@ part 'oauth_registration_port.dart';
 part 'oauth_registration_request.dart';
 part 'oauth_registration_request_factory_port.dart';
 part 'oauth_registration_result.dart';
+part 'plugin_governance_request.dart';
+part 'plugin_governance_response.dart';
 part 'remove_source_request.dart';
 part 'run_transfer_rules_request.dart';
 part 'search_hit.dart';

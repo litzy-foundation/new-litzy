@@ -8,6 +8,10 @@ source of the GitHub release news, as required by R69. Each entry follows
 
 Work after 1.0.0 is recorded here before it is assigned to a version.
 
+- Plugin governance is reachable through the typed engine contract and the
+  `plugins` command, which lists the declarations and permitted capabilities of
+  an installation without opening a profile.
+
 ## Version 1.0.0 — 2026-11-29
 
 Litzy is a local-first mailing list reader for Linux, macOS, Windows, Android

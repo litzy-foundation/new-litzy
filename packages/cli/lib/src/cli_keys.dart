@@ -57,6 +57,9 @@ final class CliKeys {
   /// Audit command name.
   static String get audit => _text(SeparatorKeys.cliCommandAudit);
 
+  /// Plugin governance command name.
+  static String get plugins => _text(SeparatorKeys.cliCommandPlugins);
+
   /// Export command name.
   static String get exportCommand => _text(SeparatorKeys.cliExportCommand);
 

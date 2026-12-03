@@ -47,6 +47,8 @@ export 'src/ingestion/public_inbox_client.dart';
 export 'src/ingestion/purge_coordinator.dart';
 export 'src/plugins/plugin_catalogue.dart';
 export 'src/plugins/plugin_exception.dart';
+export 'src/plugins/plugin_governance_service.dart';
+export 'src/plugins/plugin_resources.dart';
 export 'src/plugins/plugin_governance_registry.dart';
 export 'src/plugins/plugin_schema.dart';
 export 'src/plugins/plugin_schema_keys.dart';
