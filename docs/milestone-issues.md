@@ -522,6 +522,23 @@ plugin governance stack merged with the defect open under R88, so this entry
 stays open and a later slice must find the remaining cause in the compiled
 macOS client rather than in the workflow.
 
+That later slice read the compiled-binary acceptance test, the GUI keychain
+adapter and the two hosted GUI jobs against each other and found an asymmetry:
+the Linux job starts a keyring daemon and a D-Bus session before it runs the same
+test, and the macOS job started no keychain at all. With file-based storage the
+security framework adds a new item to the default keychain of the running
+session, and a macOS session that never unlocked a keychain answers with a
+failure even when the desktop reports it unlocked. The adapter already converts
+that failure to the non-secret `storage_failed` status, so the operating system
+status itself is not printed and the cause recorded here stays a hypothesis.
+Status: addressed locally and pending hosted evidence. Evidence: R89 and
+ADR-0049 record the decision, `macos-gui-e2e` creates an ephemeral keychain with
+an empty password, unlocks it in the session that runs the client, makes it the
+default keychain and the only user search list, and the workflow guard test in
+`packages/core` fails if that preparation disappears or moves after acceptance.
+This entry closes only when a hosted macOS GUI acceptance check reports the
+stored stage and finishes green.
+
 ## P50 — Plugin governance was unreachable from a front-end
 
 The governed plugin surface existed only inside the engine: a validated
