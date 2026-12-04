@@ -13,7 +13,13 @@ operation. The web is out of scope until the maintainer decides otherwise.
 
 The Quiet Workshop style is defined by tokens in `data/ui/theme.yaml`. Widgets
 use token keys, Fluent text keys and a single adaptive layout resolver; they
-never carry literal colours, sizes or durations. Semantics, focus order, text
+never carry literal colours, sizes or durations. The interface of 1.0.0 was
+rejected at its root, so a reading surface is redesigned from the declared
+tokens upward as required by R91: a quiet, dense reader where the sidebar
+separates views from channels, the feed shows subject, count and patch chip,
+and the conversation reads like chat. Component default looks are not a design;
+a screen starts from the token scale and the named colours, never from a plain
+`ListTile` and a floating action button. Semantics, focus order, text
 scaling, contrast and reduced motion belong in each screen from the start.
 A real client also needs identity, account setup, settings, onboarding, empty
 states, sync status and offline behaviour, as recorded in ADR-0026. A new

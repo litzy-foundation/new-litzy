@@ -9,6 +9,9 @@ import 'app_asset_keys.dart';
 import 'configuration_exception.dart';
 
 /// Declarative measurements used by the adaptive reading layout.
+///
+/// R91 keeps every geometry of the redesign in this file, so a pane, a row or
+/// a bubble is sized from a key instead of a literal in a widget.
 final class LayoutConfig {
   /// Creates a layout configuration with the given [values].
   const LayoutConfig({
@@ -18,6 +21,12 @@ final class LayoutConfig {
     required this.threadIndent,
     required this.branchGuideWidth,
     required this.cardPadding,
+    required this.headerHeight,
+    required this.topicRowMinHeight,
+    required this.avatarSize,
+    required this.bubbleMaxWidth,
+    required this.composerHeight,
+    required this.dividerWidth,
   });
 
   /// Reads layout values from [bundle], or from the root asset bundle.
@@ -40,6 +49,12 @@ final class LayoutConfig {
       threadIndent: _integer(document, 'thread_indent'),
       branchGuideWidth: _integer(document, 'branch_guide_width'),
       cardPadding: _integer(document, 'card_padding'),
+      headerHeight: _integer(document, 'header_height'),
+      topicRowMinHeight: _integer(document, 'topic_row_min_height'),
+      avatarSize: _integer(document, 'avatar_size'),
+      bubbleMaxWidth: _integer(document, 'bubble_max_width'),
+      composerHeight: _integer(document, 'composer_height'),
+      dividerWidth: _integer(document, 'divider_width'),
     );
   }
 
@@ -68,4 +83,22 @@ final class LayoutConfig {
 
   /// Padding around one message card.
   final int cardPadding;
+
+  /// Height of the pane and application headers.
+  final int headerHeight;
+
+  /// Minimum height of one topic row in the feed.
+  final int topicRowMinHeight;
+
+  /// Diameter of the author initial shown beside a message.
+  final int avatarSize;
+
+  /// Maximum width of one message bubble.
+  final int bubbleMaxWidth;
+
+  /// Height of the composer preview bar.
+  final int composerHeight;
+
+  /// Thickness of the dividers between panes.
+  final int dividerWidth;
 }

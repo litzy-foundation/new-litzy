@@ -12,6 +12,9 @@ import 'thread_pane.dart';
 import 'topic_pane.dart';
 
 /// Single-pane navigation stack used on narrow windows and mobile devices.
+///
+/// R91 keeps the localized back action in a declared bar, so the stack has the
+/// same chrome as the desktop panes instead of a bare text button.
 final class MobileReadingView extends StatelessWidget {
   /// Creates the mobile layout over one [controller].
   const MobileReadingView({
@@ -29,14 +32,28 @@ final class MobileReadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = controller.state;
+    final theme = bundle.theme;
+    final layout = bundle.layout;
+    final spacing = theme.spacingUnit;
+    final divider = layout.dividerWidth.toDouble();
     return Column(
       children: [
         if (state.stage != ReadingStage.channels)
-          Align(
+          Container(
+            height: layout.headerHeight.toDouble(),
             alignment: Alignment.centerLeft,
-            child: TextButton(
+            padding: EdgeInsets.symmetric(horizontal: spacing),
+            decoration: BoxDecoration(
+              color: theme.surfaceAltColor,
+              border: Border(
+                bottom: BorderSide(color: theme.borderColor, width: divider),
+              ),
+            ),
+            child: TextButton.icon(
+              key: const Key('reading.back'),
               onPressed: controller.back,
-              child: Text(bundle.messages.backAction),
+              icon: Icon(Icons.arrow_back, size: theme.iconSize),
+              label: Text(bundle.messages.backAction),
             ),
           ),
         Expanded(

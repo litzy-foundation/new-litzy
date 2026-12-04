@@ -11,6 +11,9 @@ import 'thread_pane.dart';
 import 'topic_pane.dart';
 
 /// Three-pane reading layout used when the window is wide.
+///
+/// R91 separates the sidebar, the feed and the conversation with dividers
+/// drawn from the layout tokens instead of leaving the surfaces to touch.
 final class DesktopReadingView extends StatelessWidget {
   /// Creates the desktop layout over one [controller].
   const DesktopReadingView({
@@ -27,18 +30,31 @@ final class DesktopReadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = bundle.theme;
+    final layout = bundle.layout;
+    final divider = layout.dividerWidth.toDouble();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          width: bundle.layout.channelPaneWidth.toDouble(),
+          width: layout.channelPaneWidth.toDouble(),
           child: ChannelPane(controller: controller, bundle: bundle),
+        ),
+        VerticalDivider(
+          width: divider,
+          thickness: divider,
+          color: theme.borderColor,
         ),
         Expanded(
           child: TopicPane(controller: controller, bundle: bundle),
         ),
+        VerticalDivider(
+          width: divider,
+          thickness: divider,
+          color: theme.borderColor,
+        ),
         SizedBox(
-          width: bundle.layout.threadPaneWidth.toDouble(),
+          width: layout.threadPaneWidth.toDouble(),
           child: ThreadPane(controller: controller, bundle: bundle),
         ),
       ],

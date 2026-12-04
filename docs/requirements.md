@@ -960,6 +960,30 @@ cause, and no rerun, longer budget or skipped job counts as evidence. A stacked
 branch that is rebased before its merge keeps the tree of the reviewed commit,
 and every pull request keeps exactly one commit.
 
+## R91 — A declared visual identity replaces the first interface
+
+The maintainer stated on 4 December 2026 that the interface shipped with
+1.0.0 is not acceptable at its root, and asked for a new interface designed
+properly: "dovremmo fare anche la nuova ui, quella attuale fa cagare alla
+radice, dobbiamo fare bene le cose". The reading interface is therefore
+redesigned rather than polished, and the redesign is planned before it is
+implemented. The target is a quiet, dense reader for technical mailing lists:
+a sidebar that separates cross-channel views from the channels a user added,
+a topic feed that reads like a list of conversations with their patches and
+counts, and a conversation pane that reads like chat while keeping every
+reply branch and the folded quote. Account setup, list management, transfer
+and plugin governance adopt the same chrome.
+
+Every visual value stays declarative under `data/ui` as required by R54 and
+R72: typography, colours, spacing, radii, row heights and geometry arrive
+through `ThemeConfig` and `LayoutConfig`, and a widget holds keys instead of
+literals. The three panes, the cross-channel views, the branch guide, the
+folded quote, the composer preview and the adaptive layout keep their
+behaviour and their requirements in R46, R82 and R13; this requirement
+changes how they look, not what they do. The design slices are S50, S51 and
+S52 in the roadmap, and the milestone M6 plans them in
+`docs/next-version-milestones.md`.
+
 ## Open questions
 
 | # | Question | Status |
@@ -990,4 +1014,5 @@ deletion tied to a successful and complete application. R72 broadens the
 convention to every behavioural value, with P38 tracking the audit of source
 files after the 1.0.0 tag. Q15 closes the boundary at language-level constants.
 R77, R78 and R79 close the remaining questions about the web target, offline
-rulesets and the SPDX license.
+rulesets and the SPDX license. R91 opens the redesign of the reading
+interface, whose first three slices are S50, S51 and S52.

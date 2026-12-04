@@ -3,8 +3,14 @@
 
 version: 1
 desktop_min_width: 1100
-channel_pane_width: 240
-thread_pane_width: 420
+channel_pane_width: 260
+thread_pane_width: 460
 thread_indent: 24
 branch_guide_width: 3
 card_padding: 8
+header_height: 52
+topic_row_min_height: 64
+avatar_size: 32
+bubble_max_width: 620
+composer_height: 56
+divider_width: 1

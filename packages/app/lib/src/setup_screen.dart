@@ -8,6 +8,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_page.dart';
+import 'section_card.dart';
 import 'setup_controller.dart';
 import 'setup_state.dart';
 import 'theme_config.dart';
@@ -49,84 +51,92 @@ final class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = widget.controller.messages;
-    return Scaffold(
-      appBar: AppBar(title: Text(messages.setupTitle)),
-      body: SafeArea(
-        child: ValueListenableBuilder<SetupState>(
-          valueListenable: widget.controller.state,
-          builder: (context, state, _) {
-            return Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(widget.theme.spacingUnit * 3),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(messages.setupDescription),
-                    SizedBox(height: widget.theme.spacingUnit * 2),
-                    TextField(
-                      key: const Key('setup.email'),
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autocorrect: false,
-                      decoration: InputDecoration(
-                        labelText: messages.setupEmailLabel,
-                      ),
-                    ),
-                    SizedBox(height: widget.theme.spacingUnit * 1.5),
-                    TextField(
-                      key: const Key('setup.password'),
-                      controller: _password,
-                      obscureText: true,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      decoration: InputDecoration(
-                        labelText: messages.setupPasswordLabel,
-                      ),
-                    ),
-                    SizedBox(height: widget.theme.spacingUnit * 2),
-                    if (state.message.isNotEmpty)
-                      Text(state.message, key: const Key('setup.message')),
-                    if (state.discovered != null)
-                      Text(
-                        messages.setupEndpoints(
-                          _endpoint(
-                            state.discovered!.imap.host,
-                            state.discovered!.imap.port,
-                          ),
-                          _endpoint(
-                            state.discovered!.smtp.host,
-                            state.discovered!.smtp.port,
-                          ),
-                        ),
-                        key: const Key('setup.endpoints'),
-                      ),
-                    SizedBox(height: widget.theme.spacingUnit * 2),
-                    FilledButton(
-                      key: const Key('setup.connect'),
-                      onPressed:
-                          state.stage == SetupStage.discovering ||
-                              state.stage == SetupStage.connecting
-                          ? null
-                          : _submit,
-                      child: Text(messages.setupConnectAction),
-                    ),
-                    TextButton(
-                      key: const Key('setup.clear'),
-                      onPressed: _clear,
-                      child: Text(messages.setupClearAction),
-                    ),
-                    TextButton(
-                      key: const Key('setup.skip'),
-                      onPressed: widget.onSkip,
-                      child: Text(messages.setupSkipAction),
-                    ),
-                  ],
+    final theme = widget.theme;
+    final spacing = theme.spacingUnit;
+    return AppPage(
+      title: messages.setupTitle,
+      theme: theme,
+      maxWidth: theme.formMaxWidth,
+      child: ValueListenableBuilder<SetupState>(
+        valueListenable: widget.controller.state,
+        builder: (context, state, _) {
+          return SectionCard(
+            theme: theme,
+            children: [
+              Text(
+                messages.setupDescription,
+                style: TextStyle(
+                  fontSize: theme.bodyTextSize,
+                  height: theme.bodyLineHeight,
+                  color: theme.mutedTextColor,
                 ),
               ),
-            );
-          },
-        ),
+              SizedBox(height: spacing * 2),
+              TextField(
+                key: const Key('setup.email'),
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: messages.setupEmailLabel,
+                ),
+              ),
+              SizedBox(height: spacing * 1.5),
+              TextField(
+                key: const Key('setup.password'),
+                controller: _password,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: messages.setupPasswordLabel,
+                ),
+              ),
+              SizedBox(height: spacing * 2),
+              if (state.message.isNotEmpty)
+                Text(state.message, key: const Key('setup.message')),
+              if (state.discovered != null)
+                Text(
+                  messages.setupEndpoints(
+                    _endpoint(
+                      state.discovered!.imap.host,
+                      state.discovered!.imap.port,
+                    ),
+                    _endpoint(
+                      state.discovered!.smtp.host,
+                      state.discovered!.smtp.port,
+                    ),
+                  ),
+                  key: const Key('setup.endpoints'),
+                  style: TextStyle(
+                    fontSize: theme.metaTextSize,
+                    color: theme.mutedTextColor,
+                  ),
+                ),
+              SizedBox(height: spacing * 2),
+              FilledButton(
+                key: const Key('setup.connect'),
+                onPressed:
+                    state.stage == SetupStage.discovering ||
+                        state.stage == SetupStage.connecting
+                    ? null
+                    : _submit,
+                child: Text(messages.setupConnectAction),
+              ),
+              SizedBox(height: spacing / 2),
+              TextButton(
+                key: const Key('setup.clear'),
+                onPressed: _clear,
+                child: Text(messages.setupClearAction),
+              ),
+              TextButton(
+                key: const Key('setup.skip'),
+                onPressed: widget.onSkip,
+                child: Text(messages.setupSkipAction),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
