@@ -106,6 +106,23 @@ five-target acceptance of the reading flows remains the evidence this
 workstation cannot produce, so the milestone records implemented evidence rather
 than hosted closure.
 
+## M6 — Redesign the reading interface
+
+The goal is to replace the interface rejected by the maintainer with a declared
+visual identity that makes Litzy a real application, as required by R91: a quiet,
+dense reader for technical mailing lists rather than a set of default widgets.
+The work is the four-step type scale and the named colours under `data/ui`,
+the header row with the local actions, the sidebar that separates views from
+channels, a topic feed with subject, count and patch chip, and a conversation
+that reads like chat while keeping reply branches, quote folding and monospace
+diffs.
+
+Closure evidence is a green analyzer and suite, widget coverage of the shell,
+the sidebar, the feed and the conversation, and compiled GUI acceptance of the
+redesigned client on Linux; the macOS, Windows, Android and iOS binaries stay
+unverified on this workstation until hosted CI runs them. References: R13,
+R46, R54, R72, R91, S50, S51, S52 and the reading widget tests.
+
 ## Documentation homes
 
 `docs/requirements.md` is the home of every directive and open question.

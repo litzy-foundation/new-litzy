@@ -13,7 +13,9 @@ copied to a local backup. Documentation lands before code, and every change
 reaches `main` through a stacked pull request with one Conventional Commit.
 Version 1.0.0 shipped with six verified artifacts and green five-target CI, as
 recorded in P35, and the next version is planned in
-`docs/next-version-milestones.md`.
+`docs/next-version-milestones.md`. The reading interface of 1.0.0 was
+rejected by the maintainer, so S50, S51 and S52 redesign it from the
+declared tokens upward under R91.
 
 ## S0 — Foundation documentation, current slice
 
@@ -556,6 +558,47 @@ rebased commit shows. Status: merged, with two hosted acceptance checks still
 red. P49 records the macOS failure code `app.oauth-failure=storage_failed`, P42
 with P43 records the iOS device services stall, and R88 records the instruction
 that allowed the merge with those entries open. Neither entry closes here.
+
+## S50 — Declared visual language and shell chrome
+
+Decision from the maintainer: the interface of 1.0.0 is not acceptable at its
+root, so it is redesigned and every visual value stays declarative. The
+tokens under `data/ui/theme.yaml` now name the paper, sidebar, raised,
+selected, accent-soft and border colours, a four-step type scale, a title
+weight, a body line height and a label letter spacing, and
+`data/ui/layout.yaml` names the header height, the topic row height, the
+avatar size, the bubble width, the composer height and the divider width.
+`ThemeConfig` and `LayoutConfig` parse every one of them, and the whole
+`ThemeData` is derived from those tokens instead of from defaults.
+
+The shell carries the local actions in a header row whose buttons keep the
+`open.sources`, `open.transfers`, `open.plugins` and `open.settings` keys, the
+three panes of the desktop layout are separated by declarative dividers, and
+the mobile stack uses a header with the localized back action. The setup,
+settings, list and plugin surfaces share one bounded page frame and one raised
+section card, so the secondary screens carry the same declared identity as the
+reading interface. Status: implemented. Evidence: R91, R54, R72,
+`theme_config_test.dart`, the widget tests of the reading shell and the tests
+of the setup, settings, list and plugin surfaces.
+
+## S51 — Sidebar and topic feed
+
+The sidebar separates the cross-channel views from the channels the user
+added, marks the selected row with the selected surface, shows the list
+identifier as secondary text and keeps the empty channel message. The topic
+feed gives every conversation a subject line, its message count and its patch
+chip, with the loading and empty states of the selected view. Status:
+implemented. Evidence: R46, R91, `adaptive_layout_test.dart` and
+`litzy_app_test.dart`.
+
+## S52 — The conversation reads like chat
+
+Each message is a raised bubble with the author initial, the author address
+and the body, while the branch guide keeps the declarative width and colour
+and local collapse still works. Quote folding and monospace diffs keep the
+`QuoteAndDiffAnalyzer` blocks, and the composer preview becomes a bordered
+bar pinned under the conversation. Status: implemented. Evidence: R46, R82,
+R91 and `thread_pane_test.dart`.
 
 ## Later work
 

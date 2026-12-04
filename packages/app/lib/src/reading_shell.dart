@@ -13,8 +13,12 @@ import 'reading_controller.dart';
 import 'reading_layout.dart';
 
 /// Chooses the adaptive layout and shows a localized failure banner.
+///
+/// R91 gives the client one declared header: the application name, the local
+/// actions and a divider drawn from the layout tokens. The actions keep their
+/// stable keys so the CLI-equivalent surfaces stay reachable on every target.
 final class ReadingShell extends StatelessWidget {
-  /// Creates a shell over immutable reading [state].
+  /// Creates a shell over immutable [state].
   const ReadingShell({
     super.key,
     required this.controller,
@@ -45,42 +49,46 @@ final class ReadingShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = bundle.theme;
+    final layout = bundle.layout;
+    final divider = layout.dividerWidth.toDouble();
     return Scaffold(
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      appBar: AppBar(
+        title: Text(bundle.messages.appTitle),
+        actions: [
           if (onManageTransfers != null)
-            FloatingActionButton(
+            IconButton(
               key: const Key('open.transfers'),
-              heroTag: 'transfers',
               onPressed: () => onManageTransfers!(context),
               tooltip: bundle.messages.transferOpenAction,
-              child: const Icon(Icons.swap_horiz),
+              icon: const Icon(Icons.swap_horiz),
             ),
           if (onManageSources != null)
-            FloatingActionButton(
+            IconButton(
               key: const Key('open.sources'),
-              heroTag: 'sources',
               onPressed: () => onManageSources!(context),
               tooltip: bundle.messages.sourcesOpenAction,
-              child: const Icon(Icons.list_alt),
+              icon: const Icon(Icons.list_alt),
             ),
           if (onManagePlugins != null)
-            FloatingActionButton(
+            IconButton(
               key: const Key('open.plugins'),
-              heroTag: 'plugins',
               onPressed: () => onManagePlugins!(context),
               tooltip: bundle.messages.pluginsOpenAction,
-              child: const Icon(Icons.extension),
+              icon: const Icon(Icons.extension),
             ),
-          FloatingActionButton(
+          IconButton(
             key: const Key('open.settings'),
-            heroTag: 'settings',
             onPressed: () => onManageSettings(context),
             tooltip: bundle.messages.settingsOpenAction,
-            child: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings_outlined),
           ),
+          SizedBox(width: layout.cardPadding.toDouble()),
         ],
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(divider),
+          child: Divider(height: divider, thickness: divider),
+        ),
       ),
       body: ListenableBuilder(
         listenable: controller,
@@ -88,17 +96,17 @@ final class ReadingShell extends StatelessWidget {
           final state = controller.state;
           return LayoutBuilder(
             builder: (context, constraints) {
-              final layout = LayoutResolver(bundle.layout)
+              final resolved = LayoutResolver(bundle.layout)
                   .resolve(constraints.maxWidth);
               return Column(
                 children: [
                   if (state.errorMessage != null)
                     ErrorBanner(
                       message: state.errorMessage!,
-                      padding: bundle.layout.cardPadding.toDouble(),
+                      padding: theme.spacingUnit * 2,
                     ),
                   Expanded(
-                    child: switch (layout) {
+                    child: switch (resolved) {
                       ReadingLayout.desktop => DesktopReadingView(
                         controller: controller,
                         bundle: bundle,

@@ -16,6 +16,7 @@ final class AppMessages {
   static const String _channelsTitle = 'channels-title';
   static const String _topicsTitle = 'topics-title';
   static const String _conversationTitle = 'conversation-title';
+  static const String _viewsTitle = 'views-title';
   static const String _ownThreads = 'own-threads';
   static const String _unreadMail = 'unread-mail';
   static const String _awaitingReply = 'awaiting-reply';
@@ -74,6 +75,8 @@ final class AppMessages {
   static const String _oauthErrorStorageFailed = 'oauth-error-storage-failed';
   static const String _oauthError = 'oauth-error';
   static const String _sourcesTitle = 'sources-title';
+  static const String _sourcesFormTitle = 'sources-form-title';
+  static const String _sourcesExistingTitle = 'sources-existing-title';
   static const String _sourcesDescription = 'sources-description';
   static const String _sourcesEmpty = 'sources-empty';
   static const String _sourcesIdLabel = 'sources-id-label';
@@ -97,6 +100,8 @@ final class AppMessages {
   static const String _transferError = 'transfer-error';
   static const String _settingsTitle = 'settings-title';
   static const String _settingsDescription = 'settings-description';
+  static const String _settingsProfileTitle = 'settings-profile-title';
+  static const String _settingsStyleTitle = 'settings-style-title';
   static const String _settingsOpenAction = 'settings-open-action';
   static const String _settingsAccountsCount = 'settings-accounts-count';
   static const String _settingsListsCount = 'settings-lists-count';
@@ -132,6 +137,9 @@ final class AppMessages {
 
   /// Heading of the conversation pane.
   String get conversationTitle => _catalog.message(_conversationTitle);
+
+  /// Heading of the cross-channel section in the channel pane.
+  String get viewsTitle => _catalog.message(_viewsTitle);
 
   /// Label of the cross-channel view for threads started by the user.
   String get ownThreads => _catalog.message(_ownThreads);
@@ -317,6 +325,12 @@ final class AppMessages {
   /// Heading of the user-owned list management surface.
   String get sourcesTitle => _catalog.message(_sourcesTitle);
 
+  /// Heading of the form that adds one mailing list.
+  String get sourcesFormTitle => _catalog.message(_sourcesFormTitle);
+
+  /// Heading of the user-owned list collection.
+  String get sourcesExistingTitle => _catalog.message(_sourcesExistingTitle);
+
   /// Explanation of user-owned list management.
   String get sourcesDescription => _catalog.message(_sourcesDescription);
 
@@ -385,6 +399,12 @@ final class AppMessages {
 
   /// Heading of the application settings surface.
   String get settingsTitle => _catalog.message(_settingsTitle);
+
+  /// Heading of the local profile section.
+  String get settingsProfileTitle => _catalog.message(_settingsProfileTitle);
+
+  /// Heading of the declarative style section.
+  String get settingsStyleTitle => _catalog.message(_settingsStyleTitle);
 
   /// Explanation of the local settings surface.
   String get settingsDescription => _catalog.message(_settingsDescription);

@@ -7,6 +7,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_page.dart';
+import 'section_card.dart';
 import 'settings_controller.dart';
 import 'settings_state.dart';
 import 'sync_status_controller.dart';
@@ -36,128 +38,179 @@ final class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final messages = controller.messages;
     final spacing = theme.spacingUnit;
-    return Scaffold(
-      appBar: AppBar(title: Text(messages.settingsTitle)),
-      body: SafeArea(
-        child: ValueListenableBuilder<SettingsState>(
-          valueListenable: controller.state,
-          builder: (context, state, _) {
-            return SingleChildScrollView(
-              padding: EdgeInsets.all(spacing * 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppPage(
+      title: messages.settingsTitle,
+      theme: theme,
+      child: ValueListenableBuilder<SettingsState>(
+        valueListenable: controller.state,
+        builder: (context, state, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                messages.settingsDescription,
+                key: const Key('settings.description'),
+                style: TextStyle(
+                  fontSize: theme.bodyTextSize,
+                  height: theme.bodyLineHeight,
+                  color: theme.mutedTextColor,
+                ),
+              ),
+              SizedBox(height: spacing * 2),
+              SectionCard(
+                key: const Key('settings.profile'),
+                theme: theme,
+                title: messages.settingsProfileTitle,
                 children: [
-                  Text(
-                    messages.settingsDescription,
-                    key: const Key('settings.description'),
+                  _CountRow(
+                    theme: theme,
+                    icon: Icons.person_outline,
+                    label: messages.settingsAccountsCount(state.accountCount),
+                    key: const Key('settings.accounts'),
                   ),
-                  SizedBox(height: spacing * 2),
-                  _card(
-                    key: const Key('settings.profile'),
-                    children: [
-                      Text(
-                        messages.settingsAccountsCount(state.accountCount),
-                        key: const Key('settings.accounts'),
-                      ),
-                      SizedBox(height: spacing),
-                      Text(
-                        messages.settingsListsCount(state.listCount),
-                        key: const Key('settings.lists'),
-                      ),
-                      SizedBox(height: spacing),
-                      Text(
-                        messages.settingsChannelsCount(state.channelCount),
-                        key: const Key('settings.channels'),
-                      ),
-                      if (state.listCount == 0)
-                        Padding(
-                          padding: EdgeInsets.only(top: spacing),
-                          child: Text(
-                            messages.sourcesEmpty,
-                            key: const Key('settings.lists-empty'),
-                          ),
-                        ),
-                      if (state.channelCount == 0)
-                        Padding(
-                          padding: EdgeInsets.only(top: spacing),
-                          child: Text(
-                            messages.noChannels,
-                            key: const Key('settings.channels-empty'),
-                          ),
-                        ),
-                    ],
+                  _CountRow(
+                    theme: theme,
+                    icon: Icons.list_alt,
+                    label: messages.settingsListsCount(state.listCount),
+                    key: const Key('settings.lists'),
                   ),
-                  SizedBox(height: spacing * 2),
-                  _card(
-                    key: const Key('settings.style'),
-                    children: [
-                      Text(
-                        messages.settingsTokens(
-                          style: theme.styleName,
-                          spacing: theme.spacingUnit.toStringAsFixed(1),
-                          radius: theme.cardRadius.toStringAsFixed(1),
-                          scale: theme.bodyTextScale.toString(),
-                        ),
-                        key: const Key('settings.tokens'),
-                      ),
-                    ],
+                  _CountRow(
+                    theme: theme,
+                    icon: Icons.tag,
+                    label: messages.settingsChannelsCount(state.channelCount),
+                    key: const Key('settings.channels'),
                   ),
-                  if (state.message.isNotEmpty)
-                    Padding(
-                      padding: EdgeInsets.only(top: spacing * 2),
-                      child: Text(
-                        state.message,
-                        key: const Key('settings.error'),
-                      ),
+                  if (state.listCount == 0)
+                    _EmptyNote(
+                      theme: theme,
+                      text: messages.sourcesEmpty,
+                      key: const Key('settings.lists-empty'),
                     ),
-                  if (sync != null)
-                    Padding(
-                      padding: EdgeInsets.only(top: spacing * 2),
-                      child: ValueListenableBuilder<SyncStatusState>(
-                        valueListenable: sync!.state,
-                        builder: (context, status, _) {
-                          return _card(
-                            key: const Key('settings.sync'),
-                            children: [
-                              Text(messages.syncStatusTitle),
-                              SizedBox(height: spacing),
-                              Text(
-                                status.message,
-                                key: const Key('settings.sync-status'),
-                              ),
-                              SizedBox(height: spacing),
-                              FilledButton(
-                                key: const Key('settings.sync-retry'),
-                                onPressed: status.stage == SyncStage.running
-                                    ? null
-                                    : sync!.retry,
-                                child: Text(messages.syncRetryAction),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                  if (state.channelCount == 0)
+                    _EmptyNote(
+                      theme: theme,
+                      text: messages.noChannels,
+                      key: const Key('settings.channels-empty'),
                     ),
                 ],
               ),
-            );
-          },
-        ),
+              SizedBox(height: spacing * 2),
+              SectionCard(
+                key: const Key('settings.style'),
+                theme: theme,
+                title: messages.settingsStyleTitle,
+                children: [
+                  Text(
+                    messages.settingsTokens(
+                      style: theme.styleName,
+                      spacing: theme.spacingUnit.toStringAsFixed(1),
+                      radius: theme.cardRadius.toStringAsFixed(1),
+                      scale: theme.bodyTextScale.toString(),
+                    ),
+                    key: const Key('settings.tokens'),
+                    style: TextStyle(
+                      fontSize: theme.bodyTextSize,
+                      height: theme.bodyLineHeight,
+                    ),
+                  ),
+                ],
+              ),
+              if (state.message.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: spacing * 2),
+                  child: Text(state.message, key: const Key('settings.error')),
+                ),
+              if (sync != null)
+                Padding(
+                  padding: EdgeInsets.only(top: spacing * 2),
+                  child: ValueListenableBuilder<SyncStatusState>(
+                    valueListenable: sync!.state,
+                    builder: (context, status, _) {
+                      return SectionCard(
+                        key: const Key('settings.sync'),
+                        theme: theme,
+                        title: messages.syncStatusTitle,
+                        children: [
+                          Text(
+                            status.message,
+                            key: const Key('settings.sync-status'),
+                            style: TextStyle(
+                              fontSize: theme.bodyTextSize,
+                              height: theme.bodyLineHeight,
+                              color: theme.mutedTextColor,
+                            ),
+                          ),
+                          SizedBox(height: spacing * 1.5),
+                          FilledButton(
+                            key: const Key('settings.sync-retry'),
+                            onPressed: status.stage == SyncStage.running
+                                ? null
+                                : sync!.retry,
+                            child: Text(messages.syncRetryAction),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _card({required Key key, required List<Widget> children}) {
-    return Card(
-      key: key,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(theme.cardRadius),
+final class _CountRow extends StatelessWidget {
+  const _CountRow({
+    super.key,
+    required this.theme,
+    required this.icon,
+    required this.label,
+  });
+
+  final ThemeConfig theme;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: theme.spacingUnit / 2),
+      child: Row(
+        children: [
+          Icon(icon, size: theme.iconSize, color: theme.mutedTextColor),
+          SizedBox(width: theme.spacingUnit * 1.5),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: theme.bodyTextSize,
+                height: theme.bodyLineHeight,
+              ),
+            ),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.all(theme.spacingUnit * 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+    );
+  }
+}
+
+final class _EmptyNote extends StatelessWidget {
+  const _EmptyNote({super.key, required this.theme, required this.text});
+
+  final ThemeConfig theme;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: theme.spacingUnit),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: theme.metaTextSize,
+          color: theme.mutedTextColor,
         ),
       ),
     );

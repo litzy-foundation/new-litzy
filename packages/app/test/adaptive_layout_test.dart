@@ -52,6 +52,13 @@ void main() {
     expect(find.byType(ChannelPane), findsOneWidget);
     expect(find.byType(TopicPane), findsOneWidget);
     expect(find.byType(ThreadPane), findsOneWidget);
+    expect(find.text(bundle.messages.viewsTitle), findsOneWidget);
+    expect(
+      find.text(
+        bundle.messages.topicCount(fixtureSummaries().single.messageCount),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a narrow window navigates from channels to a conversation', (
@@ -81,6 +88,15 @@ void main() {
     expect(
       find.textContaining(fixtureMessages().last.body.trim()),
       findsWidgets,
+    );
+    expect(
+      find.text(
+        bundle.messages.composerPreview(
+          fixtureMessages().first.listId,
+          bundle.messages.none,
+        ),
+      ),
+      findsOneWidget,
     );
 
     await tester.tap(find.text(bundle.messages.backAction));

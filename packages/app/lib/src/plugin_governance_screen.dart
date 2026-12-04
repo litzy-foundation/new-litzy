@@ -11,8 +11,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_page.dart';
 import 'plugin_governance_controller.dart';
 import 'plugin_governance_state.dart';
+import 'section_card.dart';
 import 'theme_config.dart';
 
 /// Read-only surface over the declared plugins of this installation.
@@ -44,63 +46,99 @@ final class _PluginGovernanceScreenState extends State<PluginGovernanceScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = widget.controller.messages;
-    final spacing = widget.theme.spacingUnit;
-    return Scaffold(
-      appBar: AppBar(title: Text(messages.pluginsTitle)),
-      body: SafeArea(
-        child: ValueListenableBuilder<PluginGovernanceState>(
-          valueListenable: widget.controller.state,
-          builder: (context, state, _) {
-            return SingleChildScrollView(
-              padding: EdgeInsets.all(spacing * 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final theme = widget.theme;
+    final spacing = theme.spacingUnit;
+    return AppPage(
+      title: messages.pluginsTitle,
+      theme: theme,
+      child: ValueListenableBuilder<PluginGovernanceState>(
+        valueListenable: widget.controller.state,
+        builder: (context, state, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                messages.pluginsDescription,
+                key: const Key('plugins.description'),
+                style: TextStyle(
+                  fontSize: theme.bodyTextSize,
+                  height: theme.bodyLineHeight,
+                  color: theme.mutedTextColor,
+                ),
+              ),
+              SizedBox(height: spacing * 2),
+              if (state.message.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(bottom: spacing * 2),
+                  child: Text(state.message, key: const Key('plugins.error')),
+                ),
+              if (state.declarations.isEmpty)
+                Text(
+                  messages.pluginsEmpty,
+                  key: const Key('plugins.empty'),
+                  style: TextStyle(
+                    fontSize: theme.metaTextSize,
+                    color: theme.mutedTextColor,
+                  ),
+                ),
+              for (final declaration in state.declarations)
+                Padding(
+                  padding: EdgeInsets.only(bottom: spacing * 2),
+                  child: _declarationCard(
+                    identifier: declaration.identifier,
+                    kind: declaration.kind.value,
+                    trust: declaration.trustMode.value,
+                    rules: declaration.ruleReference,
+                    capabilities: [
+                      for (final capability in declaration.capabilities)
+                        capability.value,
+                    ],
+                  ),
+                ),
+              SizedBox(height: spacing),
+              SectionCard(
+                key: const Key('plugins.permitted-title'),
+                theme: theme,
+                title: messages.pluginsPermittedTitle,
                 children: [
-                  Text(
-                    messages.pluginsDescription,
-                    key: const Key('plugins.description'),
-                  ),
-                  SizedBox(height: spacing * 2),
-                  if (state.message.isNotEmpty)
-                    Text(state.message, key: const Key('plugins.error')),
-                  if (state.declarations.isEmpty)
-                    Text(
-                      messages.pluginsEmpty,
-                      key: const Key('plugins.empty'),
-                    ),
-                  ...state.declarations.map(
-                    (declaration) => _declarationCard(
-                      identifier: declaration.identifier,
-                      kind: declaration.kind.value,
-                      trust: declaration.trustMode.value,
-                      rules: declaration.ruleReference,
-                      capabilities: [
-                        for (final capability in declaration.capabilities)
-                          capability.value,
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: spacing * 2),
-                  Text(
-                    messages.pluginsPermittedTitle,
-                    key: const Key('plugins.permitted-title'),
-                  ),
-                  SizedBox(height: spacing),
                   if (state.permittedCapabilities.isEmpty)
                     Text(
                       messages.pluginsPermittedEmpty,
                       key: const Key('plugins.permitted-empty'),
+                      style: TextStyle(
+                        fontSize: theme.metaTextSize,
+                        color: theme.mutedTextColor,
+                      ),
                     ),
                   for (final capability in state.permittedCapabilities)
-                    Text(
-                      messages.pluginCapability(capability.value),
-                      key: Key('plugins.permitted.${capability.value}'),
+                    Padding(
+                      padding: EdgeInsets.only(bottom: spacing / 2),
+                      child: Row(
+                        key: Key('plugins.permitted.${capability.value}'),
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline,
+                            size: theme.iconSize,
+                            color: theme.accentColor,
+                          ),
+                          SizedBox(width: spacing * 1.5),
+                          Expanded(
+                            child: Text(
+                              messages.pluginCapability(capability.value),
+                              style: TextStyle(
+                                fontSize: theme.bodyTextSize,
+                                height: theme.bodyLineHeight,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -113,34 +151,40 @@ final class _PluginGovernanceScreenState extends State<PluginGovernanceScreen> {
     required List<String> capabilities,
   }) {
     final messages = widget.controller.messages;
-    final spacing = widget.theme.spacingUnit;
-    return Card(
+    final theme = widget.theme;
+    final spacing = theme.spacingUnit;
+    return SectionCard(
       key: Key('plugins.$identifier'),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(widget.theme.cardRadius),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(spacing * 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              messages.pluginDeclaration(
-                identifier: identifier,
-                kind: kind,
-                trust: trust,
-                rules: rules,
+      theme: theme,
+      children: [
+        Text(
+          messages.pluginDeclaration(
+            identifier: identifier,
+            kind: kind,
+            trust: trust,
+            rules: rules,
+          ),
+          style: TextStyle(
+            fontSize: theme.bodyTextSize,
+            height: theme.bodyLineHeight,
+            fontWeight: theme.titleWeight,
+            color: theme.textColor,
+          ),
+        ),
+        SizedBox(height: spacing),
+        for (final capability in capabilities)
+          Padding(
+            padding: EdgeInsets.only(bottom: spacing / 2),
+            child: Text(
+              messages.pluginCapability(capability),
+              key: Key('plugins.capability.$identifier.$capability'),
+              style: TextStyle(
+                fontSize: theme.metaTextSize,
+                color: theme.mutedTextColor,
               ),
             ),
-            SizedBox(height: spacing),
-            for (final capability in capabilities)
-              Text(
-                messages.pluginCapability(capability),
-                key: Key('plugins.capability.$identifier.$capability'),
-              ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }

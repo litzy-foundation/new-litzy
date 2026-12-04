@@ -10,6 +10,7 @@ import 'package:security/security.dart';
 
 import 'account_source.dart';
 import 'app_bundle.dart';
+import 'app_theme.dart';
 import 'plugin_governance_controller.dart';
 import 'plugin_governance_screen.dart';
 import 'plugin_governance_source.dart';
@@ -137,21 +138,7 @@ final class _LitzyAppState extends State<LitzyApp> {
     final theme = widget.bundle.theme;
     return MaterialApp(
       title: widget.bundle.messages.appTitle,
-      theme: ThemeData(
-        useMaterial3: true,
-        splashFactory: NoSplash.splashFactory,
-        colorScheme: ColorScheme.fromSeed(seedColor: theme.accentColor)
-            .copyWith(
-              surface: theme.surfaceColor,
-              onSurface: theme.textColor,
-              outline: theme.borderColor,
-            ),
-        cardTheme: CardThemeData(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(theme.cardRadius),
-          ),
-        ),
-      ),
+      theme: LitzyTheme.build(theme),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(theme.bodyTextScale)),

@@ -12,6 +12,8 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:protocol/protocol.dart';
 
+import 'app_page.dart';
+import 'section_card.dart';
 import 'source_list_controller.dart';
 import 'source_list_state.dart';
 import 'theme_config.dart';
@@ -82,75 +84,65 @@ final class _SourcesScreenState extends State<SourcesScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = widget.controller.messages;
-    final spacing = widget.theme.spacingUnit;
-    return Scaffold(
-      appBar: AppBar(title: Text(messages.sourcesTitle)),
-      body: SafeArea(
-        child: ValueListenableBuilder<SourceListState>(
-          valueListenable: widget.controller.state,
-          builder: (context, state, _) {
-            return SingleChildScrollView(
-              padding: EdgeInsets.all(spacing * 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final theme = widget.theme;
+    final spacing = theme.spacingUnit;
+    return AppPage(
+      title: messages.sourcesTitle,
+      theme: theme,
+      child: ValueListenableBuilder<SourceListState>(
+        valueListenable: widget.controller.state,
+        builder: (context, state, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                messages.sourcesDescription,
+                style: TextStyle(
+                  fontSize: theme.bodyTextSize,
+                  height: theme.bodyLineHeight,
+                  color: theme.mutedTextColor,
+                ),
+              ),
+              SizedBox(height: spacing * 2),
+              SectionCard(
+                theme: theme,
+                title: messages.sourcesFormTitle,
                 children: [
-                  Text(messages.sourcesDescription),
-                  SizedBox(height: spacing * 2),
-                  TextField(
+                  _field(
                     key: const Key('sources.id'),
                     controller: _id,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesIdLabel,
-                    ),
+                    label: messages.sourcesIdLabel,
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.label'),
                     controller: _label,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesLabelLabel,
-                    ),
+                    label: messages.sourcesLabelLabel,
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.listId'),
                     controller: _listId,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesListIdLabel,
-                    ),
+                    label: messages.sourcesListIdLabel,
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.host'),
                     controller: _host,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesNntpHostLabel,
-                    ),
+                    label: messages.sourcesNntpHostLabel,
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.port'),
                     controller: _port,
+                    label: messages.sourcesNntpPortLabel,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesNntpPortLabel,
-                    ),
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.newsgroup'),
                     controller: _newsgroup,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesNewsgroupLabel,
-                    ),
+                    label: messages.sourcesNewsgroupLabel,
                   ),
-                  SizedBox(height: spacing),
-                  TextField(
+                  _field(
                     key: const Key('sources.inboxUrl'),
                     controller: _inboxUrl,
-                    decoration: InputDecoration(
-                      labelText: messages.sourcesInboxUrlLabel,
-                    ),
+                    label: messages.sourcesInboxUrlLabel,
                   ),
                   SizedBox(height: spacing * 2),
                   FilledButton(
@@ -160,35 +152,135 @@ final class _SourcesScreenState extends State<SourcesScreen> {
                   ),
                   if (state.message.isNotEmpty)
                     Padding(
-                      padding: EdgeInsets.only(top: spacing),
+                      padding: EdgeInsets.only(top: spacing * 1.5),
                       child: Text(
                         state.message,
                         key: const Key('sources.message'),
+                        style: TextStyle(
+                          fontSize: theme.metaTextSize,
+                          color: theme.mutedTextColor,
+                        ),
                       ),
                     ),
-                  SizedBox(height: spacing * 2),
-                  if (state.sources.isEmpty) Text(messages.sourcesEmpty),
-                  ...state.sources.map(
-                    (source) => ListTile(
-                      key: Key('sources.${source.id}'),
-                      title: Text(source.label),
-                      subtitle: Text(source.listId),
-                      trailing: TextButton(
-                        key: const Key('sources.remove'),
-                        onPressed: state.busy
-                            ? null
-                            : () => unawaited(
-                                widget.controller.remove(source.id),
-                              ),
-                        child: Text(messages.sourcesRemoveAction),
-                      ),
-                    ),
-                  ),
                 ],
               ),
-            );
-          },
-        ),
+              SizedBox(height: spacing * 2),
+              SectionCard(
+                theme: theme,
+                title: messages.sourcesExistingTitle,
+                children: [
+                  if (state.sources.isEmpty)
+                    Text(
+                      messages.sourcesEmpty,
+                      style: TextStyle(
+                        fontSize: theme.metaTextSize,
+                        color: theme.mutedTextColor,
+                      ),
+                    ),
+                  for (final source in state.sources)
+                    _SourceRow(
+                      key: Key('sources.${source.id}'),
+                      theme: theme,
+                      label: source.label,
+                      listId: source.listId,
+                      removeLabel: messages.sourcesRemoveAction,
+                      onRemove: state.busy
+                          ? null
+                          : () =>
+                                unawaited(widget.controller.remove(source.id)),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _field({
+    required Key key,
+    required TextEditingController controller,
+    required String label,
+    TextInputType? keyboardType,
+  }) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: widget.theme.spacingUnit),
+      child: TextField(
+        key: key,
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(labelText: label),
+      ),
+    );
+  }
+}
+
+final class _SourceRow extends StatelessWidget {
+  const _SourceRow({
+    super.key,
+    required this.theme,
+    required this.label,
+    required this.listId,
+    required this.removeLabel,
+    required this.onRemove,
+  });
+
+  final ThemeConfig theme;
+  final String label;
+  final String listId;
+  final String removeLabel;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = theme.spacingUnit;
+    return Container(
+      margin: EdgeInsets.only(bottom: spacing),
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing * 1.5,
+        vertical: spacing,
+      ),
+      decoration: BoxDecoration(
+        color: theme.surfaceAltColor,
+        borderRadius: BorderRadius.circular(theme.cardRadius),
+        border: Border.all(color: theme.borderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.tag, size: theme.iconSize, color: theme.mutedTextColor),
+          SizedBox(width: spacing * 1.5),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: theme.bodyTextSize,
+                    height: theme.bodyLineHeight,
+                    fontWeight: theme.titleWeight,
+                    color: theme.textColor,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  listId,
+                  style: TextStyle(
+                    fontSize: theme.metaTextSize,
+                    color: theme.mutedTextColor,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: const Key('sources.remove'),
+            onPressed: onRemove,
+            child: Text(removeLabel),
+          ),
+        ],
       ),
     );
   }

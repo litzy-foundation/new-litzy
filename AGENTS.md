@@ -240,6 +240,10 @@ versioned file or a `.env` file.
     base, single commit, head name and co-author invariants are verified, and
     no other worktree is touched. PR #92 has merged, so the current base is
     `main`.
+82. Declared UI redesign (R91): the interface of 1.0.0 is redesigned from the
+    tokens under `data/ui`, not patched; the sidebar separates views from
+    channels, the feed shows subject, count and patch chip, and the thread reads
+    like chat. S50, S51, S52 and M6 carry the work.
 
 ## Fixed operational rules
 

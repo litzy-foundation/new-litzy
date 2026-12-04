@@ -15,6 +15,10 @@ import 'message_tree_layout.dart';
 import 'reading_controller.dart';
 
 /// Branch-aware conversation pane for one reconstructed thread.
+///
+/// R91 reads the conversation like chat: a declared header names the view and
+/// the message count, every message is a bubble from the tokens and the
+/// composer preview stays pinned under the list.
 final class ThreadPane extends StatefulWidget {
   /// Creates the conversation pane over one [controller].
   const ThreadPane({super.key, required this.controller, required this.bundle});
@@ -22,7 +26,7 @@ final class ThreadPane extends StatefulWidget {
   /// Controller that supplies the selected conversation.
   final ReadingController controller;
 
-  /// Declarative resources used by message bodies.
+  /// Declarative messages, tokens and measurements.
   final AppBundle bundle;
 
   @override
@@ -43,42 +47,93 @@ class _ThreadPaneState extends State<ThreadPane> {
   @override
   Widget build(BuildContext context) {
     final state = widget.controller.state;
-    final layout = const MessageTreeLayout();
-    final depths = layout.depthsFor(state.messages);
-    final branchParents = layout.parentIdsWithChildren(state.messages);
-    final visible = layout.visibleFor(state.messages, _collapsed);
+    final theme = widget.bundle.theme;
+    final layout = widget.bundle.layout;
+    final spacing = theme.spacingUnit;
+    final divider = layout.dividerWidth.toDouble();
+    final tree = const MessageTreeLayout();
+    final depths = tree.depthsFor(state.messages);
+    final branchParents = tree.parentIdsWithChildren(state.messages);
+    final visible = tree.visibleFor(state.messages, _collapsed);
     final MessageData? first = state.messages.isEmpty
         ? null
         : state.messages.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(title: Text(widget.bundle.messages.conversationTitle)),
-        Expanded(
-          child: state.messages.isEmpty
-              ? Center(child: Text(widget.bundle.messages.noConversation))
-              : ListView.builder(
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) {
-                    final message = visible[index];
-                    return _BranchRow(
-                      message: message,
-                      depth: depths[message.id] ?? 0,
-                      bundle: widget.bundle,
-                      collapsible: branchParents.contains(message.id),
-                      collapsed: _collapsed.contains(message.id),
-                      onToggle: () => _toggle(message.id),
-                    );
-                  },
+    return ColoredBox(
+      color: theme.surfaceColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: layout.headerHeight.toDouble(),
+            padding: EdgeInsets.symmetric(horizontal: spacing * 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.bundle.messages.conversationTitle,
+                    style: TextStyle(
+                      fontSize: theme.displayTextSize,
+                      fontWeight: theme.titleWeight,
+                      color: theme.textColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-        ),
-        if (first != null)
-          ComposerPreview(
-            to: first.listId,
-            cc: widget.bundle.messages.none,
-            messages: widget.bundle.messages,
+                if (state.messages.isNotEmpty)
+                  Text(
+                    widget.bundle.messages.topicCount(state.messages.length),
+                    style: TextStyle(
+                      fontSize: theme.metaTextSize,
+                      color: theme.mutedTextColor,
+                    ),
+                  ),
+              ],
+            ),
           ),
-      ],
+          Divider(
+            height: divider,
+            thickness: divider,
+            color: theme.borderColor,
+          ),
+          Expanded(
+            child: state.messages.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(spacing * 3),
+                      child: Text(
+                        widget.bundle.messages.noConversation,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: theme.bodyTextSize,
+                          color: theme.mutedTextColor,
+                        ),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: EdgeInsets.only(bottom: spacing * 2),
+                    itemCount: visible.length,
+                    itemBuilder: (context, index) {
+                      final message = visible[index];
+                      return _BranchRow(
+                        message: message,
+                        depth: depths[message.id] ?? 0,
+                        bundle: widget.bundle,
+                        collapsible: branchParents.contains(message.id),
+                        collapsed: _collapsed.contains(message.id),
+                        onToggle: () => _toggle(message.id),
+                      );
+                    },
+                  ),
+          ),
+          if (first != null)
+            ComposerPreview(
+              to: first.listId,
+              cc: widget.bundle.messages.none,
+              bundle: widget.bundle,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -102,8 +157,10 @@ final class _BranchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final padding = bundle.layout.cardPadding.toDouble();
-    final indent = padding + depth * bundle.layout.threadIndent;
+    final theme = bundle.theme;
+    final layout = bundle.layout;
+    final padding = layout.cardPadding.toDouble();
+    final indent = padding + depth * layout.threadIndent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -111,6 +168,7 @@ final class _BranchRow extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(left: indent),
             child: IconButton(
+              iconSize: theme.iconSize,
               icon: Icon(collapsed ? Icons.expand_more : Icons.expand_less),
               tooltip: collapsed
                   ? bundle.messages.branchExpand
@@ -122,9 +180,9 @@ final class _BranchRow extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(left: indent),
             child: SizedBox(
-              width: bundle.layout.branchGuideWidth.toDouble(),
+              width: layout.branchGuideWidth.toDouble(),
               height: padding * 2,
-              child: Container(color: bundle.theme.borderColor),
+              child: Container(color: theme.borderColor),
             ),
           ),
         MessageCard(message: message, depth: depth, bundle: bundle),
